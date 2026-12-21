@@ -61,11 +61,11 @@
             transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* ChromaForge Card Hover Glow */
-        .card-chromaforge:hover {
-            border-color: rgba(40, 184, 245, 0.35);
-            box-shadow: 0 20px 50px -15px rgba(40, 184, 245, 0.15), 
-                        0 10px 30px -10px rgba(245, 158, 11, 0.12);
+        /* Pixel Perfect Card Hover Glow */
+        .card-pixelperfect:hover {
+            border-color: rgba(56, 189, 248, 0.35);
+            box-shadow: 0 20px 50px -15px rgba(56, 189, 248, 0.18), 
+                        0 10px 30px -10px rgba(59, 130, 246, 0.15);
             transform: translateY(-4px);
         }
 
@@ -96,9 +96,9 @@
         <!-- Top RenderFlow Teal Glow -->
         <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] md:w-[900px] h-[400px] md:h-[500px] rounded-full bg-rfTeal/15 blur-[120px] animate-pulse-slow"></div>
         
-        <!-- ChromaForge Left Ambient Glow (Blue / Amber) -->
-        <div class="absolute top-[45%] -left-32 w-[450px] h-[450px] rounded-full bg-[#28B8F5]/10 blur-[130px]"></div>
-        <div class="absolute top-[55%] left-[10%] w-[300px] h-[300px] rounded-full bg-[#F59E0B]/10 blur-[110px]"></div>
+        <!-- Pixel Perfect Left Ambient Glow (Cobalt / Cyan) -->
+        <div class="absolute top-[45%] -left-32 w-[450px] h-[450px] rounded-full bg-[#38BDF8]/10 blur-[130px]"></div>
+        <div class="absolute top-[55%] left-[10%] w-[300px] h-[300px] rounded-full bg-[#2563EB]/10 blur-[110px]"></div>
         
         <!-- CutMotion Right Ambient Glow (Cyan / Magenta) -->
         <div class="absolute top-[45%] -right-32 w-[450px] h-[450px] rounded-full bg-[#F43F5E]/10 blur-[130px]"></div>
@@ -127,7 +127,7 @@
             <!-- Right: Subtle Nav Links -->
             <nav class="flex items-center gap-5 sm:gap-8 text-sm font-medium text-gray-400">
                 <a href="#suite" class="hover:text-white transition-colors duration-200">Suite</a>
-                <a href="#chromaforge" class="hover:text-[#28B8F5] transition-colors duration-200">ChromaForge</a>
+                <a href="#pixelperfect" class="hover:text-[#38BDF8] transition-colors duration-200">Pixel Perfect</a>
                 <a href="#cutmotion" class="hover:text-[#F43F5E] transition-colors duration-200">CutMotion</a>
             </nav>
         </div>
@@ -163,9 +163,9 @@
 
             <!-- Quick Jump Buttons -->
             <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <a href="#chromaforge" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 hover:border-[#28B8F5]/50 text-white font-medium transition-all duration-300 shadow-lg hover:shadow-[#28B8F5]/20">
-                    <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#28B8F5] to-[#F59E0B]"></span>
-                    Explore ChromaForge
+                <a href="#pixelperfect" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 hover:border-[#38BDF8]/50 text-white font-medium transition-all duration-300 shadow-lg hover:shadow-[#38BDF8]/20">
+                    <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#2563EB] to-[#38BDF8]"></span>
+                    Explore Pixel Perfect
                 </a>
                 <a href="#cutmotion" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 hover:border-[#F43F5E]/50 text-white font-medium transition-all duration-300 shadow-lg hover:shadow-[#F43F5E]/20">
                     <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#00D2FF] via-[#8B5CF6] to-[#F43F5E]"></span>
@@ -178,63 +178,45 @@
         <section id="suite" class="pb-24 md:pb-32 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-10">
 
-                <!-- Card 1 — ChromaForge -->
-                <article id="chromaforge" class="glass-card card-chromaforge rounded-3xl p-8 md:p-10 flex flex-col justify-between relative overflow-hidden group">
+                <!-- Card 1 — Pixel Perfect -->
+                <article id="pixelperfect" class="glass-card card-pixelperfect rounded-3xl p-8 md:p-10 flex flex-col justify-between relative overflow-hidden group">
                     <!-- Subtle Inner Top Highlight -->
-                    <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#28B8F5]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#38BDF8]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                     
                     <div>
                         <!-- Header: Logo + Badge -->
                         <div class="flex items-start justify-between mb-8">
-                            <!-- ChromaForge Geometric Faceted Diamond Prism Aperture SVG -->
-                            <div class="w-20 h-20 md:w-24 md:h-24 p-2 rounded-2xl bg-[#0B0E14]/80 border border-white/5 shadow-inner flex items-center justify-center">
+                            <!-- Pixel Perfect Cursor + Cyan Pixel Square SVG -->
+                            <div class="w-20 h-20 md:w-24 md:h-24 p-3 rounded-2xl bg-[#0B0E14]/80 border border-white/5 shadow-inner flex items-center justify-center">
                                 <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
                                     <defs>
-                                        <linearGradient id="cf-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stop-color="#28B8F5"/>
-                                            <stop offset="100%" stop-color="#3B82F6"/>
+                                        <linearGradient id="pp-cursor" x1="0%" y1="100%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#2563EB"/>
+                                            <stop offset="100%" stop-color="#38BDF8"/>
                                         </linearGradient>
-                                        <linearGradient id="cf-amber" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stop-color="#FBBF24"/>
-                                            <stop offset="100%" stop-color="#F59E0B"/>
-                                        </linearGradient>
-                                        <linearGradient id="cf-blend" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stop-color="#3B82F6"/>
-                                            <stop offset="50%" stop-color="#94A3B8"/>
-                                            <stop offset="100%" stop-color="#F59E0B"/>
+                                        <linearGradient id="pp-pixel" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#38BDF8"/>
+                                            <stop offset="100%" stop-color="#0284C7"/>
                                         </linearGradient>
                                     </defs>
-                                    <!-- Top Diamond Blade (Cyan to Blue) -->
-                                    <polygon points="60,8 78,34 60,44 42,34" fill="url(#cf-cyan)"/>
-                                    <polygon points="60,8 60,44 42,34" fill="#38BDF8" fill-opacity="0.5"/>
-                                    <!-- Top-Left Blade (Electric Cyan) -->
-                                    <polygon points="53,16 34,42 12,56 36,30" fill="#28B8F5"/>
-                                    <!-- Left Diamond Blade (Cyan to Blue) -->
-                                    <polygon points="8,60 34,42 44,60 34,78" fill="url(#cf-cyan)"/>
-                                    <polygon points="8,60 44,60 34,78" fill="#1D4ED8" fill-opacity="0.4"/>
-                                    <!-- Bottom-Left Blade (Blue transitioning to warm) -->
-                                    <polygon points="16,67 42,86 56,108 30,84" fill="url(#cf-blend)"/>
-                                    <!-- Bottom Diamond Blade (Amber/Gold) -->
-                                    <polygon points="60,112 42,86 60,76 78,86" fill="url(#cf-blend)"/>
-                                    <!-- Bottom-Right Blade (Warm Amber) -->
-                                    <polygon points="67,104 86,78 108,64 84,90" fill="url(#cf-amber)"/>
-                                    <!-- Right Diamond Blade (Gold/Amber) -->
-                                    <polygon points="112,60 86,78 76,60 86,42" fill="url(#cf-amber)"/>
-                                    <polygon points="112,60 76,60 86,42" fill="#FDE68A" fill-opacity="0.4"/>
-                                    <!-- Top-Right Blade (Blue to Amber) -->
-                                    <polygon points="104,53 78,34 64,12 90,36" fill="url(#cf-blend)"/>
+                                    <!-- Corner Alignment Marks around the Pixel Square -->
+                                    <path d="M54 20 H44 V30 M86 20 H96 V30 M86 62 H96 V52 M54 62 H44 V52" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+                                    <!-- Cyan Pixel Square -->
+                                    <rect x="54" y="28" width="32" height="26" rx="4" fill="url(#pp-pixel)" />
+                                    <!-- Sharp Electric Cobalt/Cyan Cursor Arrow -->
+                                    <path d="M22 96 L48 44 L62 72 L92 84 L54 88 L42 106 Z" fill="url(#pp-cursor)" stroke="#0B0E14" stroke-width="3" stroke-linejoin="round"/>
                                 </svg>
                             </div>
 
                             <!-- Category Badge -->
-                            <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-[#28B8F5]/10 text-[#28B8F5] border border-[#28B8F5]/20">
+                            <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-[#38BDF8]/10 text-[#38BDF8] border border-[#38BDF8]/20">
                                 Graphic Design &amp; Photo Editing
                             </span>
                         </div>
 
                         <!-- Title & Description -->
                         <h2 class="font-display font-bold text-3xl text-white mb-4 tracking-tight">
-                            ChromaForge
+                            Pixel Perfect
                         </h2>
                         <p class="text-gray-400 text-base md:text-lg leading-relaxed mb-10">
                             A powerful workspace for photo manipulation, layers, typography, color grading, and graphic design.
@@ -244,7 +226,7 @@
                     <!-- Launch Links (Exact Filenames) -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-6 border-t border-white/10">
                         <!-- PC Version -->
-                        <a href="chromaforge.html" class="flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-gradient-to-r from-[#28B8F5] to-[#3B82F6] hover:from-[#38BDF8] hover:to-[#60A5FA] text-white font-semibold text-sm transition-all duration-200 shadow-lg shadow-[#28B8F5]/20 hover:shadow-[#28B8F5]/35 active:scale-[0.98]">
+                        <a href="pixel perfect.html" class="flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#38BDF8] hover:from-[#3B82F6] hover:to-[#7DD3FC] text-white font-semibold text-sm transition-all duration-200 shadow-lg shadow-[#2563EB]/25 hover:shadow-[#38BDF8]/35 active:scale-[0.98]">
                             <!-- Desktop Monitor Icon -->
                             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
@@ -255,9 +237,9 @@
                         </a>
 
                         <!-- Mobile Version -->
-                        <a href="chromaforge mobile.html" class="flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 hover:border-[#F59E0B]/50 text-white font-semibold text-sm transition-all duration-200 active:scale-[0.98]">
+                        <a href="pixel perfect mobile.html" class="flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 hover:border-[#38BDF8]/50 text-white font-semibold text-sm transition-all duration-200 active:scale-[0.98]">
                             <!-- Smartphone Icon -->
-                            <svg class="w-4 h-4 shrink-0 text-[#FBBF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg class="w-4 h-4 shrink-0 text-[#38BDF8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
                                 <line x1="12" y1="18" x2="12.01" y2="18"></line>
                             </svg>
@@ -363,8 +345,8 @@
 
                 <!-- Quick Links to All 4 Files -->
                 <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-gray-400">
-                    <a href="chromaforge.html" class="hover:text-[#28B8F5] transition-colors">ChromaForge PC</a>
-                    <a href="chromaforge mobile.html" class="hover:text-[#FBBF24] transition-colors">ChromaForge Mobile</a>
+                    <a href="pixel perfect.html" class="hover:text-[#38BDF8] transition-colors">Pixel Perfect PC</a>
+                    <a href="pixel perfect mobile.html" class="hover:text-[#60A5FA] transition-colors">Pixel Perfect Mobile</a>
                     <a href="cutmotion.html" class="hover:text-[#C4B5FD] transition-colors">CutMotion PC</a>
                     <a href="cutmotion mobile.html" class="hover:text-[#00D2FF] transition-colors">CutMotion Mobile</a>
                 </div>

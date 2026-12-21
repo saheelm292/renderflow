@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pixel Perfect — Mobile Photo &amp; Design Studio (9:16)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pp: {
+              bg: '#111215',
+              panel: '#181A1F',
+              elevated: '#20232A',
+              hover: '#2A2E37',
+              border: '#2D313B',
+              blue: '#2B7FFF',
+              cyan: '#38BDF8',
+              amber: '#F59E0B',
+              text: '#E5E7EB',
+              muted: '#9CA3AF',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #07080A;
+      color: #E5E7EB;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    input, textarea, select { user-select: text; }
+
+    /* Centered 9:16 Mobile Phone Frame on Desktop / Fullscreen on Real Mobile */
+    #appShell {
+      width: 100%;
+      height: 100dvh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background-color: #111215;
+      overflow: hidden;
+    }
+    @media (min-width: 500px) {
+      #appShell {
+        width: min(430px, 100vw);
+        height: min(92dvh, 896px);
+        border-radius: 30px;
+        border: 2px solid #2D313B;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 0 6px #14161B;
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #14161A; }
+    ::-webkit-scrollbar-thumb { background: #323642; border-radius: 999px; }
+
+    input[type="range"].pp-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #2D313B;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].pp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38BDF8;
+      border: 2px solid #111215;
+      box-shadow: 0 0 0 1px #2B7FFF;
+      cursor: pointer;
+    }
+
+    .checkerboard-bg {
+      background-color: #1B1D23;
+      background-image:
+        linear-gradient(45deg, #252830 25%, transparent 25%),
+        linear-gradient(-45deg, #252830 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #252830 75%),
+        linear-gradient(-45deg, transparent 75%, #252830 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+    }
+
+    #mainCanvas, #colorGraphCanvas { touch-action: none; }
+
+    /* Bottom Sheet Drawer Inside Phone Frame */
+    #bottomSheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 56px;
+      height: 54%;
+      max-height: 440px;
+      border-top: 1px solid #2D313B;
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.8);
+      transform: translateY(115%);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      background: #181A1F;
+    }
+    #bottomSheet.open {
+      transform: translateY(0);
+    }
+
+    /* Full-frame overlays stay inside the 9:16 phone shell */
+    .phone-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="openFileInput" accept=".psd,.json,image/*" class="hidden" onchange="handleOpenFileInput(event)" />
+  <input type="file" id="placeImageInput" accept="image/*" class="hidden" onchange="handlePlaceImageInput(event)" />
+
+  <!-- ===================================================================== -->
+  <!-- 9:16 MOBILE PHONE STUDIO SHELL                                        -->
+  <!-- ===================================================================== -->
+  <div id="appShell">
+
+    <!-- 1. MOBILE TOP BAR -->
+    <header class="h-11 bg-pp-panel border-b border-pp-border px-2.5 flex items-center justify-between shrink-0 z-30">
+      <div class="flex items-center space-x-1.5 min-w-0">
+        <button onclick="showStartScreen()" title="Start Screen" class="flex items-center space-x-1.5 py-1 pr-1 rounded hover:bg-pp-hover shrink-0">
+          <!-- Pixel Perfect Cursor & Target Logo -->
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 100 100" fill="none">
+            <rect x="48" y="25" width="22" height="22" fill="#38BDF8" />
+            <path d="M44 12V22M74 12V22M33 25H43M75 25H85M75 49H85M70 54V64" stroke="#9CA3AF" stroke-width="4" stroke-linecap="square" />
+            <path d="M56 38L20 55L36 60L24 72L32 80L44 68L49 84L56 38Z" fill="#4A8CFF" />
+          </svg>
+          <span class="font-extrabold tracking-tight text-white text-[11px]">PIXEL <span class="text-pp-blue">PERFECT</span></span>
+        </button>
+
+        <button onclick="undo()" title="Undo" class="px-1.5 py-1 rounded bg-pp-elevated active:bg-pp-hover text-pp-text text-[11px]">↶</button>
+        <button onclick="redo()" title="Redo" class="px-1.5 py-1 rounded bg-pp-elevated active:bg-pp-hover text-pp-text text-[11px]">↷</button>
+      </div>
+
+      <div class="flex items-center space-x-1.5 shrink-0">
+        <button onclick="saveProjectPSD(false)" class="px-2 py-1 rounded bg-pp-elevated border border-pp-border text-[10px] font-medium text-pp-cyan">.PSD</button>
+        <button onclick="openExportModal('png')" class="px-2.5 py-1 rounded bg-pp-blue text-white text-[10.5px] font-semibold">Export</button>
+        <button onclick="openModal('mobileMenuModal')" class="px-2 py-1 rounded bg-pp-elevated border border-pp-border text-white font-bold text-xs leading-none" title="All Menus &amp; Actions">☰</button>
+      </div>
+    </header>
+
+    <!-- 2. CONTEXTUAL TOOL OPTIONS BAR -->
+    <div id="toolOptionsBar" class="h-9 bg-[#15171C] border-b border-pp-border px-2.5 flex items-center space-x-2 text-[10.5px] shrink-0 overflow-x-auto no-scrollbar whitespace-nowrap"></div>
+
+    <!-- 3. DOCUMENT TAB & QUICK VIEW CONTROLS -->
+    <div class="h-7 bg-pp-panel border-b border-pp-border px-2 flex items-center justify-between shrink-0">
+      <div class="flex items-center space-x-1 min-w-0">
+        <span id="docTabTitle" class="text-[10px] font-medium text-white truncate max-w-[165px]">pixel-perfect-demo.psd @ 100%</span>
+        <button onclick="openNewFileModal()" class="px-1.5 text-pp-cyan font-bold text-xs">+</button>
+      </div>
+      <div class="flex items-center space-x-1 shrink-0">
+        <button onclick="toggleRulers()" class="px-1.5 py-0.5 rounded bg-pp-elevated border border-pp-border text-[9.5px] text-pp-text">Ruler</button>
+        <button onmousedown="setCompareOriginal(true)" onmouseup="setCompareOriginal(false)" onmouseleave="setCompareOriginal(false)" ontouchstart="setCompareOriginal(true)" ontouchend="setCompareOriginal(false)" class="px-1.5 py-0.5 rounded bg-pp-elevated border border-pp-cyan/50 text-[9.5px] text-pp-cyan font-medium">B/A</button>
+        <button onclick="fitCanvasToScreen()" class="px-1.5 py-0.5 rounded bg-pp-elevated border border-pp-border text-[9.5px] text-pp-text">Fit</button>
+      </div>
+    </div>
+
+    <!-- 4. CENTER CANVAS WORKSPACE -->
+    <div id="canvasViewport" class="flex-1 relative overflow-auto flex items-center justify-center p-2.5 bg-[#0D0E11]">
+      <canvas id="rulerTop" class="hidden absolute top-0 left-5 right-0 h-4 bg-[#14161A] border-b border-pp-border z-20 pointer-events-none"></canvas>
+      <canvas id="rulerLeft" class="hidden absolute top-4 left-0 bottom-0 w-5 bg-[#14161A] border-r border-pp-border z-20 pointer-events-none"></canvas>
+      <div id="rulerCorner" class="hidden absolute top-0 left-0 w-5 h-4 bg-[#14161A] border-r border-b border-pp-border z-30 flex items-center justify-center text-[7px] font-mono text-pp-muted">px</div>
+
+      <div id="dropZoneOverlay" class="hidden absolute inset-2 rounded-xl border-2 border-dashed border-pp-cyan bg-pp-cyan/10 z-40 flex items-center justify-center pointer-events-none">
+        <div class="px-3 py-2 rounded-lg bg-pp-panel border border-pp-cyan text-white text-[11px] font-semibold">Drop Image / .PSD</div>
+      </div>
+
+      <div id="canvasStageWrapper" class="relative shadow-[0_18px_50px_rgba(0,0,0,0.85)] ring-1 ring-white/10 checkerboard-bg">
+        <canvas id="mainCanvas" class="block"></canvas>
+        <canvas id="overlayCanvas" class="absolute inset-0 pointer-events-none"></canvas>
+      </div>
+
+      <!-- Inline Text Editor (anchored cleanly inside phone frame) -->
+      <div id="inlineTextBox" class="hidden absolute left-2.5 right-2.5 top-2.5 z-50">
+        <div class="bg-pp-panel/95 backdrop-blur border-2 border-pp-cyan rounded-xl p-2 shadow-2xl">
+          <textarea id="inlineTextInput" rows="2" placeholder="Type text here..." class="w-full bg-transparent text-white text-xs outline-none resize"></textarea>
+          <div class="flex justify-end mt-1">
+            <button onclick="finishInlineTextEdit()" class="px-3 py-1 rounded-lg bg-pp-blue text-white text-[10.5px] font-semibold">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. MOBILE TOOLS STRIP (ALL TOOLS + SUB-TOOLS + FG/BG COLORS) -->
+    <div id="mobileToolsStrip" class="hidden absolute left-0 right-0 bottom-14 bg-pp-panel/98 backdrop-blur border-t border-pp-border px-2 py-2 z-30 overflow-x-auto no-scrollbar">
+      <div class="flex items-center space-x-1.5 w-max">
+        <button data-tool="move" onclick="selectTool('move')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-blue text-white text-[10.5px] font-semibold shrink-0">Move</button>
+        <button data-tool="brush" onclick="selectTool('brush')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Brush</button>
+        <button data-tool="gradient" onclick="selectTool('gradient')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Gradient</button>
+        <button data-tool="text" onclick="selectTool('text')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-white text-[10.5px] font-bold shrink-0">T Text</button>
+        <button data-tool="shape" onclick="selectTool('shape')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Shape</button>
+        <button data-tool="select-rect" onclick="selectTool('select-rect')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Rect Sel</button>
+        <button data-tool="select-ellipse" onclick="selectTool('select-ellipse')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Oval Sel</button>
+        <button data-tool="select-quick" onclick="selectTool('select-quick')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Quick Sel</button>
+        <button data-tool="select-subject" onclick="selectTool('select-subject')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-cyan text-[10.5px] shrink-0">Subject AI</button>
+        <button data-tool="select-poly" onclick="selectTool('select-poly')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Lasso</button>
+        <button data-tool="eraser-standard" onclick="selectTool('eraser-standard')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Eraser</button>
+        <button data-tool="eraser-magnetic" onclick="selectTool('eraser-magnetic')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Mag Erase</button>
+        <button data-tool="eraser-background" onclick="selectTool('eraser-background')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-cyan text-[10.5px] shrink-0">BG Erase</button>
+        <button data-tool="pen-standard" onclick="selectTool('pen-standard')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Pen</button>
+        <button data-tool="pen-freeform" onclick="selectTool('pen-freeform')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Free Pen</button>
+        <button data-tool="pen-curvature" onclick="selectTool('pen-curvature')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-cyan text-[10.5px] shrink-0">Curve Pen</button>
+        <button data-tool="pen-add" onclick="selectTool('pen-add')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">+ Anchor</button>
+        <button data-tool="pen-delete" onclick="selectTool('pen-delete')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">− Anchor</button>
+        <button data-tool="pen-convert" onclick="selectTool('pen-convert')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Convert Pt</button>
+        <button data-tool="eyedropper" onclick="selectTool('eyedropper')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Dropper</button>
+        <button data-tool="zoom" onclick="selectTool('zoom')" class="mobile-tool-btn px-2.5 py-1.5 rounded-lg bg-pp-elevated text-pp-text text-[10.5px] shrink-0">Zoom</button>
+        <label class="px-2 py-1 rounded-lg bg-pp-elevated border border-pp-border flex items-center space-x-1 shrink-0">
+          <span class="text-[9.5px] text-pp-muted">FG</span>
+          <input type="color" id="fgColorPicker" value="#38BDF8" oninput="setFgColor(this.value)" class="w-5 h-5 rounded bg-transparent border-none cursor-pointer" />
+        </label>
+        <label class="px-2 py-1 rounded-lg bg-pp-elevated border border-pp-border flex items-center space-x-1 shrink-0">
+          <span class="text-[9.5px] text-pp-muted">BG</span>
+          <input type="color" id="bgColorPicker" value="#111215" oninput="setBgColor(this.value)" class="w-5 h-5 rounded bg-transparent border-none cursor-pointer" />
+        </label>
+        <button onclick="swapFgBgColors()" class="px-2 py-1.5 rounded-lg bg-pp-elevated border border-pp-border text-[10.5px] shrink-0">⇄</button>
+      </div>
+    </div>
+
+    <!-- 6. SLIDE-UP BOTTOM SHEET (EDITS 16 FX / RAP WARP / LAYERS & FX) -->
+    <aside id="bottomSheet">
+      <div class="flex items-center justify-between px-3 py-1.5 border-b border-pp-border shrink-0">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-pp-muted" id="sheetTitle">Edits</span>
+        <div class="w-9 h-1 rounded-full bg-pp-border"></div>
+        <button onclick="closeMobileSheet()" class="text-pp-muted hover:text-white text-[10.5px] font-semibold px-2 py-0.5 rounded bg-pp-elevated">Done</button>
+      </div>
+
+      <!-- TAB 1: EDITS (LIGHTROOM COLOR STUDIO) -->
+      <div id="panelEdits" class="flex-1 overflow-y-auto p-3 space-y-3">
+        <div class="bg-[#121317] border border-pp-border rounded-lg p-2 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-pp-cyan">Color Graph &amp; Tone Curve</span>
+            <div class="flex items-center space-x-1">
+              <button onclick="setHistogramChannel('rgb')" id="histBtnRgb" class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-pp-blue text-white">RGB</button>
+              <button onclick="setHistogramChannel('r')" id="histBtnR" class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-pp-elevated text-red-400">R</button>
+              <button onclick="setHistogramChannel('g')" id="histBtnG" class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-pp-elevated text-emerald-400">G</button>
+              <button onclick="setHistogramChannel('b')" id="histBtnB" class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-pp-elevated text-sky-400">B</button>
+            </div>
+          </div>
+          <div class="relative h-24 w-full rounded bg-[#0B0C0E] border border-pp-border overflow-hidden">
+            <canvas id="colorGraphCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+          </div>
+          <div class="flex items-center justify-between text-[9px] font-mono text-pp-muted">
+            <span id="rgbReadout">R:128 G:132 B:140</span>
+            <button onclick="resetToneCurve()" class="text-pp-cyan hover:underline">Reset Curve</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-white">Lightroom FX Presets (16)</span>
+            <button onclick="resetAllAdjustments()" class="text-[10px] text-pp-muted hover:text-pp-cyan">Reset All</button>
+          </div>
+          <div id="fxPresetsGrid" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <div class="space-y-2.5 pt-2 border-t border-pp-border pb-4">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-white">Light &amp; Tone</div>
+          <div id="developSlidersContainer" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: RAP (3x3 INTERACTIVE MESH WARP) -->
+      <div id="panelRap" class="hidden flex-1 overflow-y-auto p-3 space-y-3">
+        <div class="bg-[#121317] border border-pp-border rounded-lg p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-pp-cyan">Rap — 3×3 Mesh Warp</span>
+            <span id="rapStatusBadge" class="px-1.5 py-0.5 rounded bg-pp-elevated text-[9.5px] font-mono text-pp-muted">Inactive</span>
+          </div>
+          <p class="text-[10px] text-pp-muted">Drag any of the 9 mesh nodes directly on the canvas to bend and sculpt your active layer.</p>
+          <div class="flex items-center space-x-2">
+            <button onclick="activateRapWarp(); closeMobileSheet();" class="flex-1 py-1.5 rounded bg-pp-blue text-white font-semibold">Start / Reset</button>
+            <button onclick="commitRapWarp()" class="flex-1 py-1.5 rounded bg-emerald-600 text-white font-semibold">Apply Warp</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="applyRapPreset('arch')" class="py-1.5 px-2.5 rounded bg-pp-elevated border border-pp-border text-left font-medium">Arch Up</button>
+          <button onclick="applyRapPreset('bulge')" class="py-1.5 px-2.5 rounded bg-pp-elevated border border-pp-border text-left font-medium">Center Bulge</button>
+          <button onclick="applyRapPreset('wave')" class="py-1.5 px-2.5 rounded bg-pp-elevated border border-pp-border text-left font-medium">Flag Wave</button>
+          <button onclick="applyRapPreset('tilt')" class="py-1.5 px-2.5 rounded bg-pp-elevated border border-pp-border text-left font-medium">3D Tilt</button>
+        </div>
+        <div class="space-y-2.5 pt-2 border-t border-pp-border pb-4">
+          <div><div class="flex justify-between text-[10px] mb-1"><span>Horizontal Bend</span><span id="valRapBend" class="font-mono text-pp-cyan">0</span></div><input type="range" min="-100" max="100" value="0" oninput="updateRapParametric('bend', this.value)" class="pp-slider" /></div>
+          <div><div class="flex justify-between text-[10px] mb-1"><span>Vertical Arch</span><span id="valRapArch" class="font-mono text-pp-cyan">0</span></div><input type="range" min="-100" max="100" value="0" oninput="updateRapParametric('arch', this.value)" class="pp-slider" /></div>
+          <div><div class="flex justify-between text-[10px] mb-1"><span>Perspective Pinch</span><span id="valRapPinch" class="font-mono text-pp-cyan">0</span></div><input type="range" min="-100" max="100" value="0" oninput="updateRapParametric('pinch', this.value)" class="pp-slider" /></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: LAYERS & LAYER FX -->
+      <div id="panelLayers" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden">
+        <div class="p-2.5 border-b border-pp-border flex flex-col max-h-[45%]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-white">Layers</span>
+            <div class="flex items-center space-x-1 overflow-x-auto no-scrollbar">
+              <button onclick="addRasterLayer()" class="px-1.5 py-0.5 rounded bg-pp-elevated border border-pp-border text-[9.5px]">+Lyr</button>
+              <button onclick="addTextLayer()" class="px-1.5 py-0.5 rounded bg-pp-elevated border border-pp-border text-[9.5px]">+Txt</button>
+              <button onclick="moveLayerOrder(1)" class="px-1.5 py-0.5 rounded bg-pp-elevated border border-pp-border text-[9.5px]">↑</button>
+              <button onclick="moveLayerOrder(-1)" class="px-1.5 py-0.5 rounded bg-pp-elevated border border-pp-border text-[9.5px]">↓</button>
+              <button onclick="duplicateSelectedLayer()" class="px-1.5 py-0.5 rounded bg-pp-elevated border border-pp-border text-[9.5px] text-pp-cyan">Dup</button>
+              <button onclick="deleteSelectedLayer()" class="px-1.5 py-0.5 rounded bg-pp-elevated border border-pp-border text-[9.5px] text-red-400">🗑</button>
+            </div>
+          </div>
+          <div id="layersListContainer" class="flex-1 overflow-y-auto space-y-1 pr-0.5"></div>
+        </div>
+        <div id="layerPropertiesContainer" class="flex-1 overflow-y-auto p-2.5 space-y-2.5 pb-6"></div>
+      </div>
+    </aside>
+
+    <!-- 7. MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="h-14 bg-pp-panel border-t border-pp-border grid grid-cols-5 items-center shrink-0 z-40">
+      <button id="mobNavTools" onclick="toggleMobilePanel('tools')" class="flex flex-col items-center justify-center py-1 text-pp-muted">
+        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg>
+        <span class="text-[9.5px] font-medium">Tools</span>
+      </button>
+      <button id="mobNavEdits" onclick="toggleMobilePanel('edits')" class="flex flex-col items-center justify-center py-1 text-pp-muted">
+        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span class="text-[9.5px] font-medium">Edits FX</span>
+      </button>
+      <button id="mobNavRap" onclick="toggleMobilePanel('rap')" class="flex flex-col items-center justify-center py-1 text-pp-muted">
+        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        <span class="text-[9.5px] font-medium">Rap Warp</span>
+      </button>
+      <button id="mobNavLayers" onclick="toggleMobilePanel('layers')" class="flex flex-col items-center justify-center py-1 text-pp-muted">
+        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span class="text-[9.5px] font-medium">Layers</span>
+      </button>
+      <button onclick="openModal('mobileMenuModal')" class="flex flex-col items-center justify-center py-1 text-pp-muted">
+        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        <span class="text-[9.5px] font-medium">More</span>
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- OVERLAYS & MODALS (SCOPED INSIDE THE 9:16 PHONE FRAME)              -->
+    <!-- =================================================================== -->
+
+    <!-- ALL MENUS & ACTIONS MODAL (File / Edit / Image / Layer / Controls) -->
+    <div id="mobileMenuModal" class="hidden phone-overlay bg-black/75 backdrop-blur-sm flex items-end">
+      <div class="bg-pp-panel border-t border-pp-border rounded-t-2xl w-full max-h-[82%] flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-pp-border flex items-center justify-between">
+          <h3 class="font-bold text-sm text-white">All Menus &amp; Studio Options</h3>
+          <button onclick="closeModal('mobileMenuModal')" class="text-pp-muted hover:text-white text-lg px-1">×</button>
+        </div>
+        <div class="p-3.5 overflow-y-auto space-y-3 text-[11px]">
+          <div>
+            <div class="text-[9.5px] font-bold uppercase tracking-wider text-pp-muted mb-1.5">File</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="closeModal('mobileMenuModal'); openNewFileModal()" class="p-2.5 rounded-lg bg-pp-blue text-white font-semibold text-left">+ New File</button>
+              <button onclick="closeModal('mobileMenuModal'); triggerOpenFile()" class="p-2.5 rounded-lg bg-pp-elevated border border-pp-border text-left">Open Image / .PSD</button>
+              <button onclick="closeModal('mobileMenuModal'); triggerPlaceImage()" class="p-2.5 rounded-lg bg-pp-elevated border border-pp-border text-left">Place Embedded</button>
+              <button onclick="closeModal('mobileMenuModal'); saveProjectPSD(false)" class="p-2.5 rounded-lg bg-pp-elevated border border-pp-border text-pp-cyan text-left">Save .PSD</button>
+              <button onclick="closeModal('mobileMenuModal'); openExportModal('png')" class="p-2.5 rounded-lg bg-pp-elevated border border-pp-border text-left">Export PNG</button>
+              <button onclick="closeModal('mobileMenuModal'); openExportModal('jpg')" class="p-2.5 rounded-lg bg-pp-elevated border border-pp-border text-left">Export JPG</button>
+            </div>
+          </div>
+          <div>
+            <div class="text-[9.5px] font-bold uppercase tracking-wider text-pp-muted mb-1.5">Edit</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="closeModal('mobileMenuModal'); undo()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border">Undo</button>
+              <button onclick="closeModal('mobileMenuModal'); redo()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border">Redo</button>
+              <button onclick="closeModal('mobileMenuModal'); clearSelectionPixels()" class="p-2 rounded-lg bg-red-950/60 border border-red-500/40 text-red-300">Clear</button>
+              <button onclick="closeModal('mobileMenuModal'); cutActiveLayer()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border">Cut</button>
+              <button onclick="closeModal('mobileMenuModal'); copyActiveLayer()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border">Copy</button>
+              <button onclick="closeModal('mobileMenuModal'); pasteClipboardLayer()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border">Paste</button>
+              <button onclick="closeModal('mobileMenuModal'); fillLayerWithColor(state.fgColor)" class="p-2 rounded-lg bg-pp-elevated border border-pp-border col-span-2">Fill FG Color</button>
+              <button onclick="closeModal('mobileMenuModal'); fillLayerWithColor(state.bgColor)" class="p-2 rounded-lg bg-pp-elevated border border-pp-border">Fill BG</button>
+            </div>
+          </div>
+          <div>
+            <div class="text-[9.5px] font-bold uppercase tracking-wider text-pp-muted mb-1.5">Image &amp; Effects</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="closeModal('mobileMenuModal'); openFilterGalleryModal()" class="p-2.5 rounded-lg bg-pp-elevated border border-pp-border text-pp-cyan text-left">Filter Gallery</button>
+              <button onclick="closeModal('mobileMenuModal'); openLensCorrectionModal()" class="p-2.5 rounded-lg bg-pp-elevated border border-pp-border text-pp-cyan text-left">Lens Correction</button>
+              <button onclick="closeModal('mobileMenuModal'); autoToneBalance()" class="p-2.5 rounded-lg bg-pp-elevated border border-pp-border text-left">Auto Tone</button>
+              <button onclick="closeModal('mobileMenuModal'); resetAllAdjustments()" class="p-2.5 rounded-lg bg-pp-elevated border border-pp-border text-pp-amber text-left">Reset All FX</button>
+            </div>
+          </div>
+          <div>
+            <div class="text-[9.5px] font-bold uppercase tracking-wider text-pp-muted mb-1.5">Layer &amp; Controls</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="closeModal('mobileMenuModal'); addRasterLayer()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border text-left">+ Blank Layer</button>
+              <button onclick="closeModal('mobileMenuModal'); addTextLayer()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border text-left">+ Text Layer</button>
+              <button onclick="closeModal('mobileMenuModal'); addShapeLayer('polygon')" class="p-2 rounded-lg bg-pp-elevated border border-pp-border text-left">+ Polygon Shape</button>
+              <button onclick="closeModal('mobileMenuModal'); duplicateSelectedLayer()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border text-pp-cyan text-left">Duplicate Layer</button>
+              <button onclick="closeModal('mobileMenuModal'); mergeDownLayer()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border text-left">Merge Down</button>
+              <button onclick="closeModal('mobileMenuModal'); rasterizeSelectedLayer()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border text-left">Rasterize</button>
+              <button onclick="closeModal('mobileMenuModal'); flipSelectedLayer('h')" class="p-2 rounded-lg bg-pp-elevated border border-pp-border text-left">Flip Horizontal</button>
+              <button onclick="closeModal('mobileMenuModal'); flipSelectedLayer('v')" class="p-2 rounded-lg bg-pp-elevated border border-pp-border text-left">Flip Vertical</button>
+              <button onclick="closeModal('mobileMenuModal'); selectSubjectContour()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border text-left">Select Subject</button>
+              <button onclick="closeModal('mobileMenuModal'); removeLayerBackground()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border text-left">Remove BG</button>
+              <button onclick="closeModal('mobileMenuModal'); openTutorialsModal()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border text-pp-cyan text-left">Tutorials</button>
+              <button onclick="closeModal('mobileMenuModal'); showStartScreen()" class="p-2 rounded-lg bg-pp-elevated border border-pp-border text-pp-muted text-left">Start Screen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="startScreen" class="phone-overlay bg-[#0D0E12]/98 backdrop-blur-md p-4 overflow-y-auto flex flex-col justify-between">
+      <div class="space-y-4">
+        <div class="flex flex-col items-center text-center pt-4 pb-1">
+          <!-- Pixel Perfect Cursor & Target Logo -->
+          <svg class="w-20 h-20 mb-2.5 drop-shadow-[0_0_24px_rgba(56,189,248,0.28)]" viewBox="0 0 100 100" fill="none">
+            <rect x="48" y="25" width="22" height="22" fill="#38BDF8" />
+            <path d="M44 12V22M74 12V22M33 25H43M75 25H85M75 49H85M70 54V64" stroke="#9CA3AF" stroke-width="4" stroke-linecap="square" />
+            <path d="M56 38L20 55L36 60L24 72L32 80L44 68L49 84L56 38Z" fill="#4A8CFF" />
+          </svg>
+          <h1 class="text-xl font-extrabold tracking-[0.14em] text-white">PIXEL PERFECT</h1>
+          <p class="text-[9px] tracking-[0.22em] text-pp-muted uppercase mt-0.5">Graphic Design . Branding . Websites</p>
+        </div>
+
+        <p class="text-[11.5px] text-pp-muted leading-relaxed text-center px-2">
+          Full layer editing, Bezier pen paths, 3×3 mesh warping, and Lightroom-grade 16 FX presets inside a thumb-friendly mobile frame.
+        </p>
+
+        <div class="space-y-2">
+          <button onclick="openNewFileModal()" class="w-full py-2.5 px-4 rounded-xl bg-pp-blue text-white font-semibold flex items-center justify-between shadow-lg">
+            <span>+ Create New File</span>
+            <span class="font-mono text-[10px] opacity-80">px / cm / mm</span>
+          </button>
+          <button onclick="triggerOpenFile()" class="w-full py-2.5 px-4 rounded-xl bg-pp-elevated border border-pp-border text-white font-semibold text-left">Open Image or .PSD</button>
+          <button onclick="launchDemoProject()" class="w-full py-2.5 px-4 rounded-xl bg-pp-cyan/15 border border-pp-cyan/50 text-pp-cyan font-semibold flex items-center justify-between">
+            <span>✨ Open Pixel Perfect Demo</span>
+            <span class="font-mono text-[10px]">1080×1080</span>
+          </button>
+        </div>
+
+        <div>
+          <h2 class="text-[10px] font-bold uppercase tracking-wider text-pp-muted mb-2">Quick Canvas Presets</h2>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="quickCreatePreset('Mobile Story', 1080, 1920, 300)" class="p-2.5 rounded-xl bg-pp-elevated border border-pp-border text-left"><div class="font-semibold text-white text-[11px]">Mobile 9:16</div><div class="font-mono text-[9.5px] text-pp-cyan">1080×1920</div></button>
+            <button onclick="quickCreatePreset('Instagram Post', 1080, 1080, 300)" class="p-2.5 rounded-xl bg-pp-elevated border border-pp-border text-left"><div class="font-semibold text-white text-[11px]">Square 1:1</div><div class="font-mono text-[9.5px] text-pp-cyan">1080×1080</div></button>
+            <button onclick="quickCreatePreset('A4 Print', 2480, 3508, 300)" class="p-2.5 rounded-xl bg-pp-elevated border border-pp-border text-left"><div class="font-semibold text-white text-[11px]">A4 Print</div><div class="font-mono text-[9.5px] text-pp-cyan">21×29.7 cm</div></button>
+            <button onclick="quickCreatePreset('Full HD 16:9', 1920, 1080, 150)" class="p-2.5 rounded-xl bg-pp-elevated border border-pp-border text-left"><div class="font-semibold text-white text-[11px]">YouTube 16:9</div><div class="font-mono text-[9.5px] text-pp-cyan">1920×1080</div></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 flex items-center justify-between text-[10.5px] text-pp-muted">
+        <button onclick="openTutorialsModal()" class="text-pp-cyan hover:underline">Guide →</button>
+        <button onclick="hideStartScreen()" class="px-3 py-1.5 rounded-lg bg-pp-elevated text-white font-medium">Resume Canvas</button>
+      </div>
+    </div>
+
+    <!-- NEW FILE MODAL -->
+    <div id="newFileModal" class="hidden phone-overlay bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-pp-panel border border-pp-border rounded-2xl w-full shadow-2xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-pp-border flex items-center justify-between">
+          <h3 class="font-bold text-sm text-white">New Document</h3>
+          <button onclick="closeModal('newFileModal')" class="text-pp-muted text-base">×</button>
+        </div>
+        <div class="p-4 space-y-3">
+          <input type="text" id="newDocName" value="Untitled-1" class="w-full bg-pp-bg border border-pp-border rounded-lg px-3 py-1.5 text-white outline-none focus:border-pp-cyan" />
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="block text-[10px] text-pp-muted mb-0.5">Width</label><input type="number" id="newDocWidth" value="1080" class="w-full bg-pp-bg border border-pp-border rounded-lg px-2 py-1.5 font-mono text-white" /></div>
+            <div><label class="block text-[10px] text-pp-muted mb-0.5">Height</label><input type="number" id="newDocHeight" value="1920" class="w-full bg-pp-bg border border-pp-border rounded-lg px-2 py-1.5 font-mono text-white" /></div>
+            <div><label class="block text-[10px] text-pp-muted mb-0.5">Unit</label><select id="newDocUnit" class="w-full bg-pp-bg border border-pp-border rounded-lg px-1.5 py-1.5 text-white"><option value="px" selected>px</option><option value="cm">cm</option><option value="mm">mm</option><option value="in">in</option></select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-[10px] text-pp-muted mb-0.5">DPI</label><input type="number" id="newDocDpi" value="300" class="w-full bg-pp-bg border border-pp-border rounded-lg px-2 py-1.5 font-mono text-white" /></div>
+            <div><label class="block text-[10px] text-pp-muted mb-0.5">Background</label><select id="newDocBg" class="w-full bg-pp-bg border border-pp-border rounded-lg px-2 py-1.5 text-white"><option value="#FFFFFF">White</option><option value="#111215">Dark</option><option value="transparent">Transparent</option></select></div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="fillNewPreset(1080, 1920, 'px')" class="px-2 py-1 rounded bg-pp-elevated border border-pp-border text-[10px]">9:16</button>
+            <button type="button" onclick="fillNewPreset(1080, 1080, 'px')" class="px-2 py-1 rounded bg-pp-elevated border border-pp-border text-[10px]">1:1</button>
+            <button type="button" onclick="fillNewPreset(21.0, 29.7, 'cm')" class="px-2 py-1 rounded bg-pp-elevated border border-pp-border text-[10px]">A4</button>
+          </div>
+        </div>
+        <div class="px-4 py-3 bg-[#14161B] border-t border-pp-border flex justify-end space-x-2">
+          <button onclick="closeModal('newFileModal')" class="px-3 py-1.5 rounded-lg bg-pp-elevated text-pp-text">Cancel</button>
+          <button onclick="createNewDocumentFromModal()" class="px-4 py-1.5 rounded-lg bg-pp-blue text-white font-semibold">Create</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORT MODAL -->
+    <div id="exportModal" class="hidden phone-overlay bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-pp-panel border border-pp-border rounded-2xl w-full shadow-2xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-pp-border flex items-center justify-between">
+          <h3 class="font-bold text-sm text-white">Export Image</h3>
+          <button onclick="closeModal('exportModal')" class="text-pp-muted text-base">×</button>
+        </div>
+        <div class="p-4 space-y-3">
+          <select id="exportFormat" class="w-full bg-pp-bg border border-pp-border rounded-lg px-3 py-1.5 text-white">
+            <option value="png">PNG (Lossless + Transparency)</option>
+            <option value="jpg">JPG (Compressed Photo)</option>
+          </select>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1"><span>Quality</span><span id="exportQualityVal" class="font-mono text-pp-cyan">95%</span></div>
+            <input type="range" id="exportQuality" min="10" max="100" value="95" oninput="document.getElementById('exportQualityVal').textContent=this.value+'%'" class="pp-slider" />
+          </div>
+        </div>
+        <div class="px-4 py-3 bg-[#14161B] border-t border-pp-border flex justify-end space-x-2">
+          <button onclick="closeModal('exportModal')" class="px-3 py-1.5 rounded-lg bg-pp-elevated text-pp-text">Cancel</button>
+          <button onclick="executeExport()" class="px-4 py-1.5 rounded-lg bg-pp-blue text-white font-semibold">Download</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTER GALLERY MODAL -->
+    <div id="filterGalleryModal" class="hidden phone-overlay bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+      <div class="bg-pp-panel border border-pp-border rounded-2xl w-full max-h-[82%] flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-pp-border flex items-center justify-between">
+          <h3 class="font-bold text-sm text-white">Filter Gallery</h3>
+          <button onclick="closeModal('filterGalleryModal')" class="text-pp-muted text-base">×</button>
+        </div>
+        <div class="p-3.5 overflow-y-auto space-y-3">
+          <div class="p-2.5 rounded-xl bg-pp-bg border border-pp-border">
+            <div class="flex justify-between text-[11px] mb-1"><span>Intensity</span><span id="filterIntensityVal" class="font-mono text-pp-cyan">60%</span></div>
+            <input type="range" id="filterIntensity" min="10" max="100" value="60" oninput="document.getElementById('filterIntensityVal').textContent=this.value+'%'" class="pp-slider" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <button onclick="applyGalleryFilter('blur')" class="p-2.5 rounded-xl bg-pp-elevated border border-pp-border text-left font-medium">Gaussian Blur</button>
+            <button onclick="applyGalleryFilter('sharpen')" class="p-2.5 rounded-xl bg-pp-elevated border border-pp-border text-left font-medium">Unsharp Mask</button>
+            <button onclick="applyGalleryFilter('halftone')" class="p-2.5 rounded-xl bg-pp-elevated border border-pp-border text-left font-medium">Halftone Dots</button>
+            <button onclick="applyGalleryFilter('posterize')" class="p-2.5 rounded-xl bg-pp-elevated border border-pp-border text-left font-medium">Posterize Art</button>
+            <button onclick="applyGalleryFilter('emboss')" class="p-2.5 rounded-xl bg-pp-elevated border border-pp-border text-left font-medium">Emboss / Edge</button>
+            <button onclick="applyGalleryFilter('invert')" class="p-2.5 rounded-xl bg-pp-elevated border border-pp-border text-left font-medium">Solarize / Invert</button>
+            <button onclick="applyGalleryFilter('vignette')" class="p-2.5 rounded-xl bg-pp-elevated border border-pp-border text-left font-medium">Vignette</button>
+            <button onclick="applyGalleryFilter('grain')" class="p-2.5 rounded-xl bg-pp-elevated border border-pp-border text-left font-medium">35mm Grain</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LENS CORRECTION MODAL -->
+    <div id="lensCorrectionModal" class="hidden phone-overlay bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+      <div class="bg-pp-panel border border-pp-border rounded-2xl w-full overflow-hidden">
+        <div class="px-4 py-3 border-b border-pp-border flex items-center justify-between">
+          <h3 class="font-bold text-sm text-white">Lens Correction</h3>
+          <button onclick="closeModal('lensCorrectionModal')" class="text-pp-muted text-base">×</button>
+        </div>
+        <div class="p-4 space-y-3">
+          <div><div class="flex justify-between text-[10.5px] mb-1"><span>Distortion</span><span id="valLensDistortion" class="font-mono text-pp-cyan">0</span></div><input type="range" id="lensDistortion" min="-50" max="50" value="0" oninput="updateLensCorrection()" class="pp-slider" /></div>
+          <div><div class="flex justify-between text-[10.5px] mb-1"><span>Chromatic Aberration</span><span id="valLensChromatic" class="font-mono text-pp-cyan">0</span></div><input type="range" id="lensChromatic" min="0" max="20" value="0" oninput="updateLensCorrection()" class="pp-slider" /></div>
+          <div><div class="flex justify-between text-[10.5px] mb-1"><span>Vignette</span><span id="valLensVignette" class="font-mono text-pp-cyan">0</span></div><input type="range" id="lensVignette" min="-100" max="100" value="0" oninput="updateLensCorrection()" class="pp-slider" /></div>
+          <div><div class="flex justify-between text-[10.5px] mb-1"><span>Horizontal Tilt</span><span id="valLensTiltH" class="font-mono text-pp-cyan">0°</span></div><input type="range" id="lensTiltH" min="-25" max="25" value="0" oninput="updateLensCorrection()" class="pp-slider" /></div>
+          <div><div class="flex justify-between text-[10.5px] mb-1"><span>Vertical Tilt</span><span id="valLensTiltV" class="font-mono text-pp-cyan">0°</span></div><input type="range" id="lensTiltV" min="-25" max="25" value="0" oninput="updateLensCorrection()" class="pp-slider" /></div>
+        </div>
+        <div class="px-4 py-3 bg-[#14161B] border-t border-pp-border flex justify-between">
+          <button onclick="resetLensCorrection()" class="px-3 py-1.5 rounded-lg bg-pp-elevated text-pp-muted">Reset</button>
+          <button onclick="closeModal('lensCorrectionModal')" class="px-4 py-1.5 rounded-lg bg-pp-blue text-white font-semibold">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TUTORIALS MODAL -->
+    <div id="tutorialsModal" class="hidden phone-overlay bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+      <div class="bg-pp-panel border border-pp-border rounded-2xl w-full max-h-[80%] flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-pp-border flex items-center justify-between">
+          <h3 class="font-bold text-sm text-white">Pixel Perfect Guide</h3>
+          <button onclick="closeModal('tutorialsModal')" class="text-pp-muted text-base">×</button>
+        </div>
+        <div class="p-4 overflow-y-auto space-y-2.5 text-[11px] text-pp-muted leading-relaxed">
+          <div class="p-3 rounded-xl bg-pp-elevated/60 border border-pp-border"><div class="font-bold text-pp-cyan mb-0.5">Tools Strip</div>Swipe sideways inside <span class="text-white">Tools</span> for Move, Brush, Gradient, Text, Shape, all 5 Selections, all 3 Erasers, all 6 Pen tools, Dropper, Zoom, and FG/BG colors.</div>
+          <div class="p-3 rounded-xl bg-pp-elevated/60 border border-pp-border"><div class="font-bold text-pp-cyan mb-0.5">Edits FX &amp; Curve</div>Open <span class="text-white">Edits FX</span> for 16 presets, 13 tonal sliders, and a touch-draggable RGB Tone Curve.</div>
+          <div class="p-3 rounded-xl bg-pp-elevated/60 border border-pp-border"><div class="font-bold text-pp-cyan mb-0.5">More / ☰ Menu</div>Access every File, Edit, Image, Layer, Controls, Filter Gallery, and Lens Correction option.</div>
+        </div>
+        <div class="px-4 py-2.5 bg-[#14161B] border-t border-pp-border flex justify-end">
+          <button onclick="closeModal('tutorialsModal')" class="px-4 py-1.5 rounded-lg bg-pp-blue text-white font-semibold">Got It</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastNotification" class="absolute top-12 left-1/2 -translate-x-1/2 bg-pp-elevated border border-pp-cyan/60 text-white px-3 py-1.5 rounded-xl shadow-2xl text-[10.5px] font-medium opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap max-w-[90%] truncate"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    const FX_PRESETS = [
+      { id: 'original', name: 'Original', badge: '#38BDF8', vals: { exposure: 0, contrast: 0, highlights: 0, shadows: 0, matte: 0, temp: 0, tint: 0, vibrance: 0, saturation: 0, hue: 0, clarity: 0, vignette: 0, grain: 0 } },
+      { id: 'teal-orange', name: 'Teal & Orange', badge: '#06B6D4', vals: { exposure: 6, contrast: 22, highlights: -18, shadows: 14, matte: 6, temp: 18, tint: -6, vibrance: 28, saturation: 12, hue: 0, clarity: 18, vignette: 24, grain: 8 } },
+      { id: 'moody-noir', name: 'Moody Noir', badge: '#9CA3AF', vals: { exposure: -4, contrast: 38, highlights: 12, shadows: -22, matte: 12, temp: 0, tint: 0, vibrance: -100, saturation: -100, hue: 0, clarity: 34, vignette: 36, grain: 22 } },
+      { id: 'vintage-35mm', name: 'Vintage 35mm', badge: '#D97706', vals: { exposure: 4, contrast: -12, highlights: -24, shadows: 18, matte: 28, temp: 24, tint: 8, vibrance: -14, saturation: -18, hue: 4, clarity: -6, vignette: 28, grain: 32 } },
+      { id: 'golden-hour', name: 'Golden Hour', badge: '#F59E0B', vals: { exposure: 12, contrast: 14, highlights: -14, shadows: 22, matte: 8, temp: 36, tint: 10, vibrance: 24, saturation: 14, hue: 0, clarity: 8, vignette: 18, grain: 6 } },
+      { id: 'cyberpunk', name: 'Cyberpunk', badge: '#EC4899', vals: { exposure: 4, contrast: 30, highlights: 14, shadows: -12, matte: 4, temp: -28, tint: 34, vibrance: 42, saturation: 28, hue: -12, clarity: 26, vignette: 32, grain: 10 } },
+      { id: 'matte-editorial', name: 'Matte Edit', badge: '#A78BFA', vals: { exposure: 2, contrast: -16, highlights: -22, shadows: 24, matte: 34, temp: -6, tint: 4, vibrance: -12, saturation: -14, hue: 0, clarity: 10, vignette: 16, grain: 14 } },
+      { id: 'hdr-crisp', name: 'HDR Crisp', badge: '#2B7FFF', vals: { exposure: 4, contrast: 34, highlights: -32, shadows: 36, matte: 0, temp: 4, tint: 0, vibrance: 32, saturation: 16, hue: 0, clarity: 42, vignette: 14, grain: 0 } },
+      { id: 'arctic-cool', name: 'Arctic Cool', badge: '#60A5FA', vals: { exposure: 8, contrast: -8, highlights: -12, shadows: 16, matte: 20, temp: -34, tint: -8, vibrance: 10, saturation: -12, hue: -4, clarity: 6, vignette: 14, grain: 8 } },
+      { id: 'sepia-archival', name: 'Sepia', badge: '#B45309', vals: { exposure: 0, contrast: 18, highlights: -10, shadows: 8, matte: 18, temp: 48, tint: 14, vibrance: -65, saturation: -72, hue: 12, clarity: 16, vignette: 38, grain: 26 } },
+      { id: 'emerald-forest', name: 'Emerald', badge: '#10B981', vals: { exposure: -4, contrast: 20, highlights: -16, shadows: 12, matte: 10, temp: -12, tint: -26, vibrance: 22, saturation: 8, hue: 8, clarity: 22, vignette: 26, grain: 12 } },
+      { id: 'kodak-portra', name: 'Portra 400', badge: '#FBBF24', vals: { exposure: 10, contrast: -6, highlights: -20, shadows: 20, matte: 16, temp: 16, tint: 12, vibrance: 16, saturation: -6, hue: 2, clarity: -4, vignette: 10, grain: 16 } },
+      { id: 'vivid-studio', name: 'Vivid Studio', badge: '#3B82F6', vals: { exposure: 8, contrast: 24, highlights: 8, shadows: 10, matte: 0, temp: 4, tint: 2, vibrance: 38, saturation: 24, hue: 0, clarity: 24, vignette: 8, grain: 0 } },
+      { id: 'bleach-bypass', name: 'Bleach Byp', badge: '#64748B', vals: { exposure: -2, contrast: 44, highlights: 18, shadows: -24, matte: 8, temp: -8, tint: -4, vibrance: -46, saturation: -42, hue: 0, clarity: 38, vignette: 30, grain: 24 } },
+      { id: 'rose-velvet', name: 'Rose Velvet', badge: '#F43F5E', vals: { exposure: 6, contrast: 10, highlights: -14, shadows: 16, matte: 16, temp: 22, tint: 28, vibrance: 20, saturation: 10, hue: -6, clarity: 4, vignette: 20, grain: 10 } },
+      { id: 'silver-chrome', name: 'Silver B&W', badge: '#E5E7EB', vals: { exposure: 16, contrast: 28, highlights: 22, shadows: 10, matte: 4, temp: 0, tint: 0, vibrance: -100, saturation: -100, hue: 0, clarity: 26, vignette: 12, grain: 10 } }
+    ];
+
+    const DEVELOP_SLIDERS = [
+      { key: 'exposure', label: 'Exposure', min: -100, max: 100 }, { key: 'contrast', label: 'Contrast', min: -100, max: 100 },
+      { key: 'highlights', label: 'Highlights', min: -100, max: 100 }, { key: 'shadows', label: 'Shadows', min: -100, max: 100 },
+      { key: 'matte', label: 'Matte Fade', min: 0, max: 100 }, { key: 'temp', label: 'Temperature', min: -100, max: 100 },
+      { key: 'tint', label: 'Tint', min: -100, max: 100 }, { key: 'vibrance', label: 'Vibrance', min: -100, max: 100 },
+      { key: 'saturation', label: 'Saturation', min: -100, max: 100 }, { key: 'hue', label: 'Hue Shift', min: -180, max: 180 },
+      { key: 'clarity', label: 'Clarity', min: -50, max: 100 }, { key: 'vignette', label: 'Vignette', min: 0, max: 100 },
+      { key: 'grain', label: 'Film Grain', min: 0, max: 100 }
+    ];
+
+    const state = {
+      docName: 'pixel-perfect-demo.psd', width: 1080, height: 1080, dpi: 300, zoom: 1,
+      activeTool: 'move', fgColor: '#38BDF8', bgColor: '#111215',
+      brushSize: 28, brushOpacity: 100, eraserTolerance: 36, gradientType: 'linear', shapeKind: 'polygon', polygonSides: 6,
+      penMode: 'path', penStrokeColor: '#38BDF8', penStrokeWidth: 4, penFillEnabled: false, penFillColor: '#2B7FFF',
+      penNodes: [], penClosed: false, penActiveNodeIdx: -1, penFreeformRaw: [],
+      selection: null, floatingSelection: null, polyDraft: [],
+      layers: [], selectedLayerId: null, clipboardLayer: null, history: [], historyIndex: -1,
+      activePreset: 'original', compareOriginal: false,
+      adjustments: { exposure:0, contrast:0, highlights:0, shadows:0, matte:0, temp:0, tint:0, vibrance:0, saturation:0, hue:0, clarity:0, vignette:0, grain:0 },
+      curvePoints: [{x:0,y:0},{x:0.25,y:0.25},{x:0.5,y:0.5},{x:0.75,y:0.75},{x:1,y:1}],
+      draggingCurveIdx: -1, histogramChannel: 'rgb',
+      lens: { distortion:0, chromatic:0, vignette:0, tiltH:0, tiltV:0 },
+      rapActive: false, rapSourceCanvas: null, rapTargetLayerId: null, rapGrid: null, rapDraggingNode: null,
+      isDragging: false, dragMode: null, dragStart: {x:0,y:0}, dragOrigBounds: null, activeHandle: null,
+      marchingAntsOffset: 0, freeTransformActive: false, lockAspectRatio: false, showRulers: false, mobileActivePanel: null
+    };
+
+    const mainCanvas = document.getElementById('mainCanvas');
+    const mainCtx = mainCanvas.getContext('2d', { willReadFrequently: true });
+    const overlayCanvas = document.getElementById('overlayCanvas');
+    const overlayCtx = overlayCanvas.getContext('2d');
+
+    function toggleMobilePanel(panel) {
+      const sheet = document.getElementById('bottomSheet');
+      const strip = document.getElementById('mobileToolsStrip');
+      const navIds = ['mobNavTools', 'mobNavEdits', 'mobNavRap', 'mobNavLayers'];
+      if (state.mobileActivePanel === panel) { closeMobileSheet(); return; }
+      state.mobileActivePanel = panel;
+      navIds.forEach(id => { const el = document.getElementById(id); el.classList.remove('text-pp-cyan'); el.classList.add('text-pp-muted'); });
+      if (panel === 'tools') {
+        sheet.classList.remove('open'); strip.classList.remove('hidden');
+        document.getElementById('mobNavTools').classList.add('text-pp-cyan');
+        document.getElementById('mobNavTools').classList.remove('text-pp-muted');
+      } else {
+        strip.classList.add('hidden'); sheet.classList.add('open');
+        const titles = { edits: 'Edits (16 FX)', rap: 'Rap (3×3 Warp)', layers: 'Layers & FX' };
+        document.getElementById('sheetTitle').textContent = titles[panel] || panel;
+        ['edits', 'rap', 'layers'].forEach(t => document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== panel));
+        if (panel === 'rap' && !state.rapActive) activateRapWarp();
+        if (panel === 'edits') updateColorGraphHistogram();
+        const btn = document.getElementById('mobNav' + panel.charAt(0).toUpperCase() + panel.slice(1));
+        btn.classList.add('text-pp-cyan'); btn.classList.remove('text-pp-muted');
+      }
+    }
+    function closeMobileSheet() {
+      state.mobileActivePanel = null;
+      document.getElementById('bottomSheet').classList.remove('open');
+      document.getElementById('mobileToolsStrip').classList.add('hidden');
+      ['mobNavTools', 'mobNavEdits', 'mobNavRap', 'mobNavLayers'].forEach(id => {
+        const el = document.getElementById(id); el.classList.remove('text-pp-cyan'); el.classList.add('text-pp-muted');
+      });
+    }
+
+    function showToast(msg) { const t = document.getElementById('toastNotification'); t.textContent = msg; t.classList.remove('opacity-0'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.add('opacity-0'), 2000); }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function showStartScreen() { document.getElementById('startScreen').classList.remove('hidden'); }
+    function hideStartScreen() { document.getElementById('startScreen').classList.add('hidden'); fitCanvasToScreen(); }
+    function openNewFileModal() { openModal('newFileModal'); }
+    function openExportModal(fmt) { document.getElementById('exportFormat').value = fmt || 'png'; openModal('exportModal'); }
+    function openFilterGalleryModal() { openModal('filterGalleryModal'); }
+    function openLensCorrectionModal() { openModal('lensCorrectionModal'); }
+    function openTutorialsModal() { openModal('tutorialsModal'); }
+
+    function fillNewPreset(w, h, u) { document.getElementById('newDocWidth').value = w; document.getElementById('newDocHeight').value = h; document.getElementById('newDocUnit').value = u; }
+    function convertToPixels(val, unit, dpi) { const n = parseFloat(val) || 1080; return unit === 'in' ? Math.round(n * dpi) : unit === 'cm' ? Math.round((n / 2.54) * dpi) : unit === 'mm' ? Math.round((n / 25.4) * dpi) : Math.round(n); }
+    function quickCreatePreset(name, w, h, dpi) { initBlankDocument(name.toLowerCase().replace(/\s+/g, '-') + '.psd', w, h, dpi, '#FFFFFF'); hideStartScreen(); showToast(`Created ${name}`); }
+    function createNewDocumentFromModal() {
+      const name = (document.getElementById('newDocName').value.trim() || 'Untitled') + '.psd';
+      const dpi = parseInt(document.getElementById('newDocDpi').value, 10) || 300;
+      const unit = document.getElementById('newDocUnit').value;
+      const w = Math.max(64, Math.min(4096, convertToPixels(document.getElementById('newDocWidth').value, unit, dpi)));
+      const h = Math.max(64, Math.min(4096, convertToPixels(document.getElementById('newDocHeight').value, unit, dpi)));
+      initBlankDocument(name, w, h, dpi, document.getElementById('newDocBg').value);
+      closeModal('newFileModal'); hideStartScreen(); showToast(`Created ${name}`);
+    }
+
+    function initBlankDocument(name, width, height, dpi, bgColor) {
+      state.docName = name; state.width = width; state.height = height; state.dpi = dpi;
+      state.selection = null; state.floatingSelection = null; state.polyDraft = []; state.penNodes = []; state.penClosed = false;
+      state.rapActive = false; state.layers = []; state.history = []; state.historyIndex = -1;
+      mainCanvas.width = width; mainCanvas.height = height; overlayCanvas.width = width; overlayCanvas.height = height;
+      const bg = createRasterLayerObject('Background', width, height);
+      if (bgColor && bgColor !== 'transparent') { bg.ctx.fillStyle = bgColor; bg.ctx.fillRect(0, 0, width, height); }
+      state.layers.push(bg); state.selectedLayerId = bg.id;
+      resetAllAdjustments(false); pushHistoryState(); fitCanvasToScreen(); renderCanvas();
+    }
+
+    function launchDemoProject() {
+      const w = 1080, h = 1080;
+      initBlankDocument('pixel-perfect-demo.psd', w, h, 300, 'transparent');
+      const bg = state.layers[0]; bg.name = 'Studio Backdrop';
+      const grad = bg.ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#163252'); grad.addColorStop(0.55, '#1F354D'); grad.addColorStop(1, '#E0821A');
+      bg.ctx.fillStyle = grad; bg.ctx.fillRect(0, 0, w, h);
+      const sun = bg.ctx.createRadialGradient(w*0.74, h*0.3, 10, w*0.74, h*0.3, w*0.28);
+      sun.addColorStop(0, 'rgba(255,241,200,0.85)'); sun.addColorStop(1, 'rgba(245,158,11,0)');
+      bg.ctx.fillStyle = sun; bg.ctx.fillRect(0, 0, w, h);
+
+      const p = createRasterLayerObject('Editorial Portrait', w, h), ctx = p.ctx;
+      const ax = w*0.19, ay = h*0.22, aw = w*0.62, ah = h*0.66, ar = aw/2;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(ax, ay+ah); ctx.lineTo(ax, ay+ar); ctx.arc(ax+ar, ay+ar, ar, Math.PI, 0); ctx.lineTo(ax+aw, ay+ah); ctx.closePath();
+      ctx.fillStyle = '#0F1626'; ctx.fill();
+      const bGrad = ctx.createLinearGradient(ax, ay, ax+aw, ay+ah);
+      bGrad.addColorStop(0, '#38BDF8'); bGrad.addColorStop(0.5, '#EC4899'); bGrad.addColorStop(1, '#FBBF24');
+      ctx.lineWidth = 10; ctx.strokeStyle = bGrad; ctx.stroke(); ctx.clip();
+      ctx.fillStyle = '#1E293B'; ctx.beginPath(); ctx.ellipse(w*0.5, h*0.88, w*0.24, h*0.25, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#D99B52'; ctx.fillRect(w*0.458, h*0.52, w*0.084, h*0.14); ctx.beginPath(); ctx.ellipse(w*0.5, h*0.44, w*0.105, h*0.135, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#0B0F19'; ctx.beginPath(); ctx.ellipse(w*0.5, h*0.33, w*0.11, h*0.045, -0.05, Math.PI, 0); ctx.fill();
+      ctx.fillRect(w*0.41, h*0.41, w*0.075, h*0.036); ctx.fillRect(w*0.515, h*0.41, w*0.075, h*0.036); ctx.fillRect(w*0.485, h*0.422, w*0.03, h*0.009);
+      ctx.fillStyle = '#38BDF8'; ctx.fillRect(w*0.415, h*0.415, w*0.065, h*0.026);
+      ctx.fillStyle = '#FBBF24'; ctx.fillRect(w*0.52, h*0.415, w*0.065, h*0.026);
+      ctx.restore();
+      state.layers.push(p);
+
+      state.layers.push({ id:'t1', name:'Title', type:'text', text:'PIXEL PERFECT', fontFamily:'Montserrat', fontSize:82, letterSpacing:8, color:'#FFFFFF', x:w*0.5, y:h*0.135, width:820, height:95, rotation:0, opacity:100, blendMode:'source-over', visible:true, shadowEnabled:true, shadowColor:'rgba(0,0,0,0.75)', shadowBlur:18, colorOverlayEnabled:false, strokeEnabled:false });
+      state.layers.push({ id:'t2', name:'Caption', type:'text', text:'MOBILE STUDIO  ·  2026', fontFamily:'JetBrains Mono', fontSize:24, letterSpacing:5, color:'#38BDF8', x:w*0.5, y:h*0.925, width:720, height:36, rotation:0, opacity:100, blendMode:'source-over', visible:true, shadowEnabled:false, colorOverlayEnabled:false, strokeEnabled:false });
+      state.selectedLayerId = p.id; pushHistoryState(); hideStartScreen(); renderCanvas(); showToast('Loaded Demo');
+    }
+
+    function triggerOpenFile() { document.getElementById('openFileInput').click(); }
+    function triggerPlaceImage() { document.getElementById('placeImageInput').click(); }
+    function handleOpenFileInput(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      if (f.name.endsWith('.psd') || f.name.endsWith('.json')) { r.onload = ev => { try { loadProjectFromJSON(JSON.parse(ev.target.result)); hideStartScreen(); showToast('Opened project'); } catch { showToast('Invalid .PSD'); } }; r.readAsText(f); }
+      else { r.onload = ev => { const img = new Image(); img.onload = () => { initBlankDocument(f.name.replace(/\.[^.]+$/, '') + '.psd', img.width, img.height, 300, 'transparent'); state.layers[0].name = f.name; state.layers[0].ctx.drawImage(img, 0, 0); pushHistoryState(); hideStartScreen(); renderCanvas(); }; img.src = ev.target.result; }; r.readAsDataURL(f); }
+      e.target.value = '';
+    }
+    function handlePlaceImageInput(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { const img = new Image(); img.onload = () => { const s = Math.min((state.width*0.8)/img.width, (state.height*0.8)/img.height, 1), w = Math.round(img.width*s), h = Math.round(img.height*s), l = createRasterLayerObject(f.name, w, h); l.x = Math.round((state.width-w)/2); l.y = Math.round((state.height-h)/2); l.ctx.drawImage(img, 0, 0, w, h); state.layers.push(l); state.selectedLayerId = l.id; pushHistoryState(); renderCanvas(); showToast(`Placed ${f.name}`); }; img.src = ev.target.result; };
+      r.readAsDataURL(f); e.target.value = '';
+    }
+    function saveProjectPSD() { const a = document.createElement('a'); const b = new Blob([JSON.stringify(serializeProjectState())], { type:'application/json' }); a.href = URL.createObjectURL(b); a.download = state.docName.endsWith('.psd') ? state.docName : state.docName + '.psd'; a.click(); showToast('Saved .PSD'); }
+    function executeExport() {
+      const fmt = document.getElementById('exportFormat').value, q = (parseInt(document.getElementById('exportQuality').value, 10) || 95) / 100;
+      const oc = document.createElement('canvas'); oc.width = state.width; oc.height = state.height; const octx = oc.getContext('2d');
+      if (fmt === 'jpg') { octx.fillStyle = '#FFFFFF'; octx.fillRect(0, 0, state.width, state.height); }
+      octx.drawImage(mainCanvas, 0, 0);
+      const a = document.createElement('a'); a.href = oc.toDataURL(fmt === 'jpg' ? 'image/jpeg' : 'image/png', q); a.download = state.docName.replace(/\.psd$/i, '') + '.' + fmt; a.click();
+      closeModal('exportModal'); showToast(`Exported ${fmt.toUpperCase()}`);
+    }
+
+    function createRasterLayerObject(name, w, h) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      return { id:'l_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), name, type:'raster', canvas:c, ctx:c.getContext('2d',{willReadFrequently:true}), x:0, y:0, width:w, height:h, rotation:0, opacity:100, blendMode:'source-over', visible:true, shadowEnabled:false, shadowColor:'rgba(0,0,0,0.65)', shadowBlur:14, colorOverlayEnabled:false, colorOverlay:'#38BDF8', strokeEnabled:false, strokeColor:'#FFFFFF', strokeWidth:4 };
+    }
+    function getSelectedLayer() { return state.layers.find(l => l.id === state.selectedLayerId) || state.layers[state.layers.length - 1] || null; }
+    function addRasterLayer() { const l = createRasterLayerObject(`Layer ${state.layers.length+1}`, state.width, state.height); state.layers.push(l); state.selectedLayerId = l.id; pushHistoryState(); renderCanvas(); }
+    function addTextLayer(x=state.width/2, y=state.height/2, edit=false) { const l = { id:'t_'+Date.now(), name:`Text ${state.layers.length+1}`, type:'text', text:'PIXEL PERFECT', fontFamily:'Inter', fontSize:Math.max(36,Math.round(state.width*0.055)), letterSpacing:2, color:state.fgColor, x, y, width:Math.round(state.width*0.5), height:80, rotation:0, opacity:100, blendMode:'source-over', visible:true, shadowEnabled:false, colorOverlayEnabled:false, strokeEnabled:false, strokeColor:'#111215', strokeWidth:2 }; state.layers.push(l); state.selectedLayerId = l.id; pushHistoryState(); renderCanvas(); if (edit) openInlineTextEditor(l); }
+    function addShapeLayer(kind='polygon', x=state.width/2, y=state.height/2, w=220, h=220) { const l = { id:'s_'+Date.now(), name:`${kind} ${state.layers.length+1}`, type:'shape', shapeKind:kind, sides:state.polygonSides, fillColor:state.fgColor, x, y, width:w, height:h, rotation:0, opacity:100, blendMode:'source-over', visible:true, shadowEnabled:false, colorOverlayEnabled:false, strokeEnabled:true, strokeColor:'#FFFFFF', strokeWidth:4 }; state.layers.push(l); state.selectedLayerId = l.id; pushHistoryState(); renderCanvas(); }
+    function duplicateSelectedLayer() { const s = getSelectedLayer(); if (!s) return; const c = cloneLayerObject(s); c.name = s.name + ' Copy'; c.x += 24; c.y += 24; state.layers.push(c); state.selectedLayerId = c.id; pushHistoryState(); renderCanvas(); showToast('Duplicated'); }
+    function deleteSelectedLayer() { if (state.layers.length <= 1) { showToast('Need 1 layer'); return; } const i = state.layers.findIndex(l => l.id === state.selectedLayerId); if (i === -1) return; state.layers.splice(i, 1); state.selectedLayerId = state.layers[Math.max(0, i-1)].id; pushHistoryState(); renderCanvas(); }
+    function moveLayerOrder(d) { const i = state.layers.findIndex(l => l.id === state.selectedLayerId); if (i === -1) return; const n = Math.max(0, Math.min(state.layers.length-1, i+d)); if (n === i) return; const [it] = state.layers.splice(i, 1); state.layers.splice(n, 0, it); pushHistoryState(); renderCanvas(); }
+    function alignLayerCenter() { const l = getSelectedLayer(); if (!l) return; if (l.type==='raster') { l.x=(state.width-l.width)/2; l.y=(state.height-l.height)/2; } else { l.x=state.width/2; l.y=state.height/2; } pushHistoryState(); renderCanvas(); }
+    function toggleFreeTransform() { state.freeTransformActive = !state.freeTransformActive; renderToolOptionsBar(); renderOverlay(); showToast(state.freeTransformActive ? 'Transform ON' : 'Transform OFF'); }
+    function toggleRulers() { state.showRulers = !state.showRulers; ['rulerTop','rulerLeft','rulerCorner'].forEach(id => document.getElementById(id).classList.toggle('hidden', !state.showRulers)); if (state.showRulers) drawPixelRulers(); }
+    function drawPixelRulers() {
+      const top = document.getElementById('rulerTop'), left = document.getElementById('rulerLeft'), vp = document.getElementById('canvasViewport');
+      top.width = Math.max(150, vp.clientWidth - 20); top.height = 16;
+      const tc = top.getContext('2d'); tc.clearRect(0,0,top.width,16); tc.fillStyle='#9CA3AF'; tc.font='8px monospace';
+      for (let x=0;x<=top.width;x+=10) { const m=x%50===0; tc.strokeStyle=m?'#6B7280':'#323642'; tc.beginPath(); tc.moveTo(x,m?3:10); tc.lineTo(x,16); tc.stroke(); if (m&&x>0) tc.fillText(Math.round(x/state.zoom),x+2,8); }
+      left.width = 20; left.height = Math.max(150, vp.clientHeight - 16);
+      const lc = left.getContext('2d'); lc.clearRect(0,0,20,left.height); lc.fillStyle='#9CA3AF'; lc.font='7px monospace';
+      for (let y=0;y<=left.height;y+=10) { const m=y%50===0; lc.strokeStyle=m?'#6B7280':'#323642'; lc.beginPath(); lc.moveTo(m?3:12,y); lc.lineTo(20,y); lc.stroke(); }
+    }
+    function mergeDownLayer() { const i = state.layers.findIndex(l=>l.id===state.selectedLayerId); if (i<=0) return; if (state.layers[i-1].type!=='raster') rasterizeLayerAt(i-1); const b = state.layers[i-1], t = state.layers[i]; b.ctx.save(); b.ctx.globalAlpha=(t.opacity??100)/100; b.ctx.globalCompositeOperation=t.blendMode||'source-over'; drawSingleLayerToContext(b.ctx,t); b.ctx.restore(); state.layers.splice(i,1); state.selectedLayerId=b.id; pushHistoryState(); renderCanvas(); }
+    function rasterizeSelectedLayer() { const i = state.layers.findIndex(l=>l.id===state.selectedLayerId); if (i!==-1) { rasterizeLayerAt(i); pushHistoryState(); renderCanvas(); } }
+    function rasterizeLayerAt(i) { const l = state.layers[i]; if (!l||l.type==='raster') return; const r = createRasterLayerObject(l.name, state.width, state.height); r.opacity=l.opacity; r.blendMode=l.blendMode; r.visible=l.visible; drawSingleLayerToContext(r.ctx, l); state.layers[i]=r; if (state.selectedLayerId===l.id) state.selectedLayerId=r.id; }
+    function flipSelectedLayer(dir) { const l = getSelectedLayer(); if (!l) return; if (l.type!=='raster') rasterizeSelectedLayer(); const t=getSelectedLayer(), tmp=document.createElement('canvas'); tmp.width=t.canvas.width; tmp.height=t.canvas.height; const c=tmp.getContext('2d'); c.translate(dir==='h'?tmp.width:0,dir==='v'?tmp.height:0); c.scale(dir==='h'?-1:1,dir==='v'?-1:1); c.drawImage(t.canvas,0,0); t.ctx.clearRect(0,0,tmp.width,tmp.height); t.ctx.drawImage(tmp,0,0); pushHistoryState(); renderCanvas(); }
+    function copyActiveLayer() { const l = getSelectedLayer(); if (l) { state.clipboardLayer = cloneLayerObject(l); showToast('Copied'); } }
+    function cutActiveLayer() { const l = getSelectedLayer(); if (!l) return; state.clipboardLayer = cloneLayerObject(l); if (state.selection) clearSelectionPixels(); else deleteSelectedLayer(); }
+    function pasteClipboardLayer() { if (!state.clipboardLayer) return; const p = cloneLayerObject(state.clipboardLayer); p.x+=24; p.y+=24; state.layers.push(p); state.selectedLayerId=p.id; pushHistoryState(); renderCanvas(); showToast('Pasted'); }
+    function cloneLayerObject(l) { const c = JSON.parse(JSON.stringify(l,(k,v)=>(k==='canvas'||k==='ctx')?undefined:v)); c.id='l_'+Date.now()+'_'+Math.random().toString(36).slice(2,6); if (l.type==='raster'&&l.canvas) { const cv=document.createElement('canvas'); cv.width=l.canvas.width; cv.height=l.canvas.height; cv.getContext('2d').drawImage(l.canvas,0,0); c.canvas=cv; c.ctx=cv.getContext('2d',{willReadFrequently:true}); } return c; }
+    function serializeProjectState() { return { docName:state.docName, width:state.width, height:state.height, dpi:state.dpi, selectedLayerId:state.selectedLayerId, activePreset:state.activePreset, adjustments:{...state.adjustments}, curvePoints:state.curvePoints.map(p=>({...p})), layers:state.layers.map(l=>{ const o=JSON.parse(JSON.stringify(l,(k,v)=>(k==='canvas'||k==='ctx')?undefined:v)); if (l.type==='raster'&&l.canvas) o.dataUrl=l.canvas.toDataURL('image/png'); return o; }) }; }
+    function loadProjectFromJSON(d) {
+      state.docName=d.docName||'project.psd'; state.width=d.width||1080; state.height=d.height||1080; state.dpi=d.dpi||300;
+      mainCanvas.width=state.width; mainCanvas.height=state.height; overlayCanvas.width=state.width; overlayCanvas.height=state.height;
+      if (d.adjustments) Object.assign(state.adjustments,d.adjustments); if (d.curvePoints) state.curvePoints=d.curvePoints.map(p=>({...p}));
+      let pending=0;
+      state.layers=(d.layers||[]).map(item=>{ if (item.type==='raster') { const r=createRasterLayerObject(item.name,item.width||state.width,item.height||state.height); Object.assign(r,item); if (item.dataUrl) { pending++; const img=new Image(); img.onload=()=>{ r.ctx.drawImage(img,0,0,r.canvas.width,r.canvas.height); if (--pending===0) renderCanvas(); }; img.src=item.dataUrl; } return r; } return item; });
+      state.selectedLayerId=d.selectedLayerId||(state.layers[0]&&state.layers[0].id); fitCanvasToScreen(); renderCanvas();
+    }
+    function pushHistoryState() { const s=serializeProjectState(); state.history=state.history.slice(0,state.historyIndex+1); state.history.push(s); if (state.history.length>20) state.history.shift(); state.historyIndex=state.history.length-1; }
+    function undo() { if (state.historyIndex<=0) { showToast('Nothing to Undo'); return; } state.historyIndex--; loadProjectFromJSON(state.history[state.historyIndex]); showToast('Undo'); }
+    function redo() { if (state.historyIndex>=state.history.length-1) { showToast('Nothing to Redo'); return; } state.historyIndex++; loadProjectFromJSON(state.history[state.historyIndex]); showToast('Redo'); }
+
+    function setFgColor(hex) { state.fgColor = hex; document.getElementById('fgColorPicker').value = hex; }
+    function setBgColor(hex) { state.bgColor = hex; document.getElementById('bgColorPicker').value = hex; }
+    function swapFgBgColors() { const t = state.fgColor; setFgColor(state.bgColor); setBgColor(t); }
+    function fillLayerWithColor(hex) { let l = getSelectedLayer(); if (!l || l.type !== 'raster') { addRasterLayer(); l = getSelectedLayer(); } l.ctx.save(); if (state.selection) applySelectionClipPath(l.ctx); l.ctx.fillStyle = hex; l.ctx.fillRect(0,0,l.canvas.width,l.canvas.height); l.ctx.restore(); pushHistoryState(); renderCanvas(); showToast(`Filled ${hex}`); }
+
+    function selectTool(tool) {
+      state.activeTool = tool;
+      document.querySelectorAll('.mobile-tool-btn').forEach(b => {
+        const a = b.dataset.tool === tool;
+        b.classList.toggle('bg-pp-blue', a); b.classList.toggle('text-white', a);
+        b.classList.toggle('bg-pp-elevated', !a);
+      });
+      renderToolOptionsBar(); renderOverlay();
+    }
+
+    function renderToolOptionsBar() {
+      const bar = document.getElementById('toolOptionsBar'), t = state.activeTool;
+      if (t.startsWith('pen-')) {
+        bar.innerHTML = `<span class="font-semibold text-pp-cyan">Pen</span>
+          <select onchange="state.penMode=this.value;renderOverlay()" class="bg-pp-panel border border-pp-border rounded px-1 py-0.5 text-white"><option value="path" ${state.penMode==='path'?'selected':''}>Path</option><option value="shape" ${state.penMode==='shape'?'selected':''}>Shape</option><option value="selection" ${state.penMode==='selection'?'selected':''}>Select</option></select>
+          <button onclick="penMakeSelection()" class="px-2 py-0.5 rounded bg-pp-panel border border-pp-cyan/50 text-pp-cyan">Select</button>
+          <button onclick="penFillPath()" class="px-2 py-0.5 rounded bg-pp-panel border border-pp-border">Fill</button>
+          <button onclick="penStrokePath()" class="px-2 py-0.5 rounded bg-pp-panel border border-pp-border">Stroke</button>
+          <button onclick="penCommitAsLayer()" class="px-2 py-0.5 rounded bg-pp-blue text-white font-semibold">Commit</button>
+          <button onclick="clearPenPath()" class="px-2 py-0.5 rounded bg-pp-panel border border-pp-border text-pp-muted">Clear</button>`;
+      } else if (t === 'move') {
+        bar.innerHTML = `<span class="font-semibold text-pp-cyan">Move</span>
+          <button onclick="toggleFreeTransform()" class="px-2 py-0.5 rounded ${state.freeTransformActive?'bg-pp-blue text-white':'bg-pp-panel text-pp-cyan border border-pp-cyan/40'}">Transform</button>
+          <label class="flex items-center space-x-1"><input type="checkbox" ${state.lockAspectRatio?'checked':''} onchange="state.lockAspectRatio=this.checked" /><span>Lock</span></label>
+          <button onclick="alignLayerCenter()" class="px-2 py-0.5 rounded bg-pp-panel border border-pp-border">Center</button>
+          <button onclick="flipSelectedLayer('h')" class="px-2 py-0.5 rounded bg-pp-panel border border-pp-border">Flip</button>
+          <button onclick="duplicateSelectedLayer()" class="px-2 py-0.5 rounded bg-pp-panel border border-pp-cyan/40 text-pp-cyan">Dup</button>`;
+      } else if (t.startsWith('select-')) {
+        bar.innerHTML = `<span class="font-semibold text-pp-cyan">Select</span>
+          <button onclick="selectSubjectContour()" class="px-2 py-0.5 rounded bg-pp-panel border border-pp-cyan/40 text-pp-cyan">Subject</button>
+          <button onclick="clearSelectionPixels()" class="px-2 py-0.5 rounded bg-red-950/60 border border-red-500/40 text-red-300">Delete</button>
+          <button onclick="deselectAll()" class="px-2 py-0.5 rounded bg-pp-panel border border-pp-border">Deselect</button>`;
+      } else if (t === 'brush' || t.startsWith('eraser-')) {
+        bar.innerHTML = `<span class="font-semibold text-pp-cyan">${t==='brush'?'Brush':'Eraser'}</span>
+          <input type="range" min="4" max="150" value="${state.brushSize}" oninput="state.brushSize=parseInt(this.value,10);document.getElementById('obs').textContent=this.value+'px'" class="w-24 pp-slider" /><span id="obs" class="font-mono text-white">${state.brushSize}px</span>
+          <input type="range" min="10" max="100" value="${state.brushOpacity}" oninput="state.brushOpacity=parseInt(this.value,10);document.getElementById('obo').textContent=this.value+'%'" class="w-20 pp-slider" /><span id="obo" class="font-mono text-white">${state.brushOpacity}%</span>`;
+      } else if (t === 'gradient') {
+        bar.innerHTML = `<span class="font-semibold text-pp-cyan">Gradient</span>
+          <button onclick="state.gradientType='linear';renderToolOptionsBar()" class="px-2 py-0.5 rounded ${state.gradientType==='linear'?'bg-pp-blue text-white':'bg-pp-panel'}">Linear</button>
+          <button onclick="state.gradientType='radial';renderToolOptionsBar()" class="px-2 py-0.5 rounded ${state.gradientType==='radial'?'bg-pp-blue text-white':'bg-pp-panel'}">Radial</button>`;
+      } else if (t === 'text') {
+        bar.innerHTML = `<span class="font-semibold text-pp-cyan">Text</span>
+          <button onclick="addTextLayer(state.width/2,state.height/2,true)" class="px-2.5 py-0.5 rounded bg-pp-blue text-white font-semibold">+ Add Text</button>`;
+      } else if (t === 'shape') {
+        bar.innerHTML = `<span class="font-semibold text-pp-cyan">Shape</span>
+          <button onclick="state.shapeKind='rect';renderToolOptionsBar()" class="px-2 py-0.5 rounded ${state.shapeKind==='rect'?'bg-pp-blue text-white':'bg-pp-panel'}">Rect</button>
+          <button onclick="state.shapeKind='ellipse';renderToolOptionsBar()" class="px-2 py-0.5 rounded ${state.shapeKind==='ellipse'?'bg-pp-blue text-white':'bg-pp-panel'}">Oval</button>
+          <button onclick="state.shapeKind='polygon';renderToolOptionsBar()" class="px-2 py-0.5 rounded ${state.shapeKind==='polygon'?'bg-pp-blue text-white':'bg-pp-panel'}">Poly</button>
+          <input type="number" min="3" max="24" value="${state.polygonSides}" oninput="state.polygonSides=parseInt(this.value,10)||6" class="w-10 bg-pp-bg border border-pp-border rounded px-1 font-mono text-white" />`;
+      } else if (t === 'zoom') {
+        bar.innerHTML = `<span class="font-semibold text-pp-cyan">Zoom</span>
+          <button onclick="setZoom(state.zoom*1.25)" class="px-2 py-0.5 rounded bg-pp-panel border border-pp-border">In +</button>
+          <button onclick="setZoom(state.zoom*0.8)" class="px-2 py-0.5 rounded bg-pp-panel border border-pp-border">Out −</button>
+          <button onclick="fitCanvasToScreen()" class="px-2 py-0.5 rounded bg-pp-blue text-white">Fit</button>`;
+      } else {
+        bar.innerHTML = `<span class="font-semibold text-pp-cyan">Eyedropper</span><span class="text-pp-muted">Tap canvas to pick color</span>`;
+      }
+    }
+
+    function traceBezierNodesPath(ctx, nodes, closed=false) {
+      if (!nodes || !nodes.length) return;
+      ctx.beginPath(); ctx.moveTo(nodes[0].x, nodes[0].y);
+      for (let i=1;i<nodes.length;i++) ctx.bezierCurveTo(nodes[i-1].outX,nodes[i-1].outY,nodes[i].inX,nodes[i].inY,nodes[i].x,nodes[i].y);
+      if (closed && nodes.length>2) { const l=nodes[nodes.length-1], f=nodes[0]; ctx.bezierCurveTo(l.outX,l.outY,f.inX,f.inY,f.x,f.y); ctx.closePath(); }
+    }
+    function recomputeCurvatureHandles(nodes, closed=false) {
+      for (let i=0;i<nodes.length;i++) {
+        const c=nodes[i]; if (c.corner) { c.inX=c.x; c.inY=c.y; c.outX=c.x; c.outY=c.y; continue; }
+        const p=i>0?nodes[i-1]:(closed?nodes[nodes.length-1]:c), n=i<nodes.length-1?nodes[i+1]:(closed?nodes[0]:c);
+        c.inX=c.x-(n.x-p.x)*0.22; c.inY=c.y-(n.y-p.y)*0.22; c.outX=c.x+(n.x-p.x)*0.22; c.outY=c.y+(n.y-p.y)*0.22;
+      }
+    }
+    function simplifyFreeformPoints(raw, closed=false) {
+      if (raw.length<=2) return raw.map(p=>({x:p.x,y:p.y,inX:p.x,inY:p.y,outX:p.x,outY:p.y,corner:false}));
+      const out=[raw[0]], md=Math.max(14,Math.min(state.width,state.height)*0.025);
+      for (let i=1;i<raw.length-1;i++) if (Math.hypot(raw[i].x-out[out.length-1].x,raw[i].y-out[out.length-1].y)>=md) out.push(raw[i]);
+      if (!closed) out.push(raw[raw.length-1]);
+      const nodes=out.map(p=>({x:p.x,y:p.y,inX:p.x,inY:p.y,outX:p.x,outY:p.y,corner:false})); recomputeCurvatureHandles(nodes,closed); return nodes;
+    }
+    function evalCubicPoint(p0,p1,p2,p3,t){ const m=1-t; return {x:m*m*m*p0.x+3*m*m*t*p1.x+3*m*t*t*p2.x+t*t*t*p3.x, y:m*m*m*p0.y+3*m*m*t*p1.y+3*m*t*t*p2.y+t*t*t*p3.y}; }
+    function insertAnchorOnNearestSegment(pt) {
+      const nodes=state.penNodes; if (nodes.length<2) return false;
+      const sc=state.penClosed?nodes.length:nodes.length-1; let bd=Infinity,bs=-1,bt=0.5;
+      for (let s=0;s<sc;s++) { const a=nodes[s],b=nodes[(s+1)%nodes.length]; for (let k=1;k<=20;k++) { const t=k/21,cp=evalCubicPoint(a,{x:a.outX,y:a.outY},{x:b.inX,y:b.inY},b,t),d=Math.hypot(pt.x-cp.x,pt.y-cp.y); if (d<bd){bd=d;bs=s;bt=t;} } }
+      if (bs===-1||bd>Math.max(20,24/state.zoom)) return false;
+      const a=nodes[bs],b=nodes[(bs+1)%nodes.length],lp=(p,q)=>({x:p.x+(q.x-p.x)*bt,y:p.y+(q.y-p.y)*bt});
+      const q0=lp(a,{x:a.outX,y:a.outY}),q1=lp({x:a.outX,y:a.outY},{x:b.inX,y:b.inY}),q2=lp({x:b.inX,y:b.inY},b),r0=lp(q0,q1),r1=lp(q1,q2),mid=lp(r0,r1);
+      a.outX=q0.x;a.outY=q0.y;b.inX=q2.x;b.inY=q2.y; nodes.splice(bs+1,0,{x:mid.x,y:mid.y,inX:r0.x,inY:r0.y,outX:r1.x,outY:r1.y,corner:false}); state.penActiveNodeIdx=bs+1; return true;
+    }
+    function penMakeSelection() { if (state.penNodes.length<3) return; const pts=[]; for (let s=0;s<state.penNodes.length;s++) { const a=state.penNodes[s],b=state.penNodes[(s+1)%state.penNodes.length]; for (let k=0;k<14;k++) pts.push(evalCubicPoint(a,{x:a.outX,y:a.outY},{x:b.inX,y:b.inY},b,k/14)); } state.selection={type:'poly',points:pts}; clearPenPath(false); renderOverlay(); showToast('Path → Selection'); }
+    function penFillPath() { if (state.penNodes.length<3) return; let l=getSelectedLayer(); if (!l||l.type!=='raster'){addRasterLayer();l=getSelectedLayer();} l.ctx.save(); traceBezierNodesPath(l.ctx,state.penNodes,true); l.ctx.fillStyle=state.fgColor; l.ctx.fill(); l.ctx.restore(); pushHistoryState(); renderCanvas(); }
+    function penStrokePath() { if (state.penNodes.length<2) return; let l=getSelectedLayer(); if (!l||l.type!=='raster'){addRasterLayer();l=getSelectedLayer();} l.ctx.save(); traceBezierNodesPath(l.ctx,state.penNodes,state.penClosed); l.ctx.strokeStyle=state.fgColor; l.ctx.lineWidth=4; l.ctx.stroke(); l.ctx.restore(); pushHistoryState(); renderCanvas(); }
+    function penCommitAsLayer() { if (state.penNodes.length<2) return; state.layers.push({id:'v_'+Date.now(),name:`Vector ${state.layers.length+1}`,type:'vector-path',nodes:state.penNodes.map(n=>({...n})),closed:state.penClosed,fillEnabled:state.penClosed,fillColor:state.fgColor,strokeEnabled:true,strokeColor:state.penStrokeColor,strokeWidth:4,x:0,y:0,width:100,height:100,rotation:0,opacity:100,blendMode:'source-over',visible:true}); clearPenPath(false); pushHistoryState(); renderCanvas(); }
+    function clearPenPath(n=true) { state.penNodes=[]; state.penClosed=false; state.penActiveNodeIdx=-1; state.penFreeformRaw=[]; renderOverlay(); if (n) showToast('Cleared Path'); }
+
+    function applySelectionClipPath(ctx) { if (!state.selection) return; drawSelectionPath(ctx, state.selection); ctx.clip(); }
+    function isPointInsideSelection(pt) { if (!state.selection) return false; const t=document.createElement('canvas').getContext('2d'); drawSelectionPath(t,state.selection); return t.isPointInPath(pt.x,pt.y); }
+    function liftSelectionToFloating() { if (!state.selection||state.floatingSelection) return; let l=getSelectedLayer(); if (!l) return; if (l.type!=='raster'){rasterizeSelectedLayer();l=getSelectedLayer();} const fc=document.createElement('canvas'); fc.width=state.width; fc.height=state.height; const fx=fc.getContext('2d'); fx.save(); applySelectionClipPath(fx); fx.drawImage(l.canvas,l.x,l.y,l.width||l.canvas.width,l.height||l.canvas.height); fx.restore(); l.ctx.save(); applySelectionClipPath(l.ctx); l.ctx.clearRect(0,0,l.canvas.width,l.canvas.height); l.ctx.restore(); state.floatingSelection={canvas:fc,x:0,y:0}; }
+    function commitFloatingSelection() { if (!state.floatingSelection) return; let l=getSelectedLayer(); if (!l||l.type!=='raster'){addRasterLayer();l=getSelectedLayer();} l.ctx.drawImage(state.floatingSelection.canvas,state.floatingSelection.x,state.floatingSelection.y); state.floatingSelection=null; pushHistoryState(); }
+    function clearSelectionPixels() { if (state.floatingSelection){state.floatingSelection=null;state.selection=null;pushHistoryState();renderCanvas();return;} if (!state.selection){deleteSelectedLayer();return;} let l=getSelectedLayer(); if (!l) return; if (l.type!=='raster'){rasterizeSelectedLayer();l=getSelectedLayer();} l.ctx.save(); applySelectionClipPath(l.ctx); l.ctx.clearRect(0,0,l.canvas.width,l.canvas.height); l.ctx.restore(); pushHistoryState(); renderCanvas(); }
+    function deselectAll() { if (state.floatingSelection) commitFloatingSelection(); state.selection=null; state.polyDraft=[]; renderCanvas(); showToast('Deselected'); }
+    function selectSubjectContour() { const px=Math.round(state.width*0.22), py=Math.round(state.height*0.16); state.selection={type:'ellipse',x:px,y:py,w:state.width-px*2,h:state.height-py*1.6}; renderCanvas(); showToast('Subject Selected'); }
+    function removeLayerBackground() { let l=getSelectedLayer(); if (!l) return; if (l.type!=='raster'){rasterizeSelectedLayer();l=getSelectedLayer();} const img=l.ctx.getImageData(0,0,l.canvas.width,l.canvas.height),d=img.data,r0=d[0],g0=d[1],b0=d[2]; for (let i=0;i<d.length;i+=4) if (Math.hypot(d[i]-r0,d[i+1]-g0,d[i+2]-b0)<62) d[i+3]=0; l.ctx.putImageData(img,0,0); pushHistoryState(); renderCanvas(); showToast('Background Removed'); }
+
+    function renderFXPresetsGrid() { document.getElementById('fxPresetsGrid').innerHTML = FX_PRESETS.map(p => `<button onclick="applyFXPreset('${p.id}')" class="p-2 rounded-lg border text-left flex items-center space-x-2 ${state.activePreset===p.id?'bg-pp-blue/20 border-pp-cyan text-white':'bg-pp-bg/70 border-pp-border text-pp-text'}"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.badge}"></span><span class="truncate text-[10px] font-medium">${p.name}</span></button>`).join(''); }
+    function renderDevelopSliders() { document.getElementById('developSlidersContainer').innerHTML = DEVELOP_SLIDERS.map(s => `<div><div class="flex justify-between text-[10px] mb-1"><span>${s.label}</span><span id="valAdj_${s.key}" class="font-mono text-pp-cyan">${state.adjustments[s.key]}</span></div><input type="range" id="sliderAdj_${s.key}" min="${s.min}" max="${s.max}" value="${state.adjustments[s.key]}" oninput="updateAdjustment('${s.key}', this.value)" class="pp-slider" /></div>`).join(''); }
+    function applyFXPreset(id) { const p=FX_PRESETS.find(x=>x.id===id); if (!p) return; state.activePreset=id; Object.assign(state.adjustments,p.vals); DEVELOP_SLIDERS.forEach(s=>{document.getElementById('sliderAdj_'+s.key).value=state.adjustments[s.key];document.getElementById('valAdj_'+s.key).textContent=state.adjustments[s.key];}); renderFXPresetsGrid(); renderCanvas(); showToast(`FX: ${p.name}`); }
+    function updateAdjustment(k,v) { state.adjustments[k]=parseFloat(v); document.getElementById('valAdj_'+k).textContent=v; renderCanvas(); }
+    function resetAllAdjustments(r=true) { applyFXPreset('original'); resetToneCurve(false); if (r) renderCanvas(); }
+    function autoToneBalance() { Object.assign(state.adjustments,{exposure:6,contrast:18,highlights:-14,shadows:16,vibrance:18}); DEVELOP_SLIDERS.forEach(s=>{document.getElementById('sliderAdj_'+s.key).value=state.adjustments[s.key];document.getElementById('valAdj_'+s.key).textContent=state.adjustments[s.key];}); renderCanvas(); showToast('Auto Tone Applied'); }
+    function setCompareOriginal(f) { state.compareOriginal=f; renderCanvas(); }
+    function setHistogramChannel(c) { state.histogramChannel=c; ['rgb','r','g','b'].forEach(x=>{const b=document.getElementById('histBtn'+x.charAt(0).toUpperCase()+x.slice(1)); b.classList.toggle('bg-pp-blue',x===c); b.classList.toggle('bg-pp-elevated',x!==c);}); updateColorGraphHistogram(); }
+    function resetToneCurve(r=true) { state.curvePoints=[{x:0,y:0},{x:0.25,y:0.25},{x:0.5,y:0.5},{x:0.75,y:0.75},{x:1,y:1}]; if (r) renderCanvas(); }
+    function buildCurveLUT() { const lut=new Uint8Array(256),pts=[...state.curvePoints].sort((a,b)=>a.x-b.x); for (let i=0;i<256;i++){const nx=i/255;let s=0;while(s<pts.length-2&&nx>pts[s+1].x)s++;const t=Math.max(0,Math.min(1,(nx-pts[s].x)/Math.max(0.0001,pts[s+1].x-pts[s].x)));lut[i]=Math.max(0,Math.min(255,Math.round((pts[s].y+(pts[s+1].y-pts[s].y)*(t*t*(3-2*t)))*255)));} return lut; }
+
+    function setupColorGraphEvents() {
+      const cg = document.getElementById('colorGraphCanvas');
+      const pos = e => { const r=cg.getBoundingClientRect(), cx=e.touches?e.touches[0].clientX:e.clientX, cy=e.touches?e.touches[0].clientY:e.clientY; return {nx:Math.max(0,Math.min(1,(cx-r.left)/r.width)),ny:Math.max(0,Math.min(1,1-(cy-r.top)/r.height))}; };
+      const st = e => { const {nx,ny}=pos(e); let best=-1,bd=0.18; state.curvePoints.forEach((p,i)=>{const d=Math.hypot(nx-p.x,ny-p.y); if(d<bd){bd=d;best=i;}}); state.draggingCurveIdx=best; };
+      const mv = e => { if (state.draggingCurveIdx===-1) return; const {nx,ny}=pos(e), i=state.draggingCurveIdx; state.curvePoints[i].x = i===0?0:i===4?1:Math.max(state.curvePoints[i-1].x+0.03,Math.min(state.curvePoints[i+1].x-0.03,nx)); state.curvePoints[i].y=ny; renderCanvas(); };
+      const en = () => { state.draggingCurveIdx=-1; };
+      cg.addEventListener('mousedown',st); window.addEventListener('mousemove',mv); window.addEventListener('mouseup',en);
+      cg.addEventListener('touchstart',e=>{st(e); if(state.draggingCurveIdx!==-1) e.preventDefault();},{passive:false});
+      window.addEventListener('touchmove',e=>{if(state.draggingCurveIdx!==-1){e.preventDefault();mv(e);}},{passive:false});
+      window.addEventListener('touchend',en);
+    }
+
+    function updateColorGraphHistogram() {
+      const cg=document.getElementById('colorGraphCanvas'); if (!cg) return;
+      const r=cg.getBoundingClientRect(), w=Math.max(200,Math.round(r.width||260)), h=Math.max(88,Math.round(r.height||96)); cg.width=w; cg.height=h;
+      const c=cg.getContext('2d'); c.clearRect(0,0,w,h);
+      const hr=new Uint32Array(256),hg=new Uint32Array(256),hb=new Uint32Array(256),d=mainCtx.getImageData(0,0,mainCanvas.width,mainCanvas.height).data;
+      let sr=0,sg=0,sb=0,cnt=0; for (let i=0;i<d.length;i+=24){if(d[i+3]<10)continue; hr[d[i]]++;hg[d[i+1]]++;hb[d[i+2]]++;sr+=d[i];sg+=d[i+1];sb+=d[i+2];cnt++;}
+      if (cnt>0) document.getElementById('rgbReadout').textContent=`R:${Math.round(sr/cnt)} G:${Math.round(sg/cnt)} B:${Math.round(sb/cnt)}`;
+      let mx=1; for (let i=2;i<254;i++) mx=Math.max(mx,hr[i],hg[i],hb[i]);
+      const dr=(bn,st,fl)=>{c.beginPath();c.moveTo(0,h);for(let i=0;i<256;i++)c.lineTo((i/255)*w,h-Math.min(1,bn[i]/mx)*(h*0.86));c.lineTo(w,h);c.closePath();c.fillStyle=fl;c.fill();c.strokeStyle=st;c.stroke();};
+      if (state.histogramChannel==='rgb'||state.histogramChannel==='r') dr(hr,'rgba(248,113,113,0.8)','rgba(248,113,113,0.18)');
+      if (state.histogramChannel==='rgb'||state.histogramChannel==='g') dr(hg,'rgba(52,211,153,0.8)','rgba(52,211,153,0.18)');
+      if (state.histogramChannel==='rgb'||state.histogramChannel==='b') dr(hb,'rgba(56,189,248,0.8)','rgba(56,189,248,0.18)');
+      const lut=buildCurveLUT(); c.beginPath(); for (let i=0;i<256;i++) { const x=(i/255)*w,y=h-(lut[i]/255)*h; if(i===0)c.moveTo(x,y);else c.lineTo(x,y); } c.strokeStyle='#FFF'; c.lineWidth=1.5; c.stroke();
+      state.curvePoints.forEach(p=>{c.fillStyle='#38BDF8';c.beginPath();c.arc(p.x*w,(1-p.y)*h,4.5,0,Math.PI*2);c.fill();});
+    }
+
+    function applyGalleryFilter(kind) {
+      let l=getSelectedLayer(); if (!l) return; if (l.type!=='raster'){rasterizeSelectedLayer();l=getSelectedLayer();}
+      const int=(parseInt(document.getElementById('filterIntensity').value,10)||60)/100, cw=l.canvas.width, ch=l.canvas.height;
+      const tmp=document.createElement('canvas'); tmp.width=cw; tmp.height=ch; const t=tmp.getContext('2d'); t.drawImage(l.canvas,0,0);
+      if (kind==='blur') { t.filter=`blur(${Math.round(int*16)}px)`; t.drawImage(l.canvas,0,0); t.filter='none'; }
+      else {
+        const img=t.getImageData(0,0,cw,ch),d=img.data;
+        if (kind==='invert') for (let i=0;i<d.length;i+=4){d[i]+=(255-2*d[i])*int;d[i+1]+=(255-2*d[i+1])*int;d[i+2]+=(255-2*d[i+2])*int;}
+        else if (kind==='posterize') { const st=255/Math.max(1,Math.round(11-int*9)); for (let i=0;i<d.length;i+=4){d[i]=Math.round(d[i]/st)*st;d[i+1]=Math.round(d[i+1]/st)*st;d[i+2]=Math.round(d[i+2]/st)*st;} }
+        else if (kind==='grain') for (let i=0;i<d.length;i+=4){const n=(Math.random()-0.5)*110*int;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}
+        else if (kind==='halftone') { const cl=Math.max(6,Math.round(14-int*6)); t.fillStyle='#111215'; t.fillRect(0,0,cw,ch); for(let y=0;y<ch;y+=cl)for(let x=0;x<cw;x+=cl){const idx=(y*cw+x)*4,lum=(d[idx]+d[idx+1]+d[idx+2])/(3*255);t.fillStyle=`rgb(${d[idx]},${d[idx+1]},${d[idx+2]})`;t.beginPath();t.arc(x+cl/2,y+cl/2,cl*0.48*lum,0,Math.PI*2);t.fill();} }
+        if (kind!=='halftone') t.putImageData(img,0,0);
+        if (kind==='vignette') { const vg=t.createRadialGradient(cw/2,ch/2,cw*0.25,cw/2,ch/2,cw*0.72); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,`rgba(0,0,0,${0.85*int})`); t.fillStyle=vg; t.fillRect(0,0,cw,ch); }
+      }
+      l.ctx.clearRect(0,0,cw,ch); l.ctx.drawImage(tmp,0,0); pushHistoryState(); renderCanvas(); showToast(`Filter: ${kind}`);
+    }
+    function updateLensCorrection() {
+      ['Distortion','Chromatic','Vignette','TiltH','TiltV'].forEach(k => {
+        const v=parseFloat(document.getElementById('lens'+k).value);
+        state.lens[k.charAt(0).toLowerCase()+k.slice(1)]=v;
+        document.getElementById('valLens'+k).textContent=k.startsWith('Tilt')?v+'°':v;
+      }); renderCanvas();
+    }
+    function resetLensCorrection() { ['lensDistortion','lensChromatic','lensVignette','lensTiltH','lensTiltV'].forEach(id=>document.getElementById(id).value=0); updateLensCorrection(); }
+
+    function activateRapWarp() {
+      let l=getSelectedLayer(); if (!l) return; if (l.type!=='raster'){rasterizeSelectedLayer();l=getSelectedLayer();}
+      const s=document.createElement('canvas'); s.width=l.canvas.width; s.height=l.canvas.height; s.getContext('2d').drawImage(l.canvas,0,0);
+      state.rapSourceCanvas=s; state.rapTargetLayerId=l.id; state.rapActive=true;
+      const px=state.width*0.12,py=state.height*0.12,sx=state.width-px*2,sy=state.height-py*2;
+      state.rapGrid=[]; for(let r=0;r<3;r++){const row=[];for(let c=0;c<3;c++)row.push({x:px+(sx/2)*c,y:py+(sy/2)*r,origX:px+(sx/2)*c,origY:py+(sy/2)*r});state.rapGrid.push(row);}
+      document.getElementById('rapStatusBadge').textContent='Active'; renderOverlay(); showToast('Drag nodes to warp');
+    }
+    function applyRapPreset(p) {
+      if (!state.rapActive) activateRapWarp(); const g=state.rapGrid, a=state.height*0.12;
+      for(let r=0;r<3;r++)for(let c=0;c<3;c++){g[r][c].x=g[r][c].origX;g[r][c].y=g[r][c].origY;}
+      if(p==='arch'){g[0][1].y-=a;g[1][1].y-=a*0.7;g[2][1].y-=a*0.5;}
+      else if(p==='bulge'){g[0][0].x-=a*0.5;g[0][2].x+=a*0.5;g[1][0].x-=a;g[1][2].x+=a;g[2][0].x-=a*0.5;g[2][2].x+=a*0.5;}
+      else if(p==='wave'){g[0][0].y-=a*0.7;g[0][2].y+=a*0.7;g[2][0].y-=a*0.7;g[2][2].y+=a*0.7;}
+      else if(p==='tilt'){g[0][0].x+=a*1.1;g[0][2].x-=a*1.1;}
+      renderRapMeshOntoLayer(); renderCanvas();
+    }
+    function updateRapParametric(k,rv) {
+      if (!state.rapActive) activateRapWarp(); const v=parseFloat(rv), f=(v/100)*(state.width*0.16), g=state.rapGrid;
+      document.getElementById('valRap'+k.charAt(0).toUpperCase()+k.slice(1)).textContent=v;
+      for(let r=0;r<3;r++)for(let c=0;c<3;c++){g[r][c].x=g[r][c].origX;g[r][c].y=g[r][c].origY;}
+      if(k==='bend'){g[1][0].x+=f;g[1][1].x+=f;g[1][2].x+=f;} else if(k==='arch'){g[0][1].y-=f;g[1][1].y-=f*0.6;} else if(k==='pinch'){g[0][0].x+=f;g[0][2].x-=f;}
+      renderRapMeshOntoLayer(); renderCanvas();
+    }
+    function renderRapMeshOntoLayer() {
+      const l=state.layers.find(i=>i.id===state.rapTargetLayerId); if (!l||!state.rapSourceCanvas) return;
+      l.ctx.clearRect(0,0,l.canvas.width,l.canvas.height);
+      const sub=5;
+      for(let r=0;r<2;r++)for(let c=0;c<2;c++){
+        const p00=state.rapGrid[r][c],p10=state.rapGrid[r][c+1],p01=state.rapGrid[r+1][c],p11=state.rapGrid[r+1][c+1];
+        const bl=(u,v,k)=>(p00[k]*(1-u)+p10[k]*u)*(1-v)+(p01[k]*(1-u)+p11[k]*u)*v;
+        for(let iy=0;iy<sub;iy++)for(let ix=0;ix<sub;ix++){
+          const u0=ix/sub,v0=iy/sub,u1=(ix+1)/sub,v1=(iy+1)/sub;
+          dTri(l.ctx,state.rapSourceCanvas,bl(u0,v0,'origX'),bl(u0,v0,'origY'),bl(u1,v0,'origX'),bl(u1,v0,'origY'),bl(u0,v1,'origX'),bl(u0,v1,'origY'),bl(u0,v0,'x'),bl(u0,v0,'y'),bl(u1,v0,'x'),bl(u1,v0,'y'),bl(u0,v1,'x'),bl(u0,v1,'y'));
+          dTri(l.ctx,state.rapSourceCanvas,bl(u1,v0,'origX'),bl(u1,v0,'origY'),bl(u1,v1,'origX'),bl(u1,v1,'origY'),bl(u0,v1,'origX'),bl(u0,v1,'origY'),bl(u1,v0,'x'),bl(u1,v0,'y'),bl(u1,v1,'x'),bl(u1,v1,'y'),bl(u0,v1,'x'),bl(u0,v1,'y'));
+        }
+      }
+    }
+    function dTri(ctx,img,x0,y0,x1,y1,x2,y2,u0,v0,u1,v1,u2,v2) {
+      ctx.save(); ctx.beginPath(); ctx.moveTo(u0,v0); ctx.lineTo(u1,v1); ctx.lineTo(u2,v2); ctx.closePath(); ctx.clip();
+      const d=(x0-x2)*(y1-y2)-(x1-x2)*(y0-y2);
+      if (Math.abs(d)>0.001) { const m11=((u0-u2)*(y1-y2)-(u1-u2)*(y0-y2))/d,m12=((u1-u2)*(x0-x2)-(u0-u2)*(x1-x2))/d,m21=((v0-v2)*(y1-y2)-(v1-v2)*(y0-y2))/d,m22=((v1-v2)*(x0-x2)-(v0-v2)*(x1-x2))/d; ctx.transform(m11,m21,m12,m22,u2-m11*x2-m12*y2,v2-m21*x2-m22*y2); ctx.drawImage(img,0,0); }
+      ctx.restore();
+    }
+    function commitRapWarp() { state.rapActive=false; state.rapSourceCanvas=null; state.rapGrid=null; document.getElementById('rapStatusBadge').textContent='Applied'; pushHistoryState(); renderCanvas(); showToast('Warp Applied'); }
+
+    function drawSingleLayerToContext(ctx, l) {
+      if (!l || !l.visible) return;
+      ctx.save(); ctx.globalAlpha=(l.opacity??100)/100; ctx.globalCompositeOperation=l.blendMode||'source-over';
+      if (l.shadowEnabled) { ctx.shadowColor=l.shadowColor||'rgba(0,0,0,0.65)'; ctx.shadowBlur=l.shadowBlur||14; ctx.shadowOffsetY=6; }
+      if (l.type==='raster' && l.canvas) { const lw=l.width||l.canvas.width,lh=l.height||l.canvas.height; ctx.translate((l.x||0)+lw/2,(l.y||0)+lh/2); ctx.rotate(((l.rotation||0)*Math.PI)/180); ctx.drawImage(l.canvas,-lw/2,-lh/2,lw,lh); }
+      else if (l.type==='shape') { ctx.translate(l.x,l.y); ctx.rotate(((l.rotation||0)*Math.PI)/180); const hw=l.width/2,hh=l.height/2; ctx.beginPath(); if(l.shapeKind==='rect')ctx.rect(-hw,-hh,l.width,l.height); else if(l.shapeKind==='ellipse')ctx.ellipse(0,0,Math.abs(hw),Math.abs(hh),0,0,Math.PI*2); else{const sd=Math.max(3,l.sides||6);for(let i=0;i<sd;i++){const a=(i*2*Math.PI)/sd-Math.PI/2;if(i===0)ctx.moveTo(Math.cos(a)*hw,Math.sin(a)*hh);else ctx.lineTo(Math.cos(a)*hw,Math.sin(a)*hh);}ctx.closePath();} ctx.fillStyle=l.colorOverlayEnabled?l.colorOverlay:l.fillColor; ctx.fill(); if(l.strokeEnabled){ctx.strokeStyle=l.strokeColor||'#FFF';ctx.lineWidth=l.strokeWidth||4;ctx.stroke();} }
+      else if (l.type==='vector-path' && l.nodes) { traceBezierNodesPath(ctx,l.nodes,l.closed); if(l.fillEnabled){ctx.fillStyle=l.fillColor;ctx.fill();} if(l.strokeEnabled){ctx.strokeStyle=l.strokeColor;ctx.lineWidth=l.strokeWidth||4;ctx.stroke();} }
+      else if (l.type==='text') { ctx.translate(l.x,l.y); ctx.rotate(((l.rotation||0)*Math.PI)/180); const fs=l.fontSize||48; ctx.font=`800 ${fs}px "${l.fontFamily||'Inter'}", sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; const lines=String(l.text||'').split('\n'),lh=fs*1.18; let mw=120; lines.forEach((ln,i)=>{const ly=(i-(lines.length-1)/2)*lh; mw=Math.max(mw,ctx.measureText(ln).width+40); if(l.strokeEnabled){ctx.strokeStyle=l.strokeColor||'#111215';ctx.lineWidth=l.strokeWidth||2;ctx.strokeText(ln,0,ly);} ctx.fillStyle=l.colorOverlayEnabled?l.colorOverlay:l.color; ctx.fillText(ln,0,ly);}); l.width=mw; l.height=Math.max(fs,lines.length*lh); }
+      ctx.restore();
+    }
+
+    function applyPixelGradingPipeline(ctx, w, h) {
+      const a=state.adjustments, ln=state.lens, lut=buildCurveLUT(), hc=state.curvePoints.some(p=>Math.abs(p.x-p.y)>0.005);
+      if ((Object.values(a).every(v=>v===0)&&!hc&&ln.chromatic===0&&ln.vignette===0)||state.compareOriginal) return;
+      const img=ctx.getImageData(0,0,w,h),d=img.data,sc=ln.chromatic>0?new Uint8ClampedArray(d):null,cs=Math.round(ln.chromatic);
+      const em=Math.pow(2,a.exposure/65),cf=(259*(a.contrast*1.4+255))/(255*(259-a.contrast*1.4)),sm=1+a.saturation/100,vm=a.vibrance/100;
+      for (let i=0;i<d.length;i+=4) {
+        if (d[i+3]===0) continue;
+        let r=sc?sc[Math.min(d.length-4,i+cs*4)]:d[i], g=d[i+1], b=sc?sc[Math.max(0,i-cs*4)+2]:d[i+2];
+        r=r*em+a.temp*0.55; g=g*em-a.tint*0.3; b=b*em-a.temp*0.55;
+        r=cf*(r-128)+128+a.matte*0.45; g=cf*(g-128)+128+a.matte*0.45; b=cf*(b-128)+128+a.matte*0.45;
+        const avg=(r+g+b)/3, ts=Math.max(0,sm+vm*(1-(Math.max(r,g,b)-avg)/255));
+        r=avg+(r-avg)*ts; g=avg+(g-avg)*ts; b=avg+(b-avg)*ts;
+        if (a.grain>0){const gn=(Math.random()-0.5)*a.grain*0.65;r+=gn;g+=gn;b+=gn;}
+        const cr=Math.max(0,Math.min(255,Math.round(r))),cg=Math.max(0,Math.min(255,Math.round(g))),cb=Math.max(0,Math.min(255,Math.round(b)));
+        d[i]=hc?lut[cr]:cr; d[i+1]=hc?lut[cg]:cg; d[i+2]=hc?lut[cb]:cb;
+      }
+      ctx.putImageData(img,0,0);
+      const tv=a.vignette+ln.vignette; if (tv>0){const vg=ctx.createRadialGradient(w/2,h/2,w*0.28,w/2,h/2,w*0.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${Math.min(0.88,tv/115)})`);ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);}
+    }
+
+    function renderCanvas() {
+      mainCtx.clearRect(0,0,state.width,state.height); mainCtx.save();
+      if (!state.compareOriginal && (state.lens.distortion||state.lens.tiltH||state.lens.tiltV)) {
+        const s=1+state.lens.distortion*0.004; mainCtx.translate(state.width/2,state.height/2); mainCtx.scale(s,s); mainCtx.transform(1,state.lens.tiltV*0.006,state.lens.tiltH*0.006,1,0,0); mainCtx.translate(-state.width/2,-state.height/2);
+      }
+      state.layers.forEach(l=>drawSingleLayerToContext(mainCtx,l)); mainCtx.restore();
+      if (state.floatingSelection) mainCtx.drawImage(state.floatingSelection.canvas,state.floatingSelection.x,state.floatingSelection.y);
+      applyPixelGradingPipeline(mainCtx,state.width,state.height);
+      const tag=document.activeElement?document.activeElement.tagName:'';
+      renderLayersListUI(); if (tag!=='TEXTAREA'&&tag!=='INPUT') renderPropertiesPanelUI();
+      document.getElementById('docTabTitle').textContent=`${state.docName} @ ${Math.round(state.zoom*100)}%`;
+      if (state.mobileActivePanel==='edits') updateColorGraphHistogram();
+      renderOverlay();
+    }
+
+    function drawSelectionPath(ctx,s){ctx.beginPath();if(s.type==='rect')ctx.rect(s.x,s.y,s.w,s.h);else if(s.type==='ellipse')ctx.ellipse(s.x+s.w/2,s.y+s.h/2,Math.abs(s.w/2),Math.abs(s.h/2),0,0,Math.PI*2);else if(s.type==='poly'&&s.points.length>2){ctx.moveTo(s.points[0].x,s.points[0].y);for(let i=1;i<s.points.length;i++)ctx.lineTo(s.points[i].x,s.points[i].y);ctx.closePath();}}
+    function getLayerBounds(l){if(l.type==='raster')return{x:l.x,y:l.y,w:l.width||l.canvas.width,h:l.height||l.canvas.height};if(l.type==='vector-path'&&l.nodes&&l.nodes.length){const xs=l.nodes.map(n=>n.x+(l.x||0)),ys=l.nodes.map(n=>n.y+(l.y||0));return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(20,Math.max(...xs)-Math.min(...xs)),h:Math.max(20,Math.max(...ys)-Math.min(...ys))};}return{x:l.x-l.width/2,y:l.y-l.height/2,w:l.width,h:l.height};}
+
+    function renderOverlay() {
+      overlayCtx.clearRect(0,0,state.width,state.height);
+      if (state.selection) {
+        overlayCtx.save(); overlayCtx.fillStyle='rgba(0,0,0,0.32)'; overlayCtx.beginPath(); overlayCtx.rect(0,0,state.width,state.height); drawSelectionPath(overlayCtx,state.selection); overlayCtx.fill('evenodd');
+        if (state.floatingSelection) overlayCtx.translate(state.floatingSelection.x,state.floatingSelection.y);
+        drawSelectionPath(overlayCtx,state.selection); overlayCtx.strokeStyle='#FFF'; overlayCtx.lineWidth=Math.max(1.5,1.5/state.zoom); overlayCtx.stroke();
+        overlayCtx.setLineDash([6,6]); overlayCtx.lineDashOffset=-state.marchingAntsOffset; overlayCtx.strokeStyle='#111215'; overlayCtx.stroke(); overlayCtx.restore();
+      }
+      if (state.penNodes.length) {
+        overlayCtx.save(); traceBezierNodesPath(overlayCtx,state.penNodes,state.penClosed); overlayCtx.strokeStyle='#2B7FFF'; overlayCtx.lineWidth=Math.max(2,2/state.zoom); overlayCtx.stroke();
+        const sq=9/state.zoom; state.penNodes.forEach((n,i)=>{overlayCtx.fillStyle=i===state.penActiveNodeIdx?'#2B7FFF':'#FFF';overlayCtx.fillRect(n.x-sq/2,n.y-sq/2,sq,sq);}); overlayCtx.restore();
+      }
+      if (state.rapActive && state.rapGrid) {
+        overlayCtx.save(); overlayCtx.strokeStyle='#38BDF8'; overlayCtx.lineWidth=Math.max(1.5,1.5/state.zoom);
+        for(let r=0;r<3;r++){overlayCtx.beginPath();for(let c=0;c<3;c++){const p=state.rapGrid[r][c];c===0?overlayCtx.moveTo(p.x,p.y):overlayCtx.lineTo(p.x,p.y);}overlayCtx.stroke();}
+        for(let c=0;c<3;c++){overlayCtx.beginPath();for(let r=0;r<3;r++){const p=state.rapGrid[r][c];r===0?overlayCtx.moveTo(p.x,p.y):overlayCtx.lineTo(p.x,p.y);}overlayCtx.stroke();}
+        for(let r=0;r<3;r++)for(let c=0;c<3;c++){const p=state.rapGrid[r][c];overlayCtx.fillStyle='#2B7FFF';overlayCtx.strokeStyle='#FFF';overlayCtx.lineWidth=2;overlayCtx.beginPath();overlayCtx.arc(p.x,p.y,Math.max(9,10/state.zoom),0,Math.PI*2);overlayCtx.fill();overlayCtx.stroke();} overlayCtx.restore();
+      }
+      const l = getSelectedLayer();
+      if (l && (state.activeTool==='move'||state.freeTransformActive) && !state.selection && !state.rapActive) {
+        const b=getLayerBounds(l), si=Math.max(1,1/state.zoom), hs=9*si, stem=32*si;
+        overlayCtx.save(); overlayCtx.translate(b.x+b.w/2,b.y+b.h/2); overlayCtx.rotate(((l.rotation||0)*Math.PI)/180);
+        overlayCtx.strokeStyle='#2B7FFF'; overlayCtx.lineWidth=1.6*si; overlayCtx.strokeRect(-b.w/2,-b.h/2,b.w,b.h);
+        overlayCtx.beginPath(); overlayCtx.moveTo(0,-b.h/2); overlayCtx.lineTo(0,-b.h/2-stem); overlayCtx.strokeStyle='#38BDF8'; overlayCtx.stroke();
+        overlayCtx.fillStyle='#111215'; overlayCtx.beginPath(); overlayCtx.arc(0,-b.h/2-stem,7*si,0,Math.PI*2); overlayCtx.fill(); overlayCtx.stroke();
+        [[-b.w/2,-b.h/2],[0,-b.h/2],[b.w/2,-b.h/2],[-b.w/2,0],[b.w/2,0],[-b.w/2,b.h/2],[0,b.h/2],[b.w/2,b.h/2]].forEach(([hx,hy])=>{overlayCtx.fillStyle='#FFF';overlayCtx.strokeStyle='#2B7FFF';overlayCtx.fillRect(hx-hs/2,hy-hs/2,hs,hs);overlayCtx.strokeRect(hx-hs/2,hy-hs/2,hs,hs);});
+        overlayCtx.restore();
+      }
+    }
+
+    function renderLayersListUI() {
+      document.getElementById('layersListContainer').innerHTML = [...state.layers].reverse().map(l => `<div onclick="state.selectedLayerId='${l.id}';renderCanvas()" class="px-2 py-1.5 rounded-lg border flex items-center justify-between cursor-pointer ${l.id===state.selectedLayerId?'bg-pp-blue/20 border-pp-cyan text-white':'bg-pp-bg/60 border-pp-border text-pp-text'}"><div class="flex items-center space-x-2 min-w-0"><button onclick="event.stopPropagation();const x=state.layers.find(i=>i.id==='${l.id}');x.visible=!x.visible;renderCanvas();" class="${l.visible?'text-pp-cyan':'opacity-30'}">👁</button><span class="truncate text-[10.5px] font-medium">${l.name}</span></div><span class="font-mono text-[9px] text-pp-muted">${l.opacity}%</span></div>`).join('');
+    }
+    function renderPropertiesPanelUI() {
+      const l = getSelectedLayer(), box = document.getElementById('layerPropertiesContainer'); if (!l) { box.innerHTML=''; return; }
+      let tHtml = '';
+      if (l.type==='text') tHtml = `<textarea rows="2" oninput="getSelectedLayer().text=this.value;renderCanvas()" class="w-full bg-pp-bg border border-pp-border rounded-lg p-1.5 text-xs text-white">${l.text}</textarea><div class="grid grid-cols-2 gap-1.5"><input type="color" value="${l.color}" oninput="getSelectedLayer().color=this.value;renderCanvas()" class="w-full h-7 rounded bg-pp-bg border border-pp-border" /><input type="number" value="${l.fontSize}" oninput="getSelectedLayer().fontSize=parseInt(this.value,10)||24;renderCanvas()" class="w-full bg-pp-bg border border-pp-border rounded px-2 font-mono text-white" /></div>`;
+      box.innerHTML = `${tHtml}<div class="grid grid-cols-2 gap-2"><div><label class="text-[9.5px] text-pp-muted">Blend</label><select onchange="getSelectedLayer().blendMode=this.value;renderCanvas()" class="w-full bg-pp-bg border border-pp-border rounded px-1.5 py-1 text-[10.5px] text-white"><option value="source-over" ${l.blendMode==='source-over'?'selected':''}>Normal</option><option value="multiply" ${l.blendMode==='multiply'?'selected':''}>Multiply</option><option value="screen" ${l.blendMode==='screen'?'selected':''}>Screen</option><option value="overlay" ${l.blendMode==='overlay'?'selected':''}>Overlay</option></select></div><div><label class="text-[9.5px] text-pp-muted">Opacity ${l.opacity}%</label><input type="range" min="0" max="100" value="${l.opacity}" oninput="getSelectedLayer().opacity=parseInt(this.value,10);renderCanvas()" class="pp-slider mt-1.5" /></div></div>
+        <div class="grid grid-cols-2 gap-1.5 pt-1"><label class="flex items-center space-x-1.5 p-1.5 rounded bg-pp-bg border border-pp-border"><input type="checkbox" ${l.shadowEnabled?'checked':''} onchange="getSelectedLayer().shadowEnabled=this.checked;renderCanvas()" /><span class="text-[10px]">Shadow</span></label><label class="flex items-center space-x-1.5 p-1.5 rounded bg-pp-bg border border-pp-border"><input type="checkbox" ${l.strokeEnabled?'checked':''} onchange="getSelectedLayer().strokeEnabled=this.checked;renderCanvas()" /><span class="text-[10px]">Stroke</span></label></div>`;
+    }
+
+    function openInlineTextEditor(l) { const b=document.getElementById('inlineTextBox'), i=document.getElementById('inlineTextInput'); b.classList.remove('hidden'); i.value=l.text; i.focus(); }
+    function finishInlineTextEdit() { const b=document.getElementById('inlineTextBox'); if (!b.classList.contains('hidden')) { b.classList.add('hidden'); pushHistoryState(); renderCanvas(); } }
+
+    function setZoom(z) {
+      state.zoom = Math.max(0.15, Math.min(4, z));
+      const w=Math.round(state.width*state.zoom), h=Math.round(state.height*state.zoom), wr=document.getElementById('canvasStageWrapper');
+      wr.style.width=w+'px'; wr.style.height=h+'px'; mainCanvas.style.width=w+'px'; mainCanvas.style.height=h+'px'; overlayCanvas.style.width=w+'px'; overlayCanvas.style.height=h+'px';
+      document.getElementById('docTabTitle').textContent=`${state.docName} @ ${Math.round(state.zoom*100)}%`;
+      renderOverlay(); if (state.showRulers) drawPixelRulers();
+    }
+    function fitCanvasToScreen() { const vp=document.getElementById('canvasViewport'); setZoom(Math.min(Math.max(180,vp.clientWidth-20)/state.width, Math.max(180,vp.clientHeight-20)/state.height, 1)); }
+
+    function cPos(e) { const r=mainCanvas.getBoundingClientRect(), t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0]); return { x:Math.round((((t?t.clientX:e.clientX)-r.left)/r.width)*state.width), y:Math.round((((t?t.clientY:e.clientY)-r.top)/r.height)*state.height) }; }
+
+    function setupCanvasEvents() {
+      document.getElementById('inlineTextInput').addEventListener('input', e => { const l=getSelectedLayer(); if(l&&l.type==='text'){l.text=e.target.value;renderCanvas();} });
+
+      const start = e => {
+        finishInlineTextEdit(); const pt=cPos(e); state.isDragging=true; state.dragStart=pt; state.dragMode=null;
+        if (state.rapActive && state.rapGrid) { const hr=Math.max(22,24/state.zoom); for(let r=0;r<3;r++)for(let c=0;c<3;c++){const n=state.rapGrid[r][c];if(Math.hypot(pt.x-n.x,pt.y-n.y)<=hr){state.dragMode='rap-node';state.rapDraggingNode={r,c};return;}} }
+        const t=state.activeTool;
+        if (t.startsWith('pen-')) {
+          if (t==='pen-freeform'){state.penNodes=[];state.penClosed=false;state.penFreeformRaw=[pt];state.dragMode='pen-freeform';return;}
+          if (t==='pen-add'){insertAnchorOnNearestSegment(pt);renderOverlay();state.isDragging=false;return;}
+          if (t==='pen-delete'){const i=state.penNodes.findIndex(n=>Math.hypot(pt.x-n.x,pt.y-n.y)<=22/state.zoom);if(i!==-1)state.penNodes.splice(i,1);renderOverlay();state.isDragging=false;return;}
+          state.penNodes.push({x:pt.x,y:pt.y,inX:pt.x,inY:pt.y,outX:pt.x,outY:pt.y,corner:t==='pen-standard'}); state.penActiveNodeIdx=state.penNodes.length-1;
+          if(t==='pen-curvature') recomputeCurvatureHandles(state.penNodes,false); renderOverlay(); state.isDragging=false; return;
+        }
+        if (t==='move'||state.freeTransformActive) {
+          if (state.selection&&!state.freeTransformActive){if(!state.floatingSelection&&isPointInsideSelection(pt))liftSelectionToFloating();if(state.floatingSelection){state.dragMode='move-selection';state.dragOrigBounds={x:state.floatingSelection.x,y:state.floatingSelection.y};return;}}
+          const l=getSelectedLayer(); if (!l) return;
+          const b=getLayerBounds(l), cx=b.x+b.w/2, cy=b.y+b.h/2, rr=((l.rotation||0)*Math.PI)/180;
+          const lx=(pt.x-cx)*Math.cos(-rr)-(pt.y-cy)*Math.sin(-rr), ly=(pt.x-cx)*Math.sin(-rr)+(pt.y-cy)*Math.cos(-rr), hs=22*Math.max(1,1/state.zoom);
+          if (Math.hypot(lx,ly-(-b.h/2-32*Math.max(1,1/state.zoom)))<=hs) { state.dragMode='rotate-layer'; state.dragOrigBounds={cx,cy,sa:Math.atan2(pt.y-cy,pt.x-cx),or:l.rotation||0}; return; }
+          const hit=[{id:'tl',x:-b.w/2,y:-b.h/2},{id:'tr',x:b.w/2,y:-b.h/2},{id:'bl',x:-b.w/2,y:b.h/2},{id:'br',x:b.w/2,y:b.h/2}].find(h=>Math.hypot(lx-h.x,ly-h.y)<=hs);
+          if (hit) { state.dragMode='resize-layer'; state.activeHandle=hit.id; state.dragOrigBounds={x:l.x,y:l.y,w:l.width||b.w,h:l.height||b.h,fs:l.fontSize}; }
+          else { state.dragMode='move-layer'; state.dragOrigBounds={x:l.x,y:l.y}; } return;
+        }
+        if (t==='select-rect'||t==='select-ellipse'){state.selection={type:t==='select-rect'?'rect':'ellipse',x:pt.x,y:pt.y,w:1,h:1};state.dragMode='draw-selection';return;}
+        if (t==='select-subject'){selectSubjectContour();return;}
+        if (t==='brush'||t.startsWith('eraser-')){let l=getSelectedLayer();if(!l||l.type!=='raster'){rasterizeSelectedLayer();l=getSelectedLayer();}state.dragMode='stroke';strokeSeg(l,pt,pt);renderCanvas();return;}
+        if (t==='gradient'){state.dragMode='gradient';return;}
+        if (t==='text'){addTextLayer(pt.x,pt.y,true);state.isDragging=false;return;}
+        if (t==='shape'){addShapeLayer(state.shapeKind,pt.x,pt.y,40,40);state.dragMode='shape-create';return;}
+        if (t==='eyedropper'){const p=mainCtx.getImageData(pt.x,pt.y,1,1).data,hx='#'+[p[0],p[1],p[2]].map(v=>v.toString(16).padStart(2,'0')).join('');setFgColor(hx);showToast(hx);return;}
+        if (t==='zoom') setZoom(state.zoom*1.25);
+      };
+
+      const move = e => {
+        if (!state.isDragging) return; const pt=cPos(e);
+        if (state.dragMode==='rap-node'){state.rapGrid[state.rapDraggingNode.r][state.rapDraggingNode.c].x=pt.x;state.rapGrid[state.rapDraggingNode.r][state.rapDraggingNode.c].y=pt.y;renderRapMeshOntoLayer();renderCanvas();return;}
+        if (state.dragMode==='pen-freeform'){state.penFreeformRaw.push(pt);renderOverlay();return;}
+        if (state.dragMode==='move-selection'){state.floatingSelection.x=state.dragOrigBounds.x+(pt.x-state.dragStart.x);state.floatingSelection.y=state.dragOrigBounds.y+(pt.y-state.dragStart.y);renderCanvas();return;}
+        if (state.dragMode==='move-layer'){const l=getSelectedLayer();l.x=state.dragOrigBounds.x+(pt.x-state.dragStart.x);l.y=state.dragOrigBounds.y+(pt.y-state.dragStart.y);renderCanvas();return;}
+        if (state.dragMode==='rotate-layer'){const l=getSelectedLayer(),o=state.dragOrigBounds;l.rotation=Math.round(o.or+((Math.atan2(pt.y-o.cy,pt.x-o.cx)-o.sa)*180)/Math.PI);renderCanvas();return;}
+        if (state.dragMode==='resize-layer'){const l=getSelectedLayer(),o=state.dragOrigBounds,dx=pt.x-state.dragStart.x,dy=pt.y-state.dragStart.y;if(l.type==='text')l.fontSize=Math.max(12,Math.round((o.fs||48)+dx*0.25));else{l.width=Math.max(24,o.w+dx);l.height=Math.max(24,o.h+dy);}renderCanvas();return;}
+        if (state.dragMode==='draw-selection'){state.selection.x=Math.min(state.dragStart.x,pt.x);state.selection.y=Math.min(state.dragStart.y,pt.y);state.selection.w=Math.abs(pt.x-state.dragStart.x);state.selection.h=Math.abs(pt.y-state.dragStart.y);renderOverlay();return;}
+        if (state.dragMode==='stroke'){const l=getSelectedLayer();if(l&&l.type==='raster'){strokeSeg(l,state.dragStart,pt);state.dragStart=pt;renderCanvas();}return;}
+        if (state.dragMode==='shape-create'){const l=getSelectedLayer();if(l){l.width=Math.max(24,Math.abs(pt.x-state.dragStart.x)*2);l.height=Math.max(24,Math.abs(pt.y-state.dragStart.y)*2);renderCanvas();}}
+      };
+
+      const end = e => {
+        if (!state.isDragging) return; const pt=cPos(e);
+        if (state.dragMode==='pen-freeform'&&state.penFreeformRaw.length>1){state.penNodes=simplifyFreeformPoints(state.penFreeformRaw,false);state.penFreeformRaw=[];renderOverlay();}
+        if (state.dragMode==='gradient'){let l=getSelectedLayer();if(!l||l.type!=='raster'){addRasterLayer();l=getSelectedLayer();}const g=state.gradientType==='radial'?l.ctx.createRadialGradient(state.dragStart.x,state.dragStart.y,4,state.dragStart.x,state.dragStart.y,Math.max(20,Math.hypot(pt.x-state.dragStart.x,pt.y-state.dragStart.y))):l.ctx.createLinearGradient(state.dragStart.x,state.dragStart.y,pt.x,pt.y);g.addColorStop(0,state.fgColor);g.addColorStop(1,state.bgColor);l.ctx.fillStyle=g;l.ctx.fillRect(0,0,l.canvas.width,l.canvas.height);renderCanvas();}
+        if (state.dragMode) pushHistoryState();
+        state.isDragging=false; state.dragMode=null; state.rapDraggingNode=null;
+      };
+
+      mainCanvas.addEventListener('dblclick', () => { const l=getSelectedLayer(); if (l&&l.type==='text') openInlineTextEditor(l); });
+      mainCanvas.addEventListener('mousedown', start); window.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+      mainCanvas.addEventListener('touchstart', e => { if(e.touches.length===1){e.preventDefault();start(e);} }, {passive:false});
+      window.addEventListener('touchmove', e => { if(state.isDragging&&e.touches.length===1){e.preventDefault();move(e);} }, {passive:false});
+      window.addEventListener('touchend', end);
+    }
+
+    function strokeSeg(l, p1, p2) {
+      const c=l.ctx, t=state.activeTool; c.save(); if (state.selection) applySelectionClipPath(c);
+      c.globalAlpha=state.brushOpacity/100; c.lineCap='round'; c.lineJoin='round'; c.lineWidth=state.brushSize;
+      if (t==='brush'){c.globalCompositeOperation='source-over';c.strokeStyle=state.fgColor;} else {c.globalCompositeOperation='destination-out';c.strokeStyle='rgba(0,0,0,1)';}
+      c.beginPath(); c.moveTo(p1.x-(l.x||0),p1.y-(l.y||0)); c.lineTo(p2.x-(l.x||0),p2.y-(l.y||0)); c.stroke(); c.restore();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderFXPresetsGrid(); renderDevelopSliders(); renderToolOptionsBar();
+      setupColorGraphEvents(); setupCanvasEvents();
+      setInterval(() => { if (state.selection||state.penNodes.length) { state.marchingAntsOffset=(state.marchingAntsOffset+1)%16; renderOverlay(); } }, 90);
+      launchDemoProject(); showStartScreen();
+    });
+    window.addEventListener('resize', () => { if (document.getElementById('startScreen').classList.contains('hidden')) fitCanvasToScreen(); });
+  </script>
+</body>
+</html>
