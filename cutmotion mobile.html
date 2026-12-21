@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CutMotion Studio PRO — Mobile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-0: #0a0a0d;
+            --bg-1: #111116;
+            --bg-2: #181820;
+            --bg-3: #20202b;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --dim: #64748b;
+            --accent: #6366f1;
+            --accent-2: #4f46e5;
+            --cyan: #22d3ee;
+            --violet: #a855f7;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --radius: 10px;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+        input, select, textarea { user-select: text; font-family: inherit; }
+
+        html, body {
+            width: 100%; height: 100%;
+            background: #040406;
+            color: var(--text);
+            font-family: var(--font-sans);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Subtle Phone Frame Container on Desktop, Full-Bleed on Mobile */
+        .app-shell {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            height: 100%;
+            max-height: 932px;
+            background: var(--bg-0);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        @media (min-width: 460px) {
+            .app-shell {
+                height: 96vh;
+                border-radius: 34px;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                box-shadow:
+                    0 0 0 8px #0c0c10,
+                    0 0 0 9px rgba(255, 255, 255, 0.08),
+                    0 30px 90px rgba(0, 0, 0, 0.9),
+                    0 0 60px rgba(99, 102, 241, 0.12);
+            }
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 3px; }
+        .no-scrollbar { scrollbar-width: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+
+        /* Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none; appearance: none;
+            width: 100%; height: 4px; border-radius: 2px;
+            background: rgba(255,255,255,0.14); outline: none; cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 16px; height: 16px; border-radius: 50%;
+            background: var(--accent); border: 2px solid #fff;
+            box-shadow: 0 0 10px rgba(99,102,241,0.7);
+            transition: transform 0.12s;
+        }
+        input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.22); }
+
+        /* Screen Transitions */
+        .screen {
+            position: absolute; inset: 0;
+            transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s;
+        }
+        .screen.hidden-screen {
+            opacity: 0; pointer-events: none; visibility: hidden;
+            transform: scale(0.98) translateY(8px);
+        }
+
+        /* =========================================================
+           SCREEN 1: MOBILE LAUNCHER / NEW PROJECT SETUP
+        ========================================================= */
+        #launcherScreen {
+            background:
+                radial-gradient(circle at 20% 10%, rgba(79, 70, 229, 0.22), transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(34, 211, 238, 0.14), transparent 45%),
+                var(--bg-0);
+            display: flex; flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .launcher-header {
+            height: 58px; padding: 0 16px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            background: rgba(17, 17, 22, 0.8);
+            backdrop-filter: blur(16px);
+            position: sticky; top: 0; z-index: 20;
+            flex-shrink: 0;
+        }
+        .brand { display: flex; align-items: center; gap: 9px; }
+        .brand-mark {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: rgba(11, 14, 23, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 18px rgba(99, 102, 241, 0.35);
+            flex-shrink: 0;
+        }
+        .brand-mark svg { width: 100%; height: 100%; display: block; }
+        .brand-name { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+        .badge-pro {
+            font-family: var(--font-mono); font-size: 9px; font-weight: 600;
+            padding: 2px 6px; border-radius: 99px;
+            background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(34,211,238,0.22));
+            border: 1px solid rgba(99,102,241,0.45); color: var(--cyan);
+            letter-spacing: 0.06em;
+        }
+
+        .launcher-body {
+            padding: 16px 14px 32px;
+            display: flex; flex-direction: column; gap: 18px;
+        }
+
+        .section-title {
+            font-size: 11px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.08em; color: var(--muted);
+            margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .presets-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px;
+        }
+        .preset-card {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 11px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .preset-card.active {
+            border-color: var(--accent);
+            background: linear-gradient(145deg, rgba(79,70,229,0.2), rgba(17,17,22,0.92));
+            box-shadow: 0 0 0 1px var(--accent), 0 8px 22px rgba(79,70,229,0.25);
+        }
+        .wireframe-stage {
+            height: 60px; border-radius: 8px;
+            background: rgba(10,10,13,0.65);
+            border: 1px dashed rgba(255,255,255,0.08);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .wireframe-box {
+            border: 2px solid var(--cyan);
+            border-radius: 3px;
+            background: rgba(34, 211, 238, 0.08);
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-mono); font-size: 8.5px; color: var(--cyan);
+        }
+        .preset-card.active .wireframe-box {
+            border-color: var(--accent); color: #fff;
+            background: rgba(99, 102, 241, 0.25);
+        }
+        .preset-name { font-size: 11.5px; font-weight: 600; color: #fff; line-height: 1.25; }
+        .preset-meta {
+            font-family: var(--font-mono); font-size: 9.5px; color: var(--muted);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .glass-card {
+            background: rgba(17, 17, 22, 0.78);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex; flex-direction: column; gap: 13px;
+        }
+        .field { display: flex; flex-direction: column; gap: 5px; }
+        .field-label {
+            font-size: 11px; font-weight: 500; color: var(--muted);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .input-dark, .select-dark {
+            background: var(--bg-0);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 9px 11px;
+            color: #fff; font-size: 12.5px; outline: none; width: 100%;
+        }
+        .input-dark:focus, .select-dark:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+        .input-mono { font-family: var(--font-mono); }
+
+        .dims-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+        .icon-btn {
+            background: var(--bg-2); border: 1px solid var(--border);
+            color: var(--muted); border-radius: 8px;
+            height: 36px; width: 36px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 14px;
+        }
+        .icon-btn:active { background: var(--bg-3); color: #fff; }
+
+        .pills-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .pill-btn {
+            background: var(--bg-0); border: 1px solid var(--border);
+            border-radius: 8px; padding: 7px 3px;
+            cursor: pointer; text-align: center;
+            display: flex; flex-direction: column; gap: 1px;
+        }
+        .pill-btn strong { font-family: var(--font-mono); font-size: 11px; color: var(--text); }
+        .pill-btn span { font-size: 8.5px; color: var(--dim); }
+        .pill-btn.active {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var(--accent);
+        }
+        .pill-btn.active strong { color: #fff; }
+        .pill-btn.active span { color: var(--cyan); }
+
+        .swatches-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .swatch-btn {
+            height: 32px; border-radius: 8px;
+            border: 2px solid var(--border); cursor: pointer;
+        }
+        .swatch-btn.active { border-color: var(--cyan); box-shadow: 0 0 10px rgba(34,211,238,0.35); }
+        .checker-bg {
+            background-image:
+                linear-gradient(45deg, #2a2a35 25%, transparent 25%),
+                linear-gradient(-45deg, #2a2a35 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #2a2a35 75%),
+                linear-gradient(-45deg, transparent 75%, #2a2a35 75%);
+            background-size: 10px 10px;
+            background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+            background-color: #16161d;
+        }
+
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .launcher-preview-card {
+            background: var(--bg-0);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .mini-stage {
+            width: 72px; height: 54px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255,255,255,0.03); border-radius: 8px;
+        }
+        .mini-frame {
+            border: 1.5px solid rgba(255,255,255,0.5);
+            border-radius: 3px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+            transition: all 0.2s ease;
+        }
+        .proj-pill {
+            font-family: var(--font-mono); font-size: 9.5px; color: var(--cyan);
+            background: rgba(34, 211, 238, 0.08);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            padding: 2px 7px; border-radius: 99px; white-space: nowrap;
+        }
+
+        .btn-create {
+            width: 100%; padding: 13px 16px; border-radius: 10px;
+            border: none; cursor: pointer;
+            font-size: 14px; font-weight: 700; color: #fff;
+            background: linear-gradient(135deg, var(--accent-2), var(--accent) 55%, #0891b2);
+            box-shadow: 0 10px 26px rgba(79, 70, 229, 0.45);
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-create:active { transform: scale(0.98); }
+
+        /* =========================================================
+           SCREEN 2: MOBILE EDITOR WORKSPACE
+        ========================================================= */
+        #editorScreen {
+            display: flex; flex-direction: column;
+            background: var(--bg-0);
+        }
+
+        /* Compact Top Bar */
+        .editor-topbar {
+            height: 46px; background: var(--bg-1);
+            border-bottom: 1px solid var(--border);
+            padding: 0 8px;
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            flex-shrink: 0;
+        }
+        .top-left { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
+        .top-actions-scroll {
+            display: flex; align-items: center; gap: 4px;
+            overflow-x: auto; flex-shrink: 0;
+        }
+        .top-btn {
+            background: var(--bg-2); border: 1px solid var(--border);
+            color: var(--text); font-size: 11px; font-weight: 500;
+            height: 30px; padding: 0 8px; border-radius: 7px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            white-space: nowrap; flex-shrink: 0;
+        }
+        .top-btn.icon-only { width: 30px; padding: 0; }
+        .top-btn.primary {
+            background: linear-gradient(135deg, var(--accent), #0891b2);
+            color: #fff; border: none; font-weight: 600;
+        }
+        .top-btn:active { opacity: 0.85; transform: scale(0.96); }
+        .save-dot {
+            width: 6px; height: 6px; border-radius: 50%; background: var(--emerald);
+            display: inline-block; box-shadow: 0 0 6px var(--emerald);
+        }
+
+        /* Program Monitor */
+        .monitor-section {
+            display: flex; flex-direction: column;
+            background: #060609;
+            flex: 1; min-height: 170px;
+            position: relative;
+        }
+        .stage-subbar {
+            height: 28px; padding: 0 10px;
+            background: rgba(17,17,22,0.85);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 10px; color: var(--muted); flex-shrink: 0;
+        }
+        .canvas-area {
+            flex: 1; display: flex; align-items: center; justify-content: center;
+            padding: 8px; overflow: hidden; position: relative;
+        }
+        .canvas-frame {
+            box-shadow: 0 12px 36px rgba(0,0,0,0.85);
+            border: 1px solid var(--border-strong);
+            border-radius: 4px;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; max-width: 100%; max-height: 100%;
+        }
+        #previewCanvas {
+            display: block; max-width: 100%; max-height: 100%;
+            width: auto; height: auto; touch-action: none;
+        }
+
+        /* Transport Bar */
+        .transport-bar {
+            height: 40px; background: var(--bg-1);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 0 10px;
+            display: flex; align-items: center; justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .timecode {
+            font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+            color: var(--cyan); letter-spacing: 0.04em;
+        }
+        .transport-btns { display: flex; align-items: center; gap: 6px; }
+        .tr-btn {
+            background: transparent; border: none; color: var(--muted);
+            width: 28px; height: 28px; border-radius: 6px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; font-size: 12px;
+        }
+        .tr-btn:active { background: var(--bg-2); color: #fff; }
+        .play-btn {
+            width: 30px; height: 30px; border-radius: 50%; border: none;
+            background: linear-gradient(135deg, var(--accent), var(--cyan));
+            color: #050508; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; font-size: 11px;
+            box-shadow: 0 0 12px rgba(99,102,241,0.45);
+        }
+
+        /* Compact Multi-Track Timeline */
+        .timeline-section {
+            height: 196px; background: var(--bg-1);
+            border-bottom: 1px solid var(--border);
+            display: flex; flex-direction: column; flex-shrink: 0;
+        }
+        .tl-toolbar {
+            height: 36px; background: var(--bg-0);
+            border-bottom: 1px solid var(--border);
+            padding: 0 8px; display: flex; align-items: center; gap: 6px;
+            overflow-x: auto; flex-shrink: 0;
+        }
+        .tl-btn {
+            background: var(--bg-2); border: 1px solid var(--border);
+            color: var(--text); font-size: 10.5px; font-weight: 500;
+            padding: 5px 8px; border-radius: 6px; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 4px;
+            white-space: nowrap; flex-shrink: 0;
+        }
+        .tl-btn.danger { color: var(--rose); border-color: rgba(244,63,94,0.3); }
+
+        .tl-body { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+        .tl-headers {
+            width: 72px; background: var(--bg-1);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; flex-shrink: 0;
+        }
+        .tl-ruler-corner {
+            height: 22px; border-bottom: 1px solid var(--border);
+            background: var(--bg-0); padding: 0 6px;
+            display: flex; align-items: center;
+            font-family: var(--font-mono); font-size: 8.5px; color: var(--dim);
+        }
+        .track-hdr {
+            height: 34px; border-bottom: 1px solid var(--border);
+            padding: 0 5px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .track-tag { font-family: var(--font-mono); font-weight: 700; font-size: 10px; }
+        .track-actions { display: flex; gap: 1px; }
+        .tr-icon {
+            background: none; border: none; color: var(--dim);
+            font-size: 9px; font-family: var(--font-mono);
+            padding: 2px 3px; border-radius: 4px; cursor: pointer;
+        }
+        .tr-icon.active { color: var(--amber); background: rgba(245,158,11,0.16); }
+
+        .tl-scroll {
+            flex: 1; overflow-x: auto; overflow-y: hidden;
+            position: relative; background: #0c0c11;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tl-inner { position: relative; height: 100%; }
+        .tl-ruler {
+            height: 22px; border-bottom: 1px solid var(--border);
+            background: var(--bg-0); position: relative; cursor: pointer;
+            touch-action: none;
+        }
+        .tl-lane {
+            height: 34px; border-bottom: 1px solid rgba(255,255,255,0.045);
+            position: relative;
+        }
+        .tl-clip {
+            position: absolute; top: 4px; bottom: 4px;
+            border-radius: 5px; padding: 0 6px;
+            display: flex; align-items: center;
+            font-size: 9.5px; font-weight: 500; color: #fff;
+            border: 1px solid rgba(255,255,255,0.18);
+            cursor: pointer; overflow: hidden; white-space: nowrap;
+        }
+        .tl-clip.selected {
+            box-shadow: 0 0 0 2px var(--cyan);
+            z-index: 5;
+        }
+        .razor-mode .tl-clip { cursor: crosshair !important; outline: 1px dashed var(--rose); }
+
+        .playhead {
+            position: absolute; top: 0; bottom: 0; width: 2px;
+            background: var(--amber); z-index: 20; pointer-events: none;
+        }
+        .playhead::before {
+            content: ''; position: absolute; top: 0; left: -5px;
+            width: 12px; height: 9px; background: var(--amber);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+        }
+
+        /* Bottom Navigation Bar & Sliding Inspector Drawer */
+        .bottom-nav {
+            height: 54px; background: var(--bg-1);
+            border-top: 1px solid var(--border);
+            display: grid; grid-template-columns: repeat(6, 1fr);
+            flex-shrink: 0; z-index: 30;
+        }
+        .bnav-btn {
+            background: transparent; border: none;
+            color: var(--muted); cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 2px; font-size: 9px; font-weight: 500;
+            border-top: 2px solid transparent;
+        }
+        .bnav-btn .ico { font-size: 14px; line-height: 1; }
+        .bnav-btn.active {
+            color: var(--cyan);
+            border-top-color: var(--cyan);
+            background: rgba(34,211,238,0.06);
+        }
+
+        /* Sliding Drawer */
+        .drawer-overlay {
+            position: absolute; inset: 0; bottom: 54px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(3px);
+            z-index: 24;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+
+        .bottom-drawer {
+            position: absolute; left: 0; right: 0; bottom: 54px;
+            height: 52%;
+            background: var(--bg-1);
+            border-top: 1px solid var(--border-strong);
+            border-radius: 18px 18px 0 0;
+            box-shadow: 0 -16px 40px rgba(0,0,0,0.65);
+            z-index: 25;
+            display: flex; flex-direction: column;
+            transform: translateY(105%);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .bottom-drawer.open { transform: translateY(0); }
+
+        .drawer-head {
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .drawer-grab {
+            width: 36px; height: 4px; border-radius: 99px;
+            background: rgba(255,255,255,0.2); margin: 0 auto 4px;
+        }
+        .drawer-title { font-size: 12px; font-weight: 700; color: #fff; }
+        .drawer-content {
+            flex: 1; overflow-y: auto; padding: 12px 14px 20px;
+            display: flex; flex-direction: column; gap: 12px; font-size: 12px;
+        }
+
+        /* Tool Grid inside Drawer */
+        .mobile-tools-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+        }
+        .m-tool-btn {
+            background: var(--bg-0); border: 1px solid var(--border);
+            border-radius: 10px; padding: 12px 6px;
+            color: var(--muted); cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            font-size: 10.5px; font-weight: 500;
+        }
+        .m-tool-btn .ico { font-size: 18px; color: var(--text); }
+        .m-tool-btn .sc { font-family: var(--font-mono); font-size: 9px; color: var(--dim); }
+        .m-tool-btn.active {
+            border-color: var(--cyan);
+            background: rgba(34,211,238,0.12);
+            color: #fff;
+        }
+        .m-tool-btn.active .ico, .m-tool-btn.active .sc { color: var(--cyan); }
+
+        /* Inspector Controls */
+        .insp-group-title {
+            font-size: 10px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.08em; color: var(--dim);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .slider-row { display: flex; flex-direction: column; gap: 5px; }
+        .slider-head {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 11.5px; color: var(--muted);
+        }
+        .slider-head span.val { font-family: var(--font-mono); color: var(--text); font-size: 11px; }
+        .kf-btn { background: none; border: none; color: var(--dim); cursor: pointer; font-size: 11px; margin-right: 4px; }
+        .kf-btn.active { color: var(--amber); }
+
+        .lut-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+        .lut-btn {
+            background: var(--bg-0); border: 1px solid var(--border);
+            color: var(--muted); border-radius: 7px; padding: 8px 6px;
+            font-size: 11px; font-weight: 500; cursor: pointer;
+        }
+        .lut-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(34,211,238,0.1); }
+
+        /* Effects Library (312+) */
+        .fx-lib-tabs {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+            background: var(--bg-0); border: 1px solid var(--border); border-radius: 8px; padding: 3px;
+        }
+        .fx-lib-tab {
+            background: transparent; border: none; color: var(--muted);
+            font-size: 10px; font-weight: 600; padding: 5px 2px; border-radius: 6px;
+            cursor: pointer; text-align: center; line-height: 1.2;
+        }
+        .fx-lib-tab.active { background: var(--bg-2); color: var(--cyan); }
+        .fx-lib-tab span { display: block; font-family: var(--font-mono); font-size: 8.5px; color: var(--dim); }
+        .fx-search-wrap { position: relative; }
+        .fx-search-icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--dim); pointer-events: none; }
+        .fx-search {
+            width: 100%; background: var(--bg-0); border: 1px solid var(--border);
+            border-radius: 8px; padding: 8px 10px 8px 28px; color: #fff; font-size: 11.5px; outline: none;
+        }
+        .fx-cat-pills { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+        .fx-cat-pill {
+            background: var(--bg-0); border: 1px solid var(--border); color: var(--muted);
+            font-size: 10px; font-weight: 500; padding: 5px 9px; border-radius: 99px;
+            cursor: pointer; white-space: nowrap;
+        }
+        .fx-cat-pill.active { background: rgba(34,211,238,0.14); color: var(--cyan); border-color: rgba(34,211,238,0.45); }
+        .fx-combos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+        .fx-combo-btn {
+            background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(34,211,238,0.08));
+            border: 1px solid rgba(99,102,241,0.35); color: #e2e8f0;
+            border-radius: 7px; padding: 7px; font-size: 10px; font-weight: 600;
+            cursor: pointer; text-align: left;
+        }
+        .fx-stack {
+            display: flex; flex-direction: column; gap: 6px;
+            background: var(--bg-0); border: 1px solid var(--border); border-radius: 9px; padding: 8px;
+        }
+        .fx-stack-item {
+            background: var(--bg-2); border: 1px solid var(--border); border-radius: 7px; padding: 8px;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .fx-stack-item.disabled { opacity: 0.5; }
+        .fx-stack-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; color: #fff; }
+        .fx-mini-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 11px; padding: 2px 5px; }
+        .fx-mini-btn.off { color: var(--rose); }
+        .fx-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+        .fx-card {
+            background: var(--bg-0); border: 1px solid var(--border); border-radius: 8px;
+            padding: 9px 8px; cursor: pointer; text-align: left;
+            display: flex; flex-direction: column; gap: 3px;
+        }
+        .fx-card.applied { border-color: var(--cyan); background: rgba(34,211,238,0.1); }
+        .fx-card-name { font-size: 10.5px; font-weight: 600; color: #fff; }
+        .fx-card-cat { font-family: var(--font-mono); font-size: 8.5px; color: var(--dim); text-transform: uppercase; }
+
+        /* Modals & Toast */
+        .toast {
+            position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
+            background: rgba(17, 17, 22, 0.96);
+            border: 1px solid var(--border-strong);
+            padding: 7px 14px; border-radius: 99px;
+            font-size: 11px; font-weight: 500; color: #fff;
+            box-shadow: 0 10px 26px rgba(0,0,0,0.65);
+            z-index: 100; opacity: 0; pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            white-space: nowrap; max-width: 90%; overflow: hidden; text-overflow: ellipsis;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(4px); }
+
+        .modal-backdrop {
+            position: absolute; inset: 0;
+            background: rgba(5, 5, 10, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 90;
+            display: flex; align-items: center; justify-content: center;
+            padding: 14px;
+        }
+        .modal-card {
+            width: 100%; background: var(--bg-1);
+            border: 1px solid var(--border-strong);
+            border-radius: 16px; padding: 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+            display: flex; flex-direction: column; gap: 14px;
+        }
+        .modal-head {
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border); padding-bottom: 10px;
+        }
+        .modal-title { font-size: 14px; font-weight: 700; color: #fff; }
+        .progress-track {
+            width: 100%; height: 8px; border-radius: 99px;
+            background: var(--bg-0); border: 1px solid var(--border); overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--cyan));
+            transition: width 0.1s linear;
+        }
+        .sc-grid { display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 11.5px; }
+        .sc-item {
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--bg-0); border: 1px solid var(--border);
+            border-radius: 8px; padding: 7px 10px; color: var(--muted);
+        }
+        .sc-key {
+            font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+            color: var(--cyan); background: rgba(34,211,238,0.12);
+            border: 1px solid rgba(34,211,238,0.3); padding: 2px 6px; border-radius: 5px;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- =========================================================
+         SCREEN 1: MOBILE LAUNCHER / NEW PROJECT SETUP
+    ========================================================= -->
+    <div id="launcherScreen" class="screen">
+        <header class="launcher-header">
+            <div class="brand">
+                <div class="brand-mark" title="CutMotion Studio">
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="cmGrad1" x1="15" y1="20" x2="88" y2="80" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#22d3ee"/>
+                                <stop offset="48%" stop-color="#7c3aed"/>
+                                <stop offset="100%" stop-color="#f43f5e"/>
+                            </linearGradient>
+                            <linearGradient id="cmGrad2" x1="20" y1="55" x2="82" y2="25" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#6366f1"/>
+                                <stop offset="55%" stop-color="#22d3ee"/>
+                                <stop offset="100%" stop-color="#a855f7"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M40 20 L80 46 Q86 50 80 54 L40 80 Q33 84 33 76 L33 65 L44 58 L44 69 L72 50 L44 31 L44 38 L33 31 L33 24 Q33 16 40 20 Z" fill="url(#cmGrad1)"/>
+                        <path d="M43 42 C32 33 18 40 18 52 C18 64 31 70 43 60 L75 31 L46 53 C38 59 27 57 27 50 C27 43 35 41 43 46 Z" fill="url(#cmGrad2)"/>
+                    </svg>
+                </div>
+                <div class="brand-name">CutMotion <span style="color:var(--muted);font-weight:400;">Studio</span></div>
+                <span class="badge-pro">PRO</span>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:10px;color:var(--dim);">v3.0 Mobile</div>
+        </header>
+
+        <main class="launcher-body">
+            <!-- 6 Presets Grid -->
+            <section>
+                <div class="section-title">
+                    <span>Composition Preset</span>
+                    <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--cyan);">6 FORMATS</span>
+                </div>
+                <div class="presets-grid" id="presetsGrid"></div>
+            </section>
+
+            <!-- Project Settings Card -->
+            <section class="glass-card">
+                <div class="section-title" style="margin-bottom:2px;">
+                    <span>Project Settings</span>
+                    <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--accent);">NEW SEQUENCE</span>
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="setupName">Project Name</label>
+                    <input type="text" id="setupName" class="input-dark" value="Untitled Sequence 01">
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <span>Resolution (W × H px)</span>
+                        <button type="button" id="btnLockRatio" class="tr-icon active">LOCK ON</button>
+                    </div>
+                    <div class="dims-row">
+                        <input type="number" id="setupWidth" class="input-dark input-mono" value="1920" min="240" max="7680">
+                        <button type="button" id="btnSwapDims" class="icon-btn" title="Swap Orientation">⇄</button>
+                        <input type="number" id="setupHeight" class="input-dark input-mono" value="1080" min="240" max="7680">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Frame Rate (FPS)</label>
+                    <div class="pills-row" id="fpsPills">
+                        <button type="button" class="pill-btn" data-fps="24"><strong>24</strong><span>Film</span></button>
+                        <button type="button" class="pill-btn" data-fps="25"><strong>25</strong><span>PAL</span></button>
+                        <button type="button" class="pill-btn active" data-fps="30"><strong>30</strong><span>Std</span></button>
+                        <button type="button" class="pill-btn" data-fps="60"><strong>60</strong><span>Smooth</span></button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Background Color</label>
+                    <div class="swatches-row" id="bgSwatches">
+                        <button type="button" class="swatch-btn active" data-bg="#000000" style="background:#000000;" title="Pure Black"></button>
+                        <button type="button" class="swatch-btn" data-bg="#121218" style="background:#121218;" title="Dark Charcoal"></button>
+                        <button type="button" class="swatch-btn" data-bg="#00b140" style="background:#00b140;" title="Chroma Green"></button>
+                        <button type="button" class="swatch-btn checker-bg" data-bg="transparent" title="Transparent"></button>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="field">
+                        <label class="field-label" for="setupAudio">Sample Rate</label>
+                        <select id="setupAudio" class="select-dark input-mono">
+                            <option value="48000">48 kHz</option>
+                            <option value="44100">44.1 kHz</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="setupDuration">Duration (s)</label>
+                        <input type="number" id="setupDuration" class="input-dark input-mono" value="15" min="5" max="120">
+                    </div>
+                </div>
+
+                <div class="launcher-preview-card">
+                    <div class="mini-stage">
+                        <div id="miniPreviewFrame" class="mini-frame" style="width:60px;height:34px;background:#000000;"></div>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <div id="previewCardTitle" style="font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Untitled Sequence 01</div>
+                        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;">
+                            <span id="previewResBadge" class="proj-pill">1920×1080</span>
+                            <span id="previewFpsBadge" class="proj-pill" style="color:var(--accent);border-color:rgba(99,102,241,0.35);background:rgba(99,102,241,0.12);">30 fps</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" id="btnCreateProject" class="btn-create">
+                    <span>Create Project</span><span>→</span>
+                </button>
+            </section>
+        </main>
+    </div>
+
+    <!-- =========================================================
+         SCREEN 2: FULL MOBILE EDITOR WORKSPACE
+    ========================================================= -->
+    <div id="editorScreen" class="screen hidden-screen">
+        <!-- Compact Top Bar -->
+        <header class="editor-topbar">
+            <div class="top-left">
+                <button type="button" id="btnBackToSetup" class="top-btn icon-only" title="Back to Setup">←</button>
+                <span id="editorProjName" style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Untitled Sequence 01</span>
+            </div>
+            <div class="top-actions-scroll no-scrollbar">
+                <button type="button" id="btnUndo" class="top-btn icon-only" title="Undo">↶</button>
+                <button type="button" id="btnRedo" class="top-btn icon-only" title="Redo">↷</button>
+                <button type="button" id="btnSaveProj" class="top-btn" title="Save .cmproj"><span class="save-dot"></span>Save</button>
+                <label class="top-btn" style="cursor:pointer;" title="Load .cmproj">
+                    <span>Load</span>
+                    <input type="file" id="loadProjInput" accept=".cmproj,.json" class="hidden">
+                </label>
+                <button type="button" id="btnShortcuts" class="top-btn icon-only" title="Shortcuts">?</button>
+                <button type="button" id="btnExportPng" class="top-btn" title="PNG Snapshot">PNG</button>
+                <button type="button" id="btnOpenRender" class="top-btn primary">Export</button>
+            </div>
+        </header>
+
+        <!-- Program Monitor -->
+        <section class="monitor-section">
+            <div class="stage-subbar">
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <span id="editorSpecBadge" style="font-family:var(--font-mono);color:var(--muted);">1920×1080 • 30fps</span>
+                    <span id="activeToolLabel" style="font-family:var(--font-mono);color:var(--cyan);">Selection (V)</span>
+                </div>
+                <select id="zoomSelect" class="select-dark input-mono" style="width:auto;padding:1px 5px;font-size:9.5px;">
+                    <option value="fit">Fit</option>
+                    <option value="1">100%</option>
+                    <option value="0.75">75%</option>
+                    <option value="0.5">50%</option>
+                </select>
+            </div>
+            <div class="canvas-area">
+                <div id="canvasFrame" class="canvas-frame">
+                    <canvas id="previewCanvas" width="1280" height="720"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transport Bar -->
+        <div class="transport-bar">
+            <div id="timecodeDisplay" class="timecode">00:00:00:00</div>
+            <div class="transport-btns">
+                <button type="button" id="btnStepBack" class="tr-btn" title="Step Back">⏮</button>
+                <button type="button" id="btnPlayPause" class="play-btn" title="Play / Pause">▶</button>
+                <button type="button" id="btnStepFwd" class="tr-btn" title="Step Forward">⏭</button>
+                <button type="button" id="btnLoop" class="tr-btn" style="color:var(--cyan);" title="Loop">↻</button>
+            </div>
+            <div id="monitorMeta" style="font-family:var(--font-mono);font-size:9.5px;color:var(--dim);">48 kHz • 15s</div>
+        </div>
+
+        <!-- Compact Multi-Track Timeline -->
+        <section class="timeline-section" id="timelineSection">
+            <div class="tl-toolbar no-scrollbar">
+                <label class="tl-btn" style="cursor:pointer;">
+                    <span>+ Media</span>
+                    <input type="file" id="mediaUpload" accept="video/*,image/*" class="hidden">
+                </label>
+                <button type="button" id="btnAddText" class="tl-btn">+ Text</button>
+                <button type="button" id="btnAddShape" class="tl-btn">+ Shape</button>
+                <button type="button" id="btnDupClip" class="tl-btn">Dup</button>
+                <button type="button" id="btnSnapToggle" class="tl-btn" style="color:var(--cyan);">Snap ON</button>
+                <button type="button" id="btnDeleteClip" class="tl-btn danger">Del</button>
+                <div style="display:flex;align-items:center;gap:5px;min-width:95px;padding-left:4px;">
+                    <span style="font-size:8.5px;color:var(--dim);font-family:var(--font-mono);">Z</span>
+                    <input type="range" id="tlZoom" min="35" max="130" value="58">
+                </div>
+            </div>
+
+            <div class="tl-body">
+                <div class="tl-headers">
+                    <div class="tl-ruler-corner">TRACKS</div>
+                    <div class="track-hdr"><span class="track-tag" style="color:var(--cyan);">T1</span><div class="track-actions"><button type="button" class="tr-icon tr-lock" data-track="T1">🔒</button><button type="button" class="tr-icon tr-mute">M</button></div></div>
+                    <div class="track-hdr"><span class="track-tag" style="color:var(--violet);">V2</span><div class="track-actions"><button type="button" class="tr-icon tr-lock" data-track="V2">🔒</button><button type="button" class="tr-icon tr-mute">M</button></div></div>
+                    <div class="track-hdr"><span class="track-tag" style="color:var(--accent);">V1</span><div class="track-actions"><button type="button" class="tr-icon tr-lock" data-track="V1">🔒</button><button type="button" class="tr-icon tr-mute">M</button></div></div>
+                    <div class="track-hdr"><span class="track-tag" style="color:var(--emerald);">A1</span><div class="track-actions"><button type="button" class="tr-icon tr-lock" data-track="A1">🔒</button><button type="button" class="tr-icon tr-solo">S</button><button type="button" class="tr-icon tr-mute">M</button></div></div>
+                </div>
+                <div class="tl-scroll">
+                    <div class="tl-inner" id="tlInner">
+                        <div class="tl-ruler" id="tlRuler"></div>
+                        <div class="tl-lane" id="lane-T1"></div>
+                        <div class="tl-lane" id="lane-V2"></div>
+                        <div class="tl-lane" id="lane-V1"></div>
+                        <div class="tl-lane" id="lane-A1"></div>
+                        <div class="playhead" id="playhead" style="left:0px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sliding Inspector Drawer Backdrop -->
+        <div id="drawerOverlay" class="drawer-overlay"></div>
+
+        <!-- Sliding Drawer for ALL Tools & Inspector Tabs -->
+        <div id="bottomDrawer" class="bottom-drawer">
+            <div style="padding-top:6px;" id="drawerHandle">
+                <div class="drawer-grab"></div>
+                <div class="drawer-head">
+                    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                        <span id="drawerTitle" class="drawer-title">Tools</span>
+                        <span id="inspClipName" style="font-size:10px;color:var(--cyan);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;">Title: CUTMOTION</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <button type="button" id="btnResetClip" style="background:none;border:none;color:var(--cyan);font-size:10.5px;cursor:pointer;">Reset</button>
+                        <button type="button" id="btnCloseDrawer" class="fx-mini-btn" style="font-size:16px;color:#fff;">×</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="drawer-content">
+                <!-- TOOLS PANEL -->
+                <div id="panel-tools">
+                    <div class="mobile-tools-grid" id="leftToolbar">
+                        <button type="button" class="m-tool-btn active" data-tool="select"><span class="ico">↖</span><span>Select</span><span class="sc">V</span></button>
+                        <button type="button" class="m-tool-btn" data-tool="razor"><span class="ico">✂</span><span>Razor Split</span><span class="sc">C</span></button>
+                        <button type="button" class="m-tool-btn" data-tool="ripple"><span class="ico">⇥</span><span>Ripple Edit</span><span class="sc">B</span></button>
+                        <button type="button" class="m-tool-btn" data-tool="stretch"><span class="ico">⇄</span><span>Rate Stretch</span><span class="sc">R</span></button>
+                        <button type="button" class="m-tool-btn" data-tool="trackselect"><span class="ico">↦</span><span>Track Select</span><span class="sc">A</span></button>
+                        <button type="button" class="m-tool-btn" data-tool="pen"><span class="ico">✎</span><span>Pen / Mask</span><span class="sc">P</span></button>
+                        <button type="button" class="m-tool-btn" data-tool="shape"><span class="ico">▢</span><span>Shape</span><span class="sc">Q</span></button>
+                        <button type="button" class="m-tool-btn" data-tool="type"><span class="ico">T</span><span>Type</span><span class="sc">T</span></button>
+                        <button type="button" class="m-tool-btn" data-tool="anchor"><span class="ico">⌖</span><span>Anchor Pt</span><span class="sc">Y</span></button>
+                    </div>
+                </div>
+
+                <!-- TRANSFORM PANEL -->
+                <div id="panel-effects" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
+                    <div id="textPropsGroup" class="hidden" style="display:flex;flex-direction:column;gap:5px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                        <label class="field-label">Text Content</label>
+                        <input type="text" id="inpTextVal" class="input-dark" style="padding:7px 10px;font-size:12px;">
+                    </div>
+                    <div class="insp-group-title"><span>Transform &amp; 3D</span></div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span><button class="kf-btn" data-kf="x">◆</button>Position X</span><span class="val" id="valX">0</span></div>
+                        <input type="range" id="inpX" min="-500" max="500" value="0">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span><button class="kf-btn" data-kf="y">◆</button>Position Y</span><span class="val" id="valY">0</span></div>
+                        <input type="range" id="inpY" min="-500" max="500" value="0">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span><button class="kf-btn" data-kf="scale">◆</button>Scale</span><span class="val" id="valScale">100%</span></div>
+                        <input type="range" id="inpScale" min="15" max="250" value="100">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span><button class="kf-btn" data-kf="rot">◆</button>Rotation</span><span class="val" id="valRot">0°</span></div>
+                        <input type="range" id="inpRot" min="-180" max="180" value="0">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span><button class="kf-btn" data-kf="opacity">◆</button>Opacity</span><span class="val" id="valOpacity">100%</span></div>
+                        <input type="range" id="inpOpacity" min="0" max="100" value="100">
+                    </div>
+                    <div class="slider-row" style="padding-top:6px;border-top:1px solid var(--border);">
+                        <div class="slider-head"><span>3D Tilt X</span><span class="val" id="valTiltX">0°</span></div>
+                        <input type="range" id="inpTiltX" min="-45" max="45" value="0">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>3D Tilt Y</span><span class="val" id="valTiltY">0°</span></div>
+                        <input type="range" id="inpTiltY" min="-45" max="45" value="0">
+                    </div>
+                </div>
+
+                <!-- EFFECTS (312+) PANEL -->
+                <div id="panel-fxlib" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+                    <div class="fx-lib-tabs" id="fxLibTabs">
+                        <button type="button" class="fx-lib-tab active" data-lib="visual">Visual<span>112</span></button>
+                        <button type="button" class="fx-lib-tab" data-lib="video">Video<span>100+</span></button>
+                        <button type="button" class="fx-lib-tab" data-lib="body">Body<span>100+</span></button>
+                        <button type="button" class="fx-lib-tab" data-lib="all">All<span>312+</span></button>
+                    </div>
+                    <div class="fx-search-wrap">
+                        <span class="fx-search-icon">⌕</span>
+                        <input type="text" id="fxSearchInput" class="fx-search" placeholder="Search 312+ effects...">
+                    </div>
+                    <div class="fx-cat-pills no-scrollbar" id="fxCatPills"></div>
+                    <div class="insp-group-title"><span>1-Click Preset Combos</span></div>
+                    <div class="fx-combos" id="fxCombos"></div>
+                    <div class="insp-group-title">
+                        <span>Active Stack (<span id="fxActiveCount">0</span>)</span>
+                        <button type="button" id="btnClearAllFx" style="background:none;border:none;color:var(--rose);font-size:10px;cursor:pointer;font-weight:600;">Clear All</button>
+                    </div>
+                    <div class="fx-stack" id="fxActiveStack">
+                        <div style="font-size:11px;color:var(--dim);text-align:center;padding:6px;">Tap any effect below to stack it.</div>
+                    </div>
+                    <div class="insp-group-title">
+                        <span>Library (<span id="fxFilteredCount">112</span>)</span>
+                    </div>
+                    <div class="fx-grid" id="fxLibraryGrid"></div>
+                </div>
+
+                <!-- LUMETRI COLOR PANEL -->
+                <div id="panel-color" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
+                    <div class="insp-group-title"><span>LUT Presets</span></div>
+                    <div class="lut-grid">
+                        <button type="button" class="lut-btn active" data-lut="none">None</button>
+                        <button type="button" class="lut-btn" data-lut="tealOrange">Teal &amp; Orange</button>
+                        <button type="button" class="lut-btn" data-lut="noir">Noir B&amp;W</button>
+                        <button type="button" class="lut-btn" data-lut="golden">Golden Hour</button>
+                        <button type="button" class="lut-btn" data-lut="cyberpunk">Cyberpunk</button>
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Exposure</span><span class="val" id="valExp">100%</span></div>
+                        <input type="range" id="inpExp" min="40" max="180" value="100">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Contrast</span><span class="val" id="valCon">100%</span></div>
+                        <input type="range" id="inpCon" min="40" max="200" value="100">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Saturation</span><span class="val" id="valSat">100%</span></div>
+                        <input type="range" id="inpSat" min="0" max="220" value="100">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Temperature</span><span class="val" id="valTemp">0°</span></div>
+                        <input type="range" id="inpTemp" min="-60" max="60" value="0">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Highlights</span><span class="val" id="valHigh">0</span></div>
+                        <input type="range" id="inpHigh" min="-50" max="50" value="0">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Shadows (Vignette)</span><span class="val" id="valShad">0%</span></div>
+                        <input type="range" id="inpShad" min="0" max="100" value="0">
+                    </div>
+                </div>
+
+                <!-- AUDIO PANEL -->
+                <div id="panel-audio" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="insp-group-title"><span>Essential Sound Tag</span></div>
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+                        <button type="button" class="lut-btn active" data-atag="Dialogue">Dialogue</button>
+                        <button type="button" class="lut-btn" data-atag="Music">Music</button>
+                        <button type="button" class="lut-btn" data-atag="SFX">SFX</button>
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Volume Gain</span><span class="val" id="valVol">0.0 dB</span></div>
+                        <input type="range" id="inpVol" min="-40" max="12" value="0">
+                    </div>
+                    <label style="display:flex;align-items:center;justify-content:space-between;color:var(--muted);">
+                        <span>Auto-Normalize (-14 LUFS)</span>
+                        <input type="checkbox" id="chkNorm" checked style="accent-color:var(--accent);width:18px;height:18px;">
+                    </label>
+                    <label style="display:flex;align-items:center;justify-content:space-between;color:var(--muted);">
+                        <span>Noise Reduction</span>
+                        <input type="checkbox" id="chkNoise" style="accent-color:var(--accent);width:18px;height:18px;">
+                    </label>
+                </div>
+
+                <!-- GRAPH EDITOR PANEL -->
+                <div id="panel-graph" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="insp-group-title"><span>Bezier Velocity Curve</span><span id="easeLabel" style="color:var(--cyan);">Easy Ease</span></div>
+                    <div style="background:var(--bg-0);border:1px solid var(--border);border-radius:10px;padding:10px;">
+                        <svg id="graphSvg" viewBox="0 0 220 140" style="width:100%;height:140px;overflow:visible;touch-action:none;">
+                            <line x1="20" y1="20" x2="200" y2="20" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3"/>
+                            <line x1="20" y1="70" x2="200" y2="70" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3"/>
+                            <line x1="20" y1="120" x2="200" y2="120" stroke="rgba(255,255,255,0.16)"/>
+                            <line x1="20" y1="20" x2="20" y2="120" stroke="rgba(255,255,255,0.16)"/>
+                            <line id="handleLine1" x1="20" y1="120" x2="85" y2="120" stroke="rgba(34,211,238,0.45)" stroke-width="1.5"/>
+                            <line id="handleLine2" x1="200" y1="20" x2="135" y2="20" stroke="rgba(34,211,238,0.45)" stroke-width="1.5"/>
+                            <path id="bezierPath" d="M 20 120 C 85 120, 135 20, 200 20" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                            <circle cx="20" cy="120" r="4" fill="#f59e0b"/>
+                            <circle cx="200" cy="20" r="4" fill="#f59e0b"/>
+                            <circle id="handle1" cx="85" cy="120" r="9" fill="#6366f1" stroke="#fff" stroke-width="2" style="cursor:grab;"/>
+                            <circle id="handle2" cx="135" cy="20" r="9" fill="#6366f1" stroke="#fff" stroke-width="2" style="cursor:grab;"/>
+                        </svg>
+                    </div>
+                    <div class="lut-grid">
+                        <button type="button" class="lut-btn ease-btn" data-ease="linear">Linear</button>
+                        <button type="button" class="lut-btn ease-btn" data-ease="easeIn">Ease In</button>
+                        <button type="button" class="lut-btn ease-btn" data-ease="easeOut">Ease Out</button>
+                        <button type="button" class="lut-btn ease-btn active" data-ease="easyEase">Easy Ease</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="bottom-nav" id="bottomNav">
+            <button type="button" class="bnav-btn" data-panel="tools"><span class="ico">🧰</span><span>Tools</span></button>
+            <button type="button" class="bnav-btn" data-panel="effects"><span class="ico">⤢</span><span>Transform</span></button>
+            <button type="button" class="bnav-btn" data-panel="fxlib"><span class="ico">✨</span><span>FX 312+</span></button>
+            <button type="button" class="bnav-btn" data-panel="color"><span class="ico">🎨</span><span>Lumetri</span></button>
+            <button type="button" class="bnav-btn" data-panel="audio"><span class="ico">🔊</span><span>Audio</span></button>
+            <button type="button" class="bnav-btn" data-panel="graph"><span class="ico">📈</span><span>Graph</span></button>
+        </nav>
+    </div>
+
+    <!-- Render / Export Video Modal -->
+    <div id="renderModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <span class="modal-title">Render &amp; Export Video</span>
+                <button type="button" id="btnCloseRender" class="fx-mini-btn" style="font-size:18px;">×</button>
+            </div>
+            <div class="field">
+                <label class="field-label" for="renderFilename">Output File Name</label>
+                <input type="text" id="renderFilename" class="input-dark" value="CutMotion_Export">
+            </div>
+            <div class="two-col">
+                <div class="field">
+                    <label class="field-label" for="renderFormat">Format</label>
+                    <select id="renderFormat" class="select-dark">
+                        <option value="webm">WebM Video</option>
+                        <option value="png">PNG Snapshot</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="renderBitrate">Quality</label>
+                    <select id="renderBitrate" class="select-dark">
+                        <option value="8000000">High (8 Mbps)</option>
+                        <option value="4500000">Std (4.5 Mbps)</option>
+                        <option value="2000000">Draft (2 Mbps)</option>
+                    </select>
+                </div>
+            </div>
+            <div id="renderProgressWrap" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
+                <div style="display:flex;justify-content:space-between;font-size:11px;font-family:var(--font-mono);color:var(--cyan);">
+                    <span id="renderStatusText">Rendering...</span>
+                    <span id="renderPctText">0%</span>
+                </div>
+                <div class="progress-track"><div id="renderProgressFill" class="progress-fill"></div></div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button type="button" id="btnCancelRender" class="tl-btn">Cancel</button>
+                <button type="button" id="btnStartRender" class="top-btn primary" style="padding:0 16px;height:34px;">Start Render</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcutsModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <span class="modal-title">Shortcuts</span>
+                <button type="button" id="btnCloseShortcuts" class="fx-mini-btn" style="font-size:18px;">×</button>
+            </div>
+            <div class="sc-grid">
+                <div class="sc-item"><span>Play / Pause</span><span class="sc-key">Space</span></div>
+                <div class="sc-item"><span>Selection Tool</span><span class="sc-key">V</span></div>
+                <div class="sc-item"><span>Razor Split</span><span class="sc-key">C</span></div>
+                <div class="sc-item"><span>Ripple Edit</span><span class="sc-key">B</span></div>
+                <div class="sc-item"><span>Rate Stretch</span><span class="sc-key">R</span></div>
+                <div class="sc-item"><span>Type Tool</span><span class="sc-key">T</span></div>
+                <div class="sc-item"><span>Save Project</span><span class="sc-key">Ctrl+S</span></div>
+                <div class="sc-item"><span>Duplicate Clip</span><span class="sc-key">Ctrl+D</span></div>
+                <div class="sc-item"><span>Undo</span><span class="sc-key">Ctrl+Z</span></div>
+                <div class="sc-item"><span>Delete Clip</span><span class="sc-key">Del</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+</div>
+
+<script>
+    // =========================================================
+    // COMPOSITION PRESETS & GLOBAL STATE
+    // =========================================================
+    const PRESETS = [
+        { id: 'yt1080', name: 'YouTube / HD 16:9', w: 1920, h: 1080, fps: 30, ratio: '16:9', boxW: 54, boxH: 30 },
+        { id: 'reels', name: 'Reels / TikTok 9:16', w: 1080, h: 1920, fps: 60, ratio: '9:16', boxW: 26, boxH: 46 },
+        { id: 'uhd4k', name: '4K Cinema UHD', w: 3840, h: 2160, fps: 24, ratio: '16:9', boxW: 56, boxH: 31 },
+        { id: 'square', name: 'Square Feed 1:1', w: 1080, h: 1080, fps: 30, ratio: '1:1', boxW: 38, boxH: 38 },
+        { id: 'portrait', name: 'IG Portrait 4:5', w: 1080, h: 1350, fps: 30, ratio: '4:5', boxW: 32, boxH: 40 },
+        { id: 'custom', name: 'Custom Sequence', w: 1920, h: 1080, fps: 30, ratio: 'CUSTOM', boxW: 48, boxH: 30 }
+    ];
+
+    let activePresetId = 'yt1080';
+    let lockRatio = true;
+    let ratioVal = 1920 / 1080;
+
+    let project = {
+        name: 'Untitled Sequence 01',
+        width: 1920, height: 1080, fps: 30,
+        bgColor: '#000000', sampleRate: 48000, duration: 15
+    };
+
+    let currentTime = 0, isPlaying = false, isLooping = true, pxPerSec = 58;
+    let activeTool = 'select', snapEnabled = true, isRendering = false, mediaRecorder = null;
+    let trackLocks = { T1: false, V2: false, V1: false, A1: false };
+    let history = [], historyIdx = -1;
+    let colorState = { exp: 100, con: 100, sat: 100, temp: 0, high: 0, shad: 0 };
+
+    // =========================================================
+    // 312+ EFFECTS LIBRARY (VISUAL 112 + VIDEO 100+ + BODY 100+)
+    // =========================================================
+    const VISUAL_CATEGORIES = ['All','Color & Tone','Blur & Sharpen','Film & Analog','Glitch & VHS','Light & Glow','Stylize & Art','Distort & Warp','Cinematic LUTs','Monochrome & Noir','Keying & Matte','Audio & SFX','Motion & Speed'];
+    const VIDEO_CATEGORIES = ['All','Fades & Dissolves','Slides & Pushes','Zooms & Spins','Wipes & Masks','Timing & Speed','Glitch & Flash','Cinema & Framing'];
+    const BODY_CATEGORIES = ['All','Auras & Energy','Outlines & Glows','Clones & Ghosts','Sci-Fi & Cyber','Magic & Fantasy','Comic & Stylized','Focus & Portrait'];
+
+    const EFFECTS_LIBRARY = [
+        { id: 'fx_brightness', lib: 'visual', name: 'Brightness Boost', cat: 'Color & Tone', f: v => `brightness(${100 + v * 0.6}%)` },
+        { id: 'fx_contrast_punch', lib: 'visual', name: 'Contrast Punch', cat: 'Color & Tone', f: v => `contrast(${100 + v * 0.9}%)` },
+        { id: 'fx_vibrance', lib: 'visual', name: 'Vivid Vibrance', cat: 'Color & Tone', f: v => `saturate(${100 + v * 1.4}%)` },
+        { id: 'fx_warm_tone', lib: 'visual', name: 'Warm Tungsten', cat: 'Color & Tone', f: v => `sepia(${v * 0.35}%) saturate(${100 + v * 0.3}%)` },
+        { id: 'fx_cool_ice', lib: 'visual', name: 'Cool Arctic', cat: 'Color & Tone', f: v => `hue-rotate(${-v * 0.35}deg) saturate(${100 + v * 0.25}%)` },
+        { id: 'fx_hue_shift', lib: 'visual', name: 'Hue Shift Pro', cat: 'Color & Tone', f: v => `hue-rotate(${v * 1.8}deg)` },
+        { id: 'fx_shadow_lift', lib: 'visual', name: 'Shadow Lift', cat: 'Color & Tone', f: v => `brightness(${100 + v * 0.25}%) contrast(${100 - v * 0.2}%)` },
+        { id: 'fx_deep_fade', lib: 'visual', name: 'Matte Fade', cat: 'Color & Tone', f: v => `contrast(${100 - v * 0.35}%) brightness(${100 + v * 0.2}%)` },
+        { id: 'fx_rich_chroma', lib: 'visual', name: 'Rich Chroma', cat: 'Color & Tone', f: v => `saturate(${100 + v * 2.0}%) contrast(${100 + v * 0.2}%)` },
+        { id: 'fx_pastel_wash', lib: 'visual', name: 'Pastel Wash', cat: 'Color & Tone', f: v => `saturate(${100 - v * 0.45}%) brightness(${100 + v * 0.28}%)` },
+        { id: 'fx_gauss_blur', lib: 'visual', name: 'Gaussian Blur', cat: 'Blur & Sharpen', f: v => `blur(${(v * 0.14).toFixed(1)}px)` },
+        { id: 'fx_soft_focus', lib: 'visual', name: 'Soft Focus Dream', cat: 'Blur & Sharpen', f: v => `blur(${(v * 0.06).toFixed(1)}px) brightness(${100 + v * 0.18}%)` },
+        { id: 'fx_bokeh_glow', lib: 'visual', name: 'Bokeh Haze', cat: 'Blur & Sharpen', ov: 'bokeh' },
+        { id: 'fx_crisp_sharp', lib: 'visual', name: 'Unsharp Crisp', cat: 'Blur & Sharpen', f: v => `contrast(${100 + v * 0.45}%) brightness(${100 + v * 0.05}%)` },
+        { id: 'fx_radial_blur', lib: 'visual', name: 'Radial Zoom Blur', cat: 'Blur & Sharpen', ov: 'radialBlur' },
+        { id: 'fx_tilt_shift', lib: 'visual', name: 'Tilt-Shift Mini', cat: 'Blur & Sharpen', ov: 'tiltShift' },
+        { id: 'fx_motion_blur', lib: 'visual', name: 'Motion Blur', cat: 'Blur & Sharpen', f: v => `blur(${(v * 0.04).toFixed(1)}px)` },
+        { id: 'fx_defocus', lib: 'visual', name: 'Lens Defocus', cat: 'Blur & Sharpen', f: v => `blur(${(v * 0.18).toFixed(1)}px)` },
+        { id: 'fx_mist_filter', lib: 'visual', name: 'Pro-Mist 1/4', cat: 'Blur & Sharpen', ov: 'lightLeak' },
+        { id: 'fx_clarity', lib: 'visual', name: 'Micro Clarity', cat: 'Blur & Sharpen', f: v => `contrast(${100 + v * 0.65}%) saturate(${100 + v * 0.15}%)` },
+        { id: 'fx_film_grain', lib: 'visual', name: '35mm Film Grain', cat: 'Film & Analog', ov: 'grain' },
+        { id: 'fx_8mm_vintage', lib: 'visual', name: 'Vintage 8mm', cat: 'Film & Analog', f: v => `sepia(${v * 0.45}%) contrast(${100 + v * 0.2}%)`, ov: 'grain' },
+        { id: 'fx_super16', lib: 'visual', name: 'Super 16mm Look', cat: 'Film & Analog', f: v => `saturate(${100 - v * 0.2}%) contrast(${100 + v * 0.3}%)`, ov: 'vignette' },
+        { id: 'fx_sepia_arch', lib: 'visual', name: 'Archive Sepia', cat: 'Film & Analog', f: v => `sepia(${v}%)` },
+        { id: 'fx_dust_scratch', lib: 'visual', name: 'Dust & Scratches', cat: 'Film & Analog', ov: 'grain' },
+        { id: 'fx_kodak_portra', lib: 'visual', name: 'Kodak Portra 400', cat: 'Film & Analog', f: v => `brightness(${100 + v * 0.12}%) saturate(${100 + v * 0.22}%) sepia(${v * 0.14}%)` },
+        { id: 'fx_fuji_velvia', lib: 'visual', name: 'Fuji Velvia 50', cat: 'Film & Analog', f: v => `contrast(${100 + v * 0.38}%) saturate(${100 + v * 0.65}%)` },
+        { id: 'fx_letterbox', lib: 'visual', name: 'Cinema Letterbox', cat: 'Film & Analog', ov: 'letterbox' },
+        { id: 'fx_vignette_heavy', lib: 'visual', name: 'Heavy Vignette', cat: 'Film & Analog', ov: 'vignette' },
+        { id: 'fx_polaroid', lib: 'visual', name: 'Instant Polaroid', cat: 'Film & Analog', f: v => `contrast(${100 - v * 0.18}%) sepia(${v * 0.28}%) brightness(${100 + v * 0.15}%)` },
+        { id: 'fx_vhs_lines', lib: 'visual', name: 'VHS Scanlines', cat: 'Glitch & VHS', ov: 'scanlines' },
+        { id: 'fx_chromatic', lib: 'visual', name: 'Chromatic Aberration', cat: 'Glitch & VHS', ov: 'chromatic' },
+        { id: 'fx_vhs_track', lib: 'visual', name: 'VHS Tracking Bar', cat: 'Glitch & VHS', ov: 'vhsTrack' },
+        { id: 'fx_crt_curve', lib: 'visual', name: 'CRT Monitor Glow', cat: 'Glitch & VHS', ov: 'scanlines' },
+        { id: 'fx_rgb_split', lib: 'visual', name: 'RGB Split Glitch', cat: 'Glitch & VHS', ov: 'chromatic' },
+        { id: 'fx_pixelate', lib: 'visual', name: 'Digital Pixelate', cat: 'Glitch & VHS', ov: 'pixelate' },
+        { id: 'fx_jitter_shake', lib: 'visual', name: 'Signal Jitter', cat: 'Glitch & VHS', ov: 'shake' },
+        { id: 'fx_bad_tape', lib: 'visual', name: '90s Bad Tape', cat: 'Glitch & VHS', f: v => `contrast(${100 + v * 0.25}%) saturate(${100 - v * 0.25}%)`, ov: 'vhsTrack' },
+        { id: 'fx_cyber_glitch', lib: 'visual', name: 'Cyber Glitch Frame', cat: 'Glitch & VHS', ov: 'chromatic' },
+        { id: 'fx_static_snow', lib: 'visual', name: 'Analog Static Snow', cat: 'Glitch & VHS', ov: 'grain' },
+        { id: 'fx_light_leak', lib: 'visual', name: 'Warm Light Leak', cat: 'Light & Glow', ov: 'lightLeak' },
+        { id: 'fx_lens_flare', lib: 'visual', name: 'Anamorphic Flare', cat: 'Light & Glow', ov: 'flare' },
+        { id: 'fx_neon_bloom', lib: 'visual', name: 'Neon Bloom Glow', cat: 'Light & Glow', f: v => `brightness(${100 + v * 0.28}%) contrast(${100 + v * 0.35}%) saturate(${100 + v * 0.5}%)`, ov: 'flare' },
+        { id: 'fx_sunburst', lib: 'visual', name: 'Golden Sunburst', cat: 'Light & Glow', ov: 'lightLeak' },
+        { id: 'fx_dream_halo', lib: 'visual', name: 'Dreamy Halo', cat: 'Light & Glow', f: v => `brightness(${100 + v * 0.22}%) blur(${(v * 0.03).toFixed(1)}px)` },
+        { id: 'fx_cyan_wash', lib: 'visual', name: 'Cyan Rim Light', cat: 'Light & Glow', ov: 'cyanRim' },
+        { id: 'fx_magenta_glow', lib: 'visual', name: 'Magenta Aura', cat: 'Light & Glow', ov: 'magentaAura' },
+        { id: 'fx_strobe_flash', lib: 'visual', name: 'Strobe Flash', cat: 'Light & Glow', ov: 'strobe' },
+        { id: 'fx_prism_flare', lib: 'visual', name: 'Prism Flare', cat: 'Light & Glow', ov: 'flare' },
+        { id: 'fx_high_key', lib: 'visual', name: 'High-Key Studio', cat: 'Light & Glow', f: v => `brightness(${100 + v * 0.5}%) contrast(${100 - v * 0.1}%)` },
+        { id: 'fx_halftone', lib: 'visual', name: 'Comic Halftone', cat: 'Stylize & Art', ov: 'halftone' },
+        { id: 'fx_posterize', lib: 'visual', name: 'Pop Posterize', cat: 'Stylize & Art', f: v => `contrast(${100 + v * 1.4}%) saturate(${100 + v * 0.9}%)` },
+        { id: 'fx_solarize', lib: 'visual', name: 'Solarize Invert', cat: 'Stylize & Art', f: v => `invert(${v * 0.85}%) hue-rotate(${v * 1.1}deg)` },
+        { id: 'fx_negative', lib: 'visual', name: 'Film Negative', cat: 'Stylize & Art', f: v => `invert(${v}%)` },
+        { id: 'fx_neon_edge', lib: 'visual', name: 'Neon Edge Detect', cat: 'Stylize & Art', f: v => `contrast(${100 + v * 1.2}%) invert(${v * 0.6}%) saturate(${100 + v * 1.5}%)` },
+        { id: 'fx_duotone_cyan', lib: 'visual', name: 'Duotone Cyan', cat: 'Stylize & Art', f: v => `grayscale(${v}%) sepia(${v * 0.6}%) hue-rotate(170deg) saturate(${100 + v * 1.4}%)` },
+        { id: 'fx_duotone_rose', lib: 'visual', name: 'Duotone Rose', cat: 'Stylize & Art', f: v => `grayscale(${v}%) sepia(${v * 0.6}%) hue-rotate(270deg) saturate(${100 + v * 1.5}%)` },
+        { id: 'fx_mosaic', lib: 'visual', name: '8-Bit Mosaic', cat: 'Stylize & Art', ov: 'pixelate' },
+        { id: 'fx_blueprint', lib: 'visual', name: 'Blueprint Sketch', cat: 'Stylize & Art', f: v => `grayscale(${v}%) invert(${v * 0.7}%) sepia(${v * 0.5}%) hue-rotate(185deg) saturate(250%)` },
+        { id: 'fx_thermal', lib: 'visual', name: 'Thermal Vision', cat: 'Stylize & Art', f: v => `hue-rotate(${v * 2.2}deg) saturate(${100 + v * 2.2}%) contrast(${100 + v * 0.5}%)` },
+        { id: 'fx_camera_shake', lib: 'visual', name: 'Handheld Shake', cat: 'Distort & Warp', ov: 'shake' },
+        { id: 'fx_zoom_pulse', lib: 'visual', name: 'Beat Zoom Pulse', cat: 'Distort & Warp', ov: 'zoomPulse' },
+        { id: 'fx_dutch_tilt', lib: 'visual', name: 'Dutch Angle Drift', cat: 'Distort & Warp', ov: 'shake' },
+        { id: 'fx_turbulent', lib: 'visual', name: 'Heat Haze Ripple', cat: 'Distort & Warp', f: v => `blur(${(v * 0.03).toFixed(1)}px)` },
+        { id: 'fx_fisheye_vig', lib: 'visual', name: 'Fisheye Frame', cat: 'Distort & Warp', ov: 'vignette' },
+        { id: 'fx_kaleido', lib: 'visual', name: 'Prism Shift', cat: 'Distort & Warp', f: v => `hue-rotate(${v * 0.9}deg)` },
+        { id: 'fx_wave_warp', lib: 'visual', name: 'Wave Warp Sync', cat: 'Distort & Warp', ov: 'vhsTrack' },
+        { id: 'fx_mirror_edge', lib: 'visual', name: 'Edge Vignette Warp', cat: 'Distort & Warp', ov: 'vignette' },
+        { id: 'fx_bulge_glow', lib: 'visual', name: 'Center Bulge Focus', cat: 'Distort & Warp', ov: 'radialBlur' },
+        { id: 'fx_lut_teal', lib: 'visual', name: 'Teal & Orange Pro', cat: 'Cinematic LUTs', f: v => `contrast(${100 + v * 0.28}%) saturate(${100 + v * 0.4}%) hue-rotate(${-v * 0.18}deg)`, ov: 'cyanRim' },
+        { id: 'fx_lut_golden', lib: 'visual', name: 'Golden Hour LUT', cat: 'Cinematic LUTs', f: v => `sepia(${v * 0.3}%) brightness(${100 + v * 0.15}%) saturate(${100 + v * 0.35}%)` },
+        { id: 'fx_lut_cyber', lib: 'visual', name: 'Cyberpunk 2077 LUT', cat: 'Cinematic LUTs', f: v => `contrast(${100 + v * 0.35}%) saturate(${100 + v * 0.95}%) hue-rotate(${-v * 0.25}deg)`, ov: 'magentaAura' },
+        { id: 'fx_lut_matrix', lib: 'visual', name: 'Emerald Matrix LUT', cat: 'Cinematic LUTs', f: v => `hue-rotate(${v * 0.65}deg) contrast(${100 + v * 0.3}%) saturate(${100 + v * 0.4}%)` },
+        { id: 'fx_lut_block', lib: 'visual', name: 'Blockbuster Bleach', cat: 'Cinematic LUTs', f: v => `contrast(${100 + v * 0.48}%) saturate(${100 - v * 0.42}%)` },
+        { id: 'fx_lut_moody', lib: 'visual', name: 'Moody Nordic LUT', cat: 'Cinematic LUTs', f: v => `brightness(${100 - v * 0.1}%) contrast(${100 + v * 0.22}%) saturate(${100 - v * 0.28}%)` },
+        { id: 'fx_lut_sunset', lib: 'visual', name: 'Miami Sunset LUT', cat: 'Cinematic LUTs', f: v => `sepia(${v * 0.22}%) hue-rotate(${-v * 0.22}deg) saturate(${100 + v * 0.55}%)` },
+        { id: 'fx_lut_horror', lib: 'visual', name: 'Cold Thriller LUT', cat: 'Cinematic LUTs', f: v => `brightness(${100 - v * 0.16}%) contrast(${100 + v * 0.38}%) saturate(${100 - v * 0.4}%)` },
+        { id: 'fx_lut_indie', lib: 'visual', name: 'Indie Warm LUT', cat: 'Cinematic LUTs', f: v => `sepia(${v * 0.2}%) contrast(${100 - v * 0.12}%) brightness(${100 + v * 0.14}%)` },
+        { id: 'fx_lut_imax', lib: 'visual', name: 'IMAX Dramatic LUT', cat: 'Cinematic LUTs', f: v => `contrast(${100 + v * 0.4}%) brightness(${100 + v * 0.08}%)`, ov: 'letterbox' },
+        { id: 'fx_bw_classic', lib: 'visual', name: 'Classic B&W', cat: 'Monochrome & Noir', f: v => `grayscale(${v}%)` },
+        { id: 'fx_noir_high', lib: 'visual', name: 'Film Noir High', cat: 'Monochrome & Noir', f: v => `grayscale(${v}%) contrast(${100 + v * 0.75}%)`, ov: 'vignette' },
+        { id: 'fx_silver_gel', lib: 'visual', name: 'Silver Gelatin', cat: 'Monochrome & Noir', f: v => `grayscale(${v}%) brightness(${100 + v * 0.14}%) contrast(${100 + v * 0.35}%)` },
+        { id: 'fx_charcoal', lib: 'visual', name: 'Charcoal Dark', cat: 'Monochrome & Noir', f: v => `grayscale(${v}%) brightness(${100 - v * 0.2}%) contrast(${100 + v * 0.55}%)` },
+        { id: 'fx_tri_x', lib: 'visual', name: 'Kodak Tri-X 400', cat: 'Monochrome & Noir', f: v => `grayscale(${v}%) contrast(${100 + v * 0.45}%)`, ov: 'grain' },
+        { id: 'fx_fade_mono', lib: 'visual', name: 'Faded Mono', cat: 'Monochrome & Noir', f: v => `grayscale(${v}%) contrast(${100 - v * 0.25}%) brightness(${100 + v * 0.18}%)` },
+        { id: 'fx_sepia_noir', lib: 'visual', name: 'Warm Noir', cat: 'Monochrome & Noir', f: v => `grayscale(${v}%) sepia(${v * 0.3}%) contrast(${100 + v * 0.5}%)` },
+        { id: 'fx_ink_bw', lib: 'visual', name: 'Hard Ink B&W', cat: 'Monochrome & Noir', f: v => `grayscale(${v}%) contrast(${100 + v * 1.3}%)` },
+        { id: 'fx_newsreel', lib: 'visual', name: '1940s Newsreel', cat: 'Monochrome & Noir', f: v => `grayscale(${v}%) contrast(${100 + v * 0.25}%)`, ov: 'grain' },
+        { id: 'fx_alpha_vign', lib: 'visual', name: 'Oval Matte Mask', cat: 'Keying & Matte', ov: 'vignette' },
+        { id: 'fx_cinema_matte', lib: 'visual', name: '2.39:1 Scope Matte', cat: 'Keying & Matte', ov: 'letterbox' },
+        { id: 'fx_luma_key', lib: 'visual', name: 'Luma Punch Key', cat: 'Keying & Matte', f: v => `contrast(${100 + v * 0.65}%)` },
+        { id: 'fx_green_spill', lib: 'visual', name: 'Despill Neutralizer', cat: 'Keying & Matte', f: v => `saturate(${100 - v * 0.3}%) hue-rotate(${-v * 0.15}deg)` },
+        { id: 'fx_edge_feather', lib: 'visual', name: 'Soft Edge Feather', cat: 'Keying & Matte', ov: 'vignette' },
+        { id: 'fx_high_matte', lib: 'visual', name: 'Highlight Matte', cat: 'Keying & Matte', f: v => `brightness(${100 + v * 0.25}%) contrast(${100 + v * 0.4}%)` },
+        { id: 'fx_dark_matte', lib: 'visual', name: 'Shadow Matte', cat: 'Keying & Matte', f: v => `brightness(${100 - v * 0.22}%) contrast(${100 + v * 0.45}%)` },
+        { id: 'fx_garbage_mask', lib: 'visual', name: 'Soft Focus Matte', cat: 'Keying & Matte', ov: 'tiltShift' },
+        { id: 'fx_aud_bass', lib: 'visual', name: 'Bass Boost Visual', cat: 'Audio & SFX', ov: 'zoomPulse' },
+        { id: 'fx_aud_reverb', lib: 'visual', name: 'Cathedral Reverb', cat: 'Audio & SFX' },
+        { id: 'fx_aud_deess', lib: 'visual', name: 'De-Esser Clean', cat: 'Audio & SFX' },
+        { id: 'fx_aud_comp', lib: 'visual', name: 'Vocal Compressor', cat: 'Audio & SFX' },
+        { id: 'fx_aud_lofi', lib: 'visual', name: 'Lo-Fi Radio Filter', cat: 'Audio & SFX', ov: 'scanlines' },
+        { id: 'fx_aud_echo', lib: 'visual', name: 'Stereo Delay Echo', cat: 'Audio & SFX' },
+        { id: 'fx_aud_limiter', lib: 'visual', name: 'Hard Limiter', cat: 'Audio & SFX' },
+        { id: 'fx_aud_denoise', lib: 'visual', name: 'Adaptive Denoise', cat: 'Audio & SFX' },
+        { id: 'fx_mot_shake', lib: 'visual', name: 'Action Cam Shake', cat: 'Motion & Speed', ov: 'shake' },
+        { id: 'fx_mot_pulse', lib: 'visual', name: 'Dynamic Zoom Pulse', cat: 'Motion & Speed', ov: 'zoomPulse' },
+        { id: 'fx_mot_strobe', lib: 'visual', name: 'Rhythmic Strobe', cat: 'Motion & Speed', ov: 'strobe' },
+        { id: 'fx_mot_rblur', lib: 'visual', name: 'Speed Ramp Blur', cat: 'Motion & Speed', ov: 'radialBlur' },
+        { id: 'fx_mot_impact', lib: 'visual', name: 'Impact Hit Shake', cat: 'Motion & Speed', ov: 'shake' },
+        { id: 'fx_mot_echo', lib: 'visual', name: 'Time Echo Trail', cat: 'Motion & Speed', f: v => `blur(${(v * 0.04).toFixed(1)}px)` },
+        { id: 'fx_mot_freeze', lib: 'visual', name: 'Crisp Freeze Grade', cat: 'Motion & Speed', f: v => `contrast(${100 + v * 0.35}%)` },
+        { id: 'fx_mot_drift', lib: 'visual', name: 'Slow Cinema Drift', cat: 'Motion & Speed', ov: 'letterbox' }
+    ];
+
+    const VIDEO_FX_DEFS = [
+        ['Fade In','Fades & Dissolves','fadeIn'],['Fade Out','Fades & Dissolves','fadeOut'],['Cross Dissolve','Fades & Dissolves','fadeIn'],['Dip to Black','Fades & Dissolves','dipBlack'],['Dip to White','Fades & Dissolves','dipWhite'],['Blur Dissolve','Fades & Dissolves','fadeIn'],['Additive Dissolve','Fades & Dissolves','dipWhite'],['Film Dissolve','Fades & Dissolves','fadeIn'],['Ripple Dissolve','Fades & Dissolves','pulseRings'],['Burn Dissolve','Fades & Dissolves','lightLeak'],['Pixel Dissolve','Fades & Dissolves','pixelate'],['Glow Fade In','Fades & Dissolves','fadeIn'],['Glow Fade Out','Fades & Dissolves','fadeOut'],['Dream Fade','Fades & Dissolves','fadeIn'],['Soft Black Fade','Fades & Dissolves','fadeIn'],
+        ['Slide Left','Slides & Pushes','slideL'],['Slide Right','Slides & Pushes','slideR'],['Slide Up','Slides & Pushes','slideU'],['Slide Down','Slides & Pushes','slideD'],['Push Left','Slides & Pushes','slideL'],['Push Right','Slides & Pushes','slideR'],['Push Up','Slides & Pushes','slideU'],['Push Down','Slides & Pushes','slideD'],['Whip Pan Left','Slides & Pushes','slideL'],['Whip Pan Right','Slides & Pushes','slideR'],['Swish Pan Up','Slides & Pushes','slideU'],['Swish Pan Down','Slides & Pushes','slideD'],['Elastic Slide In','Slides & Pushes','slideL'],['Smooth Slide Out','Slides & Pushes','slideR'],['Film Roll Up','Slides & Pushes','slideU'],
+        ['Zoom In','Zooms & Spins','zoomIn'],['Zoom Out','Zooms & Spins','zoomOut'],['Fast Zoom Burst','Zooms & Spins','zoomPulse'],['Spin Transition','Zooms & Spins','spin'],['Swirl Spin In','Zooms & Spins','spin'],['Counter Spin Out','Zooms & Spins','spin'],['Ken Burns In','Zooms & Spins','zoomIn'],['Ken Burns Out','Zooms & Spins','zoomOut'],['Crash Zoom Cut','Zooms & Spins','zoomPulse'],['Portal Zoom','Zooms & Spins','zoomIn'],['Flip Horizontal','Zooms & Spins','spin'],['Flip Vertical','Zooms & Spins','spin'],['Cube Rotate','Zooms & Spins','spin'],['Dutch Spin','Zooms & Spins','spin'],['Hyper Zoom','Zooms & Spins','zoomIn'],
+        ['Wipe Left','Wipes & Masks','wipeL'],['Wipe Right','Wipes & Masks','wipeR'],['Wipe Up','Wipes & Masks','wipeU'],['Wipe Down','Wipes & Masks','wipeD'],['Radial Wipe','Wipes & Masks','iris'],['Iris Circle In','Wipes & Masks','iris'],['Iris Circle Out','Wipes & Masks','iris'],['Clock Wipe','Wipes & Masks','iris'],['Barn Doors Open','Wipes & Masks','barnDoors'],['Barn Doors Close','Wipes & Masks','barnDoors'],['Split Screen H','Wipes & Masks','splitScreen'],['Split Screen V','Wipes & Masks','splitScreen'],['Diagonal Wipe','Wipes & Masks','wipeL'],['Diamond Iris','Wipes & Masks','iris'],['Venetian Blinds','Wipes & Masks','scanlines'],
+        ['Speed Ramp 2x','Timing & Speed','zoomPulse'],['Speed SlowMo','Timing & Speed','fadeIn'],['Freeze Hit','Timing & Speed','strobe'],['Echo Trail','Timing & Speed','cloneTrail'],['Time Reverse','Timing & Speed','chromatic'],['Frame Hold Flash','Timing & Speed','dipWhite'],['Optical Flow','Timing & Speed','fadeIn'],['Stop Motion 12fps','Timing & Speed','shake'],['Boomerang Pulse','Timing & Speed','zoomPulse'],['Beat Sync Cut','Timing & Speed','zoomPulse'],['Flashback Echo','Timing & Speed','cloneTrail'],['Motion Trail','Timing & Speed','cloneTrail'],['Jump Cut Punch','Timing & Speed','zoomIn'],['Ramp Out Ease','Timing & Speed','zoomOut'],
+        ['Glitch Transition','Glitch & Flash','chromatic'],['Flash Cut White','Glitch & Flash','dipWhite'],['Light Leak Trans','Glitch & Flash','lightLeak'],['Strobe Cut','Glitch & Flash','strobe'],['Flicker Cut','Glitch & Flash','strobe'],['Shake Cut','Glitch & Flash','shake'],['RGB Warp Cut','Glitch & Flash','chromatic'],['VHS Jump Cut','Glitch & Flash','vhsTrack'],['Camera Flash','Glitch & Flash','dipWhite'],['Static Wipe','Glitch & Flash','grain'],['Laser Wipe','Glitch & Flash','flare'],['Burn Edge Trans','Glitch & Flash','lightLeak'],['Neon Flash Wipe','Glitch & Flash','cyanRim'],
+        ['Cinema Letterbox','Cinema & Framing','letterbox'],['Page Curl Sim','Cinema & Framing','wipeR'],['Anamorphic Bars','Cinema & Framing','letterbox'],['Film Gate Weave','Cinema & Framing','shake'],['Projector Flicker','Cinema & Framing','strobe'],['Scope Wipe','Cinema & Framing','letterbox'],['Curtain Open','Cinema & Framing','barnDoors'],['Curtain Close','Cinema & Framing','barnDoors'],['Focus Pull In','Cinema & Framing','radialBlur'],['Aperture Shutter','Cinema & Framing','iris'],['Vignette Fade In','Cinema & Framing','vignette'],['Vignette Fade Out','Cinema & Framing','vignette'],['End Credits Roll','Cinema & Framing','slideU']
+    ];
+    VIDEO_FX_DEFS.forEach(([name, cat, ov], i) => EFFECTS_LIBRARY.push({ id: `vfx_${i}`, lib: 'video', name, cat, ov, dur: 1.5 }));
+
+    const BODY_FX_DEFS = [
+        ['Electric Aura','Auras & Energy','electricAura'],['Energy Halo','Auras & Energy','energyHalo'],['Fire Aura','Auras & Energy','fireAura'],['Ice Aura','Auras & Energy','iceAura'],['Super Saiyan','Auras & Energy','fireAura'],['Lightning Arcs','Auras & Energy','lightning'],['Plasma Shield','Auras & Energy','pulseRings'],['Dark Energy','Auras & Energy','magentaAura'],['Gold Chakra','Auras & Energy','fireAura'],['Emerald Spirit','Auras & Energy','cyanRim'],['Pulse Rings','Auras & Energy','pulseRings'],['Shockwave Ring','Auras & Energy','pulseRings'],['Thunder Strike','Auras & Energy','lightning'],['Solar Flare Aura','Auras & Energy','lightLeak'],['Cosmic Dust','Auras & Energy','stardust'],
+        ['Neon Outline','Outlines & Glows','neonOutline'],['Laser Eyes','Outlines & Glows','laserEyes'],['Cyan Outline','Outlines & Glows','neonOutline'],['Magenta Outline','Outlines & Glows','neonOutline'],['Rainbow Outline','Outlines & Glows','neonOutline'],['Glowing Wings','Outlines & Glows','glowWings'],['Angel Wings','Outlines & Glows','glowWings'],['Cyber Wings','Outlines & Glows','glowWings'],['Saber Glow','Outlines & Glows','flare'],['White Rim','Outlines & Glows','neonOutline'],['Pulsing Contour','Outlines & Glows','neonOutline'],['Double Neon','Outlines & Glows','neonOutline'],['Electric Edge','Outlines & Glows','electricAura'],['Spotlight Halo','Outlines & Glows','energyHalo'],['UV Blacklight','Outlines & Glows','magentaAura'],
+        ['Clone Trail','Clones & Ghosts','cloneTrail'],['Ghost Shadow','Clones & Ghosts','cloneTrail'],['Mirror Clone','Clones & Ghosts','cloneTrail'],['Motion Echo','Clones & Ghosts','cloneTrail'],['Triple Clone','Clones & Ghosts','cloneTrail'],['Phantom Image','Clones & Ghosts','cloneTrail'],['RGB Ghost','Clones & Ghosts','chromatic'],['Spirit Leave','Clones & Ghosts','cloneTrail'],['Delay Twin','Clones & Ghosts','cloneTrail'],['Echo Strobe','Clones & Ghosts','cloneTrail'],['Kaleido Clone','Clones & Ghosts','pulseRings'],['Doppelganger','Clones & Ghosts','cloneTrail'],['Time Shift Clone','Clones & Ghosts','cloneTrail'],['Spectral Drift','Clones & Ghosts','stardust'],
+        ['Cyber Grid','Sci-Fi & Cyber','cyberGrid'],['Hologram Scan','Sci-Fi & Cyber','cyberGrid'],['X-Ray Skeleton','Sci-Fi & Cyber','xray'],['Thermal Body','Sci-Fi & Cyber','thermal'],['Glitch Body','Sci-Fi & Cyber','chromatic'],['Matrix Body','Sci-Fi & Cyber','cyberGrid'],['HUD Target Lock','Sci-Fi & Cyber','cyberGrid'],['Bio-Scanner','Sci-Fi & Cyber','vhsTrack'],['Wireframe Avatar','Sci-Fi & Cyber','cyberGrid'],['Pixel Break','Sci-Fi & Cyber','pixelate'],['Drone Vision','Sci-Fi & Cyber','scanlines'],['Circuit Veins','Sci-Fi & Cyber','lightning'],['Data Stream','Sci-Fi & Cyber','scanlines'],['Laser Grid','Sci-Fi & Cyber','cyberGrid'],['Synthwave Body','Sci-Fi & Cyber','magentaAura'],
+        ['Stardust Body','Magic & Fantasy','stardust'],['Disintegration','Magic & Fantasy','stardust'],['Floating Orbs','Magic & Fantasy','stardust'],['Smoke Trail','Magic & Fantasy','bokeh'],['Starburst Behind','Magic & Fantasy','speedLines'],['Fairy Sparkles','Magic & Fantasy','stardust'],['Portal Halo','Magic & Fantasy','pulseRings'],['Arcane Sigil','Magic & Fantasy','energyHalo'],['Frost Breath','Magic & Fantasy','iceAura'],['Ember Sparks','Magic & Fantasy','fireAura'],['Diamond Shimmer','Magic & Fantasy','stardust'],['Mystic Fog','Magic & Fantasy','bokeh'],['Butterfly Glow','Magic & Fantasy','stardust'],['Phoenix Wings','Magic & Fantasy','glowWings'],['Runic Circle','Magic & Fantasy','pulseRings'],
+        ['Rainbow Silhouette','Comic & Stylized','neonOutline'],['Comic Halftone','Comic & Stylized','halftone'],['Speed Lines','Comic & Stylized','speedLines'],['Anime Impact','Comic & Stylized','speedLines'],['Pop Art Outline','Comic & Stylized','neonOutline'],['Manga Ink','Comic & Stylized','halftone'],['Sketch Trace','Comic & Stylized','neonOutline'],['Graffiti Aura','Comic & Stylized','magentaAura'],['Cel Shade','Comic & Stylized','speedLines'],['Boom Flash','Comic & Stylized','speedLines'],['Sticker Border','Comic & Stylized','neonOutline'],['Retro Arcade','Comic & Stylized','pixelate'],['Chalk Outline','Comic & Stylized','neonOutline'],['Neon Comic','Comic & Stylized','speedLines'],
+        ['Spotlight Focus','Focus & Portrait','spotlight'],['BG Blur Portrait','Focus & Portrait','tiltShift'],['Color Pop','Focus & Portrait','spotlight'],['Vignette Subject','Focus & Portrait','vignette'],['Soft Skin Glow','Focus & Portrait','bokeh'],['Rim Portrait','Focus & Portrait','cyanRim'],['Drama Shadow','Focus & Portrait','spotlight'],['Cinema Face Light','Focus & Portrait','lightLeak'],['Bokeh Halo','Focus & Portrait','bokeh'],['Depth Glow','Focus & Portrait','neonOutline'],['Hero Pulse','Focus & Portrait','zoomPulse'],['Center Lock','Focus & Portrait','iris']
+    ];
+    BODY_FX_DEFS.forEach(([name, cat, ov], i) => EFFECTS_LIBRARY.push({ id: `bfx_${i}`, lib: 'body', name, cat, ov, dur: 0 }));
+
+    const FX_COMBOS = [
+        { name: 'Cyberpunk Neon', ids: ['fx_lut_cyber', 'fx_chromatic', 'fx_neon_bloom'] },
+        { name: '90s VHS Tape', ids: ['fx_vhs_lines', 'fx_vhs_track', 'fx_bad_tape'] },
+        { name: 'Teal & Orange Cinema', ids: ['fx_lut_teal', 'fx_letterbox', 'fx_vignette_heavy'] },
+        { name: 'Vintage 8mm', ids: ['fx_8mm_vintage', 'fx_light_leak', 'fx_vignette_heavy'] },
+        { name: 'Anime Power-Up', ids: ['bfx_4', 'bfx_5', 'bfx_75'] },
+        { name: 'Music Video Glitch', ids: ['vfx_75', 'bfx_49', 'fx_chromatic'] },
+        { name: 'Dreamy Fade Intro', ids: ['vfx_0', 'fx_soft_focus', 'fx_light_leak'] }
+    ];
+
+    let activeEffects = [];
+    let fxActiveLib = 'visual', fxSearchQuery = '', fxActiveCat = 'All';
+
+    let clips = [
+        { id: 'c1', track: 'V1', type: 'demo', scene: 'cobalt', name: 'Cobalt Intro', start: 0, duration: 7.5, color: '#4f46e5', x: 0, y: 0, scale: 100, rot: 0, opacity: 100, tiltX: 0, tiltY: 0 },
+        { id: 'c2', track: 'V2', type: 'demo', scene: 'aurora', name: 'Aurora Glow', start: 7.5, duration: 7.5, color: '#a855f7', x: 0, y: 0, scale: 100, rot: 0, opacity: 100, tiltX: 0, tiltY: 0 },
+        { id: 'c3', track: 'T1', type: 'text', name: 'Title: CUTMOTION', text: 'CUTMOTION PRO', start: 0.6, duration: 6.5, color: '#0891b2', x: 0, y: 0, scale: 100, rot: 0, opacity: 100, tiltX: 0, tiltY: 0 },
+        { id: 'c4', track: 'A1', type: 'audio', name: 'Cinematic_48k.wav', start: 0, duration: 15, color: '#059669', x: 0, y: 0, scale: 100, rot: 0, opacity: 100 }
+    ];
+    let selectedClipId = 'c3';
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg; t.classList.add('show');
+        clearTimeout(window._tt);
+        window._tt = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    // =========================================================
+    // BOTTOM DRAWER LOGIC
+    // =========================================================
+    const drawer = document.getElementById('bottomDrawer');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const drawerTitles = { tools:'Tools', effects:'Transform & 3D', fxlib:'Effects Library (312+)', color:'Lumetri Color', audio:'Audio Mixer', graph:'Velocity Graph' };
+    let currentDrawerPanel = null;
+
+    function openDrawer(panel) {
+        if (currentDrawerPanel === panel && drawer.classList.contains('open')) {
+            closeDrawer();
+            return;
+        }
+        currentDrawerPanel = panel;
+        document.querySelectorAll('#bottomNav .bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.panel === panel));
+        ['tools','effects','fxlib','color','audio','graph'].forEach(k => {
+            document.getElementById(`panel-${k}`).classList.toggle('hidden', k !== panel);
+        });
+        document.getElementById('drawerTitle').textContent = drawerTitles[panel] || panel;
+        drawer.classList.add('open');
+        drawerOverlay.classList.add('open');
+    }
+
+    function closeDrawer() {
+        drawer.classList.remove('open');
+        drawerOverlay.classList.remove('open');
+        document.querySelectorAll('#bottomNav .bnav-btn').forEach(b => b.classList.remove('active'));
+        currentDrawerPanel = null;
+    }
+
+    document.querySelectorAll('#bottomNav .bnav-btn').forEach(b => {
+        b.onclick = () => openDrawer(b.dataset.panel);
+    });
+    document.getElementById('btnCloseDrawer').onclick = closeDrawer;
+    drawerOverlay.onclick = closeDrawer;
+
+    // =========================================================
+    // LAUNCHER LOGIC
+    // =========================================================
+    function renderPresets() {
+        const grid = document.getElementById('presetsGrid');
+        grid.innerHTML = '';
+        PRESETS.forEach(p => {
+            const card = document.createElement('div');
+            card.className = `preset-card ${p.id === activePresetId ? 'active' : ''}`;
+            card.innerHTML = `
+                <div class="wireframe-stage"><div class="wireframe-box" style="width:${p.boxW}px;height:${p.boxH}px;">${p.ratio}</div></div>
+                <div>
+                    <div class="preset-name">${p.name}</div>
+                    <div class="preset-meta"><span>${p.id === 'custom' ? 'Manual px' : `${p.w}×${p.h}`}</span><span>${p.fps}fps</span></div>
+                </div>`;
+            card.onclick = () => {
+                activePresetId = p.id;
+                if (p.id !== 'custom') {
+                    project.width = p.w; project.height = p.h; project.fps = p.fps;
+                    ratioVal = p.w / p.h;
+                    document.getElementById('setupWidth').value = p.w;
+                    document.getElementById('setupHeight').value = p.h;
+                    updateFpsPills();
+                }
+                renderPresets(); updateLauncherPreview();
+            };
+            grid.appendChild(card);
+        });
+    }
+
+    function updateFpsPills() {
+        document.querySelectorAll('#fpsPills .pill-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.fps) === project.fps));
+    }
+
+    function updateLauncherPreview() {
+        const w = Math.max(240, parseInt(document.getElementById('setupWidth').value) || 1920);
+        const h = Math.max(240, parseInt(document.getElementById('setupHeight').value) || 1080);
+        const name = document.getElementById('setupName').value.trim() || 'Untitled Sequence 01';
+        project.width = w; project.height = h; project.name = name;
+        project.duration = Math.max(5, Math.min(120, parseInt(document.getElementById('setupDuration').value) || 15));
+        project.sampleRate = parseInt(document.getElementById('setupAudio').value);
+
+        document.getElementById('previewCardTitle').textContent = name;
+        document.getElementById('previewResBadge').textContent = `${w}×${h}`;
+        document.getElementById('previewFpsBadge').textContent = `${project.fps} fps`;
+
+        const frame = document.getElementById('miniPreviewFrame');
+        const maxW = 60, maxH = 44, r = w / h;
+        if (r >= maxW / maxH) { frame.style.width = `${maxW}px`; frame.style.height = `${Math.max(12, maxW / r)}px`; }
+        else { frame.style.height = `${maxH}px`; frame.style.width = `${Math.max(12, maxH * r)}px`; }
+        if (project.bgColor === 'transparent') { frame.classList.add('checker-bg'); frame.style.background = ''; }
+        else { frame.classList.remove('checker-bg'); frame.style.background = project.bgColor; }
+    }
+
+    document.getElementById('setupName').addEventListener('input', updateLauncherPreview);
+    document.getElementById('setupDuration').addEventListener('input', updateLauncherPreview);
+    document.getElementById('setupAudio').addEventListener('change', updateLauncherPreview);
+    document.getElementById('setupWidth').addEventListener('input', (e) => {
+        if (lockRatio && activePresetId !== 'custom') document.getElementById('setupHeight').value = Math.round((parseInt(e.target.value) || 1920) / ratioVal);
+        updateLauncherPreview();
+    });
+    document.getElementById('setupHeight').addEventListener('input', (e) => {
+        if (lockRatio && activePresetId !== 'custom') document.getElementById('setupWidth').value = Math.round((parseInt(e.target.value) || 1080) * ratioVal);
+        updateLauncherPreview();
+    });
+    document.getElementById('btnSwapDims').onclick = () => {
+        const wi = document.getElementById('setupWidth'), hi = document.getElementById('setupHeight');
+        [wi.value, hi.value] = [hi.value, wi.value];
+        ratioVal = (parseInt(wi.value) || 1920) / (parseInt(hi.value) || 1080);
+        updateLauncherPreview();
+    };
+    document.getElementById('btnLockRatio').onclick = (e) => {
+        lockRatio = !lockRatio;
+        e.currentTarget.classList.toggle('active', lockRatio);
+        e.currentTarget.textContent = lockRatio ? 'LOCK ON' : 'LOCK OFF';
+    };
+    document.querySelectorAll('#fpsPills .pill-btn').forEach(b => b.onclick = () => {
+        project.fps = parseInt(b.dataset.fps); updateFpsPills(); updateLauncherPreview();
+    });
+    document.querySelectorAll('#bgSwatches .swatch-btn').forEach(b => b.onclick = () => {
+        document.querySelectorAll('#bgSwatches .swatch-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); project.bgColor = b.dataset.bg; updateLauncherPreview();
+    });
+
+    document.getElementById('btnCreateProject').onclick = () => {
+        updateLauncherPreview(); applyProjectToEditor();
+        document.getElementById('launcherScreen').classList.add('hidden-screen');
+        document.getElementById('editorScreen').classList.remove('hidden-screen');
+        showToast(`Created "${project.name}"`);
+    };
+    document.getElementById('btnBackToSetup').onclick = () => {
+        if (isPlaying) togglePlay();
+        closeDrawer();
+        document.getElementById('editorScreen').classList.add('hidden-screen');
+        document.getElementById('launcherScreen').classList.remove('hidden-screen');
+    };
+
+    // =========================================================
+    // EDITOR CANVAS ENGINE
+    // =========================================================
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function applyProjectToEditor() {
+        const maxDim = 960;
+        const scale = Math.min(1, maxDim / Math.max(project.width, project.height));
+        canvas.width = Math.round(project.width * scale);
+        canvas.height = Math.round(project.height * scale);
+        document.getElementById('canvasFrame').classList.toggle('checker-bg', project.bgColor === 'transparent');
+        document.getElementById('editorProjName').textContent = project.name;
+        document.getElementById('editorSpecBadge').textContent = `${project.width}×${project.height} • ${project.fps}fps`;
+        document.getElementById('monitorMeta').textContent = `${(project.sampleRate / 1000).toFixed(project.sampleRate === 44100 ? 1 : 0)} kHz • ${project.duration}s`;
+        currentTime = 0;
+        renderRuler(); renderTimeline(); syncInspector(); renderFrame();
+    }
+
+    function saveHistory() {
+        history = history.slice(0, historyIdx + 1);
+        history.push(JSON.stringify(clips));
+        historyIdx++;
+    }
+
+    function formatTimecode(sec) {
+        const m = Math.floor(sec / 60), s = Math.floor(sec % 60), f = Math.floor((sec % 1) * project.fps);
+        return `00:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}:${String(f).padStart(2,'0')}`;
+    }
+
+    function getSelectedClip() { return clips.find(c => c.id === selectedClipId) || null; }
+
+    function renderFrame() {
+        const w = canvas.width, h = canvas.height;
+        ctx.save(); ctx.clearRect(0, 0, w, h);
+        if (project.bgColor !== 'transparent') { ctx.fillStyle = project.bgColor; ctx.fillRect(0, 0, w, h); }
+
+        const bright = Math.max(40, colorState.exp + colorState.high * 0.6);
+        let filterStr = `brightness(${bright}%) contrast(${colorState.con}%) saturate(${colorState.sat}%) hue-rotate(${colorState.temp}deg)`;
+        const activeOverlays = [];
+        let shakeAmt = 0, zoomPulseAmt = 0;
+
+        activeEffects.forEach(item => {
+            if (!item.enabled) return;
+            const def = EFFECTS_LIBRARY.find(e => e.id === item.id);
+            if (!def) return;
+            if (def.f) filterStr += ' ' + def.f(item.intensity);
+            if (def.ov === 'shake') shakeAmt = Math.max(shakeAmt, item.intensity);
+            else if (def.ov === 'zoomPulse') zoomPulseAmt = Math.max(zoomPulseAmt, item.intensity);
+            else if (def.ov) activeOverlays.push({ type: def.ov, intensity: item.intensity, dur: item.dur });
+        });
+
+        ctx.filter = filterStr;
+        if (shakeAmt > 0) {
+            const amp = (shakeAmt / 100) * 14;
+            ctx.translate(Math.sin(currentTime * 42) * amp, Math.cos(currentTime * 37) * amp);
+        }
+        if (zoomPulseAmt > 0) {
+            const zp = 1 + Math.abs(Math.sin(currentTime * 3.5)) * (zoomPulseAmt / 100) * 0.09;
+            ctx.translate(w / 2, h / 2); ctx.scale(zp, zp); ctx.translate(-w / 2, -h / 2);
+        }
+
+        ['V1', 'V2', 'T1'].forEach(track => {
+            clips.filter(c => c.track === track && currentTime >= c.start && currentTime <= c.start + c.duration)
+                 .forEach(c => drawClip(c, w, h));
+        });
+        ctx.filter = 'none';
+
+        activeOverlays.forEach(ov => {
+            const a = ov.intensity / 100, d = Math.max(0.2, ov.dur || 1.5);
+            const progIn = Math.min(1, currentTime / d), progOut = Math.min(1, (project.duration - currentTime) / d);
+            const pCycle = (currentTime % Math.max(0.8, d)) / Math.max(0.8, d);
+            const cx = w / 2, cy = h / 2;
+
+            if (ov.type === 'fadeIn') { ctx.fillStyle = `rgba(0,0,0,${(1 - progIn) * a})`; ctx.fillRect(0, 0, w, h); }
+            else if (ov.type === 'fadeOut') { ctx.fillStyle = `rgba(0,0,0,${(1 - progOut) * a})`; ctx.fillRect(0, 0, w, h); }
+            else if (ov.type === 'dipBlack') { ctx.fillStyle = `rgba(0,0,0,${Math.sin(pCycle * Math.PI) * a * 0.9})`; ctx.fillRect(0, 0, w, h); }
+            else if (ov.type === 'dipWhite') { ctx.fillStyle = `rgba(255,255,255,${Math.sin(pCycle * Math.PI) * a * 0.85})`; ctx.fillRect(0, 0, w, h); }
+            else if (ov.type === 'slideL' || ov.type === 'slideR') {
+                const off = (1 - progIn) * w * a * (ov.type === 'slideL' ? 1 : -1);
+                ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(off > 0 ? w - off : 0, 0, Math.abs(off), h);
+            } else if (ov.type === 'slideU' || ov.type === 'slideD') {
+                const off = (1 - progIn) * h * a * (ov.type === 'slideU' ? 1 : -1);
+                ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, off > 0 ? h - off : 0, w, Math.abs(off));
+            } else if (ov.type === 'wipeL' || ov.type === 'wipeR') {
+                const cw = (1 - progIn) * w * a; ctx.fillStyle = '#050508'; ctx.fillRect(ov.type === 'wipeL' ? 0 : w - cw, 0, cw, h);
+            } else if (ov.type === 'wipeU' || ov.type === 'wipeD') {
+                const ch = (1 - progIn) * h * a; ctx.fillStyle = '#050508'; ctx.fillRect(0, ov.type === 'wipeU' ? 0 : h - ch, w, ch);
+            } else if (ov.type === 'barnDoors') {
+                const bw = (1 - progIn) * (w / 2) * a; ctx.fillStyle = '#050508'; ctx.fillRect(0, 0, bw, h); ctx.fillRect(w - bw, 0, bw, h);
+            } else if (ov.type === 'splitScreen') {
+                ctx.strokeStyle = `rgba(34,211,238,${0.8 * a})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+            } else if (ov.type === 'iris') {
+                ctx.save(); ctx.strokeStyle = `rgba(34,211,238,${0.45 * a})`; ctx.lineWidth = Math.max(2, 16 * (1 - pCycle) * a);
+                ctx.beginPath(); ctx.arc(cx, cy, Math.max(4, Math.min(w, h) * 0.1 + pCycle * Math.max(w, h) * 0.55), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            } else if (ov.type === 'neonOutline') {
+                ctx.save(); ctx.strokeStyle = `rgba(34,211,238,${0.9 * a})`; ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 20 * a; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.ellipse(cx, cy, h * 0.16, h * 0.34, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            } else if (ov.type === 'electricAura' || ov.type === 'fireAura' || ov.type === 'iceAura') {
+                const col = ov.type === 'fireAura' ? '251,146,60' : ov.type === 'iceAura' ? '125,211,252' : '34,211,238';
+                const rg = ctx.createRadialGradient(cx, cy, h * 0.08, cx, cy, h * 0.44);
+                rg.addColorStop(0, `rgba(${col},${0.55 * a})`); rg.addColorStop(0.55, `rgba(${col},${0.22 * a})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, h * 0.44 + Math.sin(currentTime * 10) * 10, 0, Math.PI * 2); ctx.fill();
+            } else if (ov.type === 'energyHalo') {
+                ctx.save(); ctx.strokeStyle = `rgba(250,204,21,${0.85 * a})`; ctx.shadowColor = '#facc15'; ctx.shadowBlur = 16 * a; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.ellipse(cx, cy - h * 0.24, w * 0.09, h * 0.032, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            } else if (ov.type === 'laserEyes') {
+                ctx.save(); ctx.strokeStyle = `rgba(244,63,94,${0.95 * a})`; ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 14; ctx.lineWidth = 3 * a;
+                ctx.beginPath(); ctx.moveTo(cx - w * 0.03, cy - h * 0.14); ctx.lineTo(0, cy - h * 0.02); ctx.moveTo(cx + w * 0.03, cy - h * 0.14); ctx.lineTo(w, cy - h * 0.02); ctx.stroke(); ctx.restore();
+            } else if (ov.type === 'glowWings') {
+                ctx.save(); ctx.strokeStyle = `rgba(168,85,247,${0.75 * a})`; ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 18; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(cx - 20, cy); ctx.quadraticCurveTo(cx - w * 0.22, cy - h * 0.28, cx - w * 0.3, cy + h * 0.05);
+                ctx.moveTo(cx + 20, cy); ctx.quadraticCurveTo(cx + w * 0.22, cy - h * 0.28, cx + w * 0.3, cy + h * 0.05); ctx.stroke(); ctx.restore();
+            } else if (ov.type === 'lightning') {
+                ctx.save(); ctx.strokeStyle = `rgba(125,211,252,${0.92 * a})`; ctx.lineWidth = 2;
+                for (let b = 0; b < 3; b++) {
+                    ctx.beginPath(); let lx = cx + (Math.random() - 0.5) * 160, ly = cy - h * 0.35; ctx.moveTo(lx, ly);
+                    for (let s = 0; s < 5; s++) { lx += (Math.random() - 0.5) * 50; ly += h * 0.14; ctx.lineTo(lx, ly); }
+                    ctx.stroke();
+                } ctx.restore();
+            } else if (ov.type === 'scanlines') {
+                ctx.fillStyle = `rgba(0,0,0,${0.32 * a})`; for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 2);
+            } else if (ov.type === 'vhsTrack') {
+                const barY = ((currentTime * 110) % (h + 60)) - 30;
+                ctx.fillStyle = `rgba(255,255,255,${0.22 * a})`; ctx.fillRect(0, barY, w, 12);
+                ctx.fillStyle = `rgba(34,211,238,${0.18 * a})`; ctx.fillRect(0, barY + 12, w, 4);
+            } else if (ov.type === 'chromatic') {
+                ctx.save(); ctx.globalCompositeOperation = 'screen';
+                ctx.fillStyle = `rgba(255,0,90,${0.12 * a})`; ctx.fillRect(-6 * a, 0, w, h);
+                ctx.fillStyle = `rgba(0,220,255,${0.12 * a})`; ctx.fillRect(6 * a, 0, w, h); ctx.restore();
+            } else if (ov.type === 'grain') {
+                ctx.fillStyle = `rgba(255,255,255,${0.16 * a})`;
+                for (let i = 0; i < 180; i++) ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+            } else if (ov.type === 'lightLeak') {
+                const lg = ctx.createRadialGradient(w * 0.15, h * 0.2, 10, w * 0.15, h * 0.2, w * 0.55);
+                lg.addColorStop(0, `rgba(251,146,60,${0.48 * a})`); lg.addColorStop(0.5, `rgba(244,63,94,${0.2 * a})`); lg.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = lg; ctx.fillRect(0, 0, w, h);
+            } else if (ov.type === 'flare') {
+                const fg = ctx.createLinearGradient(0, h * 0.42, w, h * 0.46);
+                fg.addColorStop(0, 'rgba(34,211,238,0)'); fg.addColorStop(0.5, `rgba(34,211,238,${0.45 * a})`); fg.addColorStop(1, 'rgba(168,85,247,0)');
+                ctx.fillStyle = fg; ctx.fillRect(0, h * 0.38, w, h * 0.14);
+            } else if (ov.type === 'cyanRim') {
+                const cg = ctx.createLinearGradient(0, 0, w, 0);
+                cg.addColorStop(0, `rgba(6,182,212,${0.22 * a})`); cg.addColorStop(1, `rgba(249,115,22,${0.18 * a})`);
+                ctx.fillStyle = cg; ctx.fillRect(0, 0, w, h);
+            } else if (ov.type === 'magentaAura') {
+                const mg = ctx.createLinearGradient(0, 0, w, h);
+                mg.addColorStop(0, `rgba(168,85,247,${0.28 * a})`); mg.addColorStop(1, `rgba(34,211,238,${0.22 * a})`);
+                ctx.fillStyle = mg; ctx.fillRect(0, 0, w, h);
+            } else if (ov.type === 'letterbox') {
+                const barH = Math.round(h * 0.12 * a); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, barH); ctx.fillRect(0, h - barH, w, barH);
+            } else if (ov.type === 'vignette') {
+                const vg = ctx.createRadialGradient(w/2, h/2, w*0.2, w/2, h/2, w*0.66);
+                vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${0.78 * a})`);
+                ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+            } else if (ov.type === 'speedLines') {
+                ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${0.48 * a})`; ctx.lineWidth = 2;
+                for (let i = 0; i < 14; i++) {
+                    const ang = (i / 14) * Math.PI * 2 + Math.sin(currentTime * 8) * 0.05;
+                    ctx.beginPath(); ctx.moveTo(cx + Math.cos(ang) * h * 0.28, cy + Math.sin(ang) * h * 0.28);
+                    ctx.lineTo(cx + Math.cos(ang) * w * 0.65, cy + Math.sin(ang) * w * 0.65); ctx.stroke();
+                } ctx.restore();
+            } else if (ov.type === 'cyberGrid') {
+                ctx.save(); ctx.strokeStyle = `rgba(34,211,238,${0.28 * a})`; ctx.lineWidth = 1;
+                for (let x = 0; x < w; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+                for (let y = 0; y < h; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); } ctx.restore();
+            } else if (ov.type === 'stardust') {
+                ctx.fillStyle = `rgba(255,255,255,${0.85 * a})`;
+                for (let i = 0; i < 36; i++) {
+                    ctx.beginPath(); ctx.arc(cx + Math.sin(i * 1.7 + currentTime * 1.3) * w * 0.32, cy + Math.cos(i * 2.3 + currentTime * 1.1) * h * 0.36, (i % 3) + 1.2, 0, Math.PI * 2); ctx.fill();
+                }
+            } else if (ov.type === 'strobe' && Math.sin(currentTime * 22) > 0.65) {
+                ctx.fillStyle = `rgba(255,255,255,${0.32 * a})`; ctx.fillRect(0, 0, w, h);
+            }
+        });
+
+        if (colorState.shad > 0) {
+            const g = ctx.createRadialGradient(w/2, h/2, w*0.24, w/2, h/2, w*0.68);
+            g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${colorState.shad / 100})`);
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        }
+        ctx.restore();
+
+        document.getElementById('playhead').style.left = `${currentTime * pxPerSec}px`;
+        document.getElementById('timecodeDisplay').textContent = formatTimecode(currentTime);
+    }
+
+    function drawClip(clip, w, h) {
+        const t = currentTime - clip.start;
+        ctx.save();
+        ctx.translate(w/2 + (clip.x || 0), h/2 + (clip.y || 0));
+        ctx.rotate(((clip.rot || 0) * Math.PI) / 180);
+        const s = (clip.scale || 100) / 100;
+        const skewX = ((clip.tiltY || 0) * Math.PI) / 180 * 0.35;
+        const sy = Math.cos(((clip.tiltX || 0) * Math.PI) / 180);
+        ctx.transform(s, 0, skewX, s * sy, 0, 0);
+        ctx.globalAlpha = Math.max(0, Math.min(1, (clip.opacity ?? 100) / 100));
+
+        if (clip.type === 'demo') {
+            const g = ctx.createLinearGradient(-w/2, -h/2, w/2, h/2);
+            if (clip.scene === 'cobalt') { g.addColorStop(0, '#0f172a'); g.addColorStop(0.5, '#312e81'); g.addColorStop(1, '#083344'); }
+            else { g.addColorStop(0, '#2e1065'); g.addColorStop(0.5, '#6b21a8'); g.addColorStop(1, '#0e7490'); }
+            ctx.fillStyle = g; ctx.fillRect(-w/2, -h/2, w, h);
+            ctx.strokeStyle = 'rgba(34,211,238,0.28)'; ctx.lineWidth = 2;
+            for (let i = 0; i < 4; i++) {
+                ctx.beginPath(); ctx.arc(Math.sin(t * 0.9 + i) * 55, Math.cos(t * 0.7 + i) * 28, 45 + i * 42 + Math.sin(t*2+i)*10, 0, Math.PI*2); ctx.stroke();
+            }
+        } else if (clip.type === 'text') {
+            ctx.font = `800 ${Math.round(Math.min(w, h) * 0.088)}px Inter, sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 18;
+            ctx.fillStyle = '#ffffff'; ctx.fillText(clip.text || 'TEXT', 0, 0);
+        } else if (clip.type === 'shape') {
+            ctx.fillStyle = 'rgba(99,102,241,0.85)'; ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(-80, -45, 160, 90, 14); ctx.fill(); ctx.stroke();
+        } else if (clip.type === 'image' && clip.imgEl) {
+            const r = Math.min(w / clip.imgEl.width, h / clip.imgEl.height);
+            ctx.drawImage(clip.imgEl, -clip.imgEl.width*r/2, -clip.imgEl.height*r/2, clip.imgEl.width*r, clip.imgEl.height*r);
+        } else if (clip.type === 'video' && clip.videoEl) {
+            if (Math.abs(clip.videoEl.currentTime - t) > 0.25) clip.videoEl.currentTime = t;
+            ctx.drawImage(clip.videoEl, -w/2, -h/2, w, h);
+        }
+        ctx.restore();
+    }
+
+    // Timeline
+    function renderRuler() {
+        const rEl = document.getElementById('tlRuler');
+        rEl.innerHTML = '';
+        document.getElementById('tlInner').style.width = `${project.duration * pxPerSec}px`;
+        for (let s = 0; s <= project.duration; s++) {
+            const el = document.createElement('div');
+            el.style.cssText = `position:absolute;top:0;bottom:0;left:${s*pxPerSec}px;border-left:1px solid rgba(255,255,255,0.12);font-family:var(--font-mono);font-size:8.5px;color:var(--dim);padding:3px 0 0 3px;pointer-events:none;`;
+            el.textContent = `${s}s`;
+            rEl.appendChild(el);
+        }
+    }
+
+    function renderTimeline() {
+        ['T1','V2','V1','A1'].forEach(t => document.getElementById(`lane-${t}`).innerHTML = '');
+        clips.forEach(c => {
+            const lane = document.getElementById(`lane-${c.track}`); if (!lane) return;
+            const el = document.createElement('div');
+            el.className = `tl-clip ${c.id === selectedClipId ? 'selected' : ''}`;
+            el.style.left = `${c.start * pxPerSec}px`;
+            el.style.width = `${Math.max(24, c.duration * pxPerSec)}px`;
+            el.style.background = `linear-gradient(135deg, ${c.color}dd, ${c.color}88)`;
+            el.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;">${c.name}</span>`;
+            el.onclick = (e) => {
+                e.stopPropagation();
+                if (trackLocks[c.track]) return showToast(`Track ${c.track} locked`);
+                if (activeTool === 'razor') {
+                    const rect = lane.getBoundingClientRect();
+                    const splitT = (e.clientX - rect.left) / pxPerSec;
+                    if (splitT > c.start + 0.25 && splitT < c.start + c.duration - 0.25) {
+                        saveHistory();
+                        const right = { ...JSON.parse(JSON.stringify(c)), id: 'c'+Date.now(), name: c.name + ' (Cut)', start: splitT, duration: c.start + c.duration - splitT };
+                        c.duration = splitT - c.start;
+                        clips.push(right); selectedClipId = right.id;
+                        renderTimeline(); syncInspector(); showToast('Split clip!');
+                    }
+                    return;
+                }
+                selectedClipId = c.id; renderTimeline(); syncInspector();
+            };
+            lane.appendChild(el);
+        });
+    }
+
+    function syncInspector() {
+        const c = getSelectedClip(); if (!c) return;
+        document.getElementById('inspClipName').textContent = c.name;
+        document.getElementById('inpX').value = c.x || 0; document.getElementById('valX').textContent = Math.round(c.x || 0);
+        document.getElementById('inpY').value = c.y || 0; document.getElementById('valY').textContent = Math.round(c.y || 0);
+        document.getElementById('inpScale').value = c.scale || 100; document.getElementById('valScale').textContent = `${c.scale || 100}%`;
+        document.getElementById('inpRot').value = c.rot || 0; document.getElementById('valRot').textContent = `${c.rot || 0}°`;
+        document.getElementById('inpOpacity').value = c.opacity ?? 100; document.getElementById('valOpacity').textContent = `${c.opacity ?? 100}%`;
+        document.getElementById('inpTiltX').value = c.tiltX || 0; document.getElementById('valTiltX').textContent = `${c.tiltX || 0}°`;
+        document.getElementById('inpTiltY').value = c.tiltY || 0; document.getElementById('valTiltY').textContent = `${c.tiltY || 0}°`;
+        const tg = document.getElementById('textPropsGroup');
+        if (c.type === 'text') { tg.classList.remove('hidden'); document.getElementById('inpTextVal').value = c.text || ''; }
+        else tg.classList.add('hidden');
+    }
+
+    let lastNow = performance.now();
+    function loop(now) {
+        const dt = (now - lastNow) / 1000; lastNow = now;
+        if (isPlaying) {
+            currentTime += dt;
+            if (currentTime >= project.duration) {
+                currentTime = isLooping ? 0 : project.duration;
+                if (!isLooping) togglePlay();
+            }
+            renderFrame();
+        }
+        requestAnimationFrame(loop);
+    }
+    function togglePlay() {
+        isPlaying = !isPlaying;
+        document.getElementById('btnPlayPause').textContent = isPlaying ? '❚❚' : '▶';
+    }
+
+    document.getElementById('btnPlayPause').onclick = togglePlay;
+    document.getElementById('btnStepBack').onclick = () => { currentTime = Math.max(0, currentTime - 1); renderFrame(); };
+    document.getElementById('btnStepFwd').onclick = () => { currentTime = Math.min(project.duration, currentTime + 1); renderFrame(); };
+    document.getElementById('btnLoop').onclick = (e) => { isLooping = !isLooping; e.currentTarget.style.color = isLooping ? 'var(--cyan)' : 'var(--dim)'; };
+
+    // Ruler Scrubbing (Mouse + Touch)
+    let scrubbing = false;
+    const ruler = document.getElementById('tlRuler');
+    const scrubAt = (clientX) => {
+        const rect = ruler.getBoundingClientRect();
+        currentTime = Math.max(0, Math.min(project.duration, (clientX - rect.left) / pxPerSec));
+        renderFrame();
+    };
+    ruler.addEventListener('mousedown', (e) => { scrubbing = true; scrubAt(e.clientX); });
+    window.addEventListener('mousemove', (e) => { if (scrubbing) scrubAt(e.clientX); });
+    window.addEventListener('mouseup', () => { scrubbing = false; });
+    ruler.addEventListener('touchstart', (e) => { scrubbing = true; scrubAt(e.touches[0].clientX); }, { passive: true });
+    ruler.addEventListener('touchmove', (e) => { if (scrubbing) scrubAt(e.touches[0].clientX); }, { passive: true });
+    window.addEventListener('touchend', () => { scrubbing = false; });
+
+    // Tools
+    const toolNames = { select:'Selection (V)', razor:'Razor Split (C)', ripple:'Ripple Edit (B)', stretch:'Rate Stretch (R)', trackselect:'Track Select (A)', pen:'Pen / Mask (P)', shape:'Shape (Q)', type:'Type (T)', anchor:'Anchor Point (Y)' };
+    function setTool(t) {
+        activeTool = t;
+        document.querySelectorAll('.m-tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+        document.getElementById('activeToolLabel').textContent = toolNames[t] || t;
+        document.getElementById('timelineSection').classList.toggle('razor-mode', t === 'razor');
+    }
+    document.querySelectorAll('.m-tool-btn').forEach(b => b.onclick = () => {
+        setTool(b.dataset.tool);
+        showToast(`Tool: ${toolNames[b.dataset.tool]}`);
+        closeDrawer();
+    });
+
+    // Effects Library UI
+    function getActiveCategories() {
+        if (fxActiveLib === 'video') return VIDEO_CATEGORIES;
+        if (fxActiveLib === 'body') return BODY_CATEGORIES;
+        if (fxActiveLib === 'all') return ['All'];
+        return VISUAL_CATEGORIES;
+    }
+    function renderFxCategories() {
+        const wrap = document.getElementById('fxCatPills'); wrap.innerHTML = '';
+        getActiveCategories().forEach(cat => {
+            const btn = document.createElement('button'); btn.type = 'button';
+            btn.className = `fx-cat-pill ${cat === fxActiveCat ? 'active' : ''}`; btn.textContent = cat;
+            btn.onclick = () => { fxActiveCat = cat; renderFxCategories(); renderFxLibrary(); };
+            wrap.appendChild(btn);
+        });
+    }
+    document.querySelectorAll('#fxLibTabs .fx-lib-tab').forEach(btn => btn.onclick = () => {
+        document.querySelectorAll('#fxLibTabs .fx-lib-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); fxActiveLib = btn.dataset.lib; fxActiveCat = 'All';
+        renderFxCategories(); renderFxLibrary();
+    });
+    function renderFxCombos() {
+        const wrap = document.getElementById('fxCombos'); wrap.innerHTML = '';
+        FX_COMBOS.forEach(combo => {
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fx-combo-btn'; btn.textContent = combo.name;
+            btn.onclick = () => {
+                activeEffects = combo.ids.map(id => ({ id, intensity: 75, dur: 1.5, enabled: true }));
+                renderActiveFxStack(); renderFxLibrary(); renderFrame(); showToast(`Applied: ${combo.name}`);
+            };
+            wrap.appendChild(btn);
+        });
+    }
+    function renderActiveFxStack() {
+        const stack = document.getElementById('fxActiveStack');
+        document.getElementById('fxActiveCount').textContent = activeEffects.length;
+        if (!activeEffects.length) { stack.innerHTML = '<div style="font-size:11px;color:var(--dim);text-align:center;padding:6px;">Tap any effect below to stack it.</div>'; return; }
+        stack.innerHTML = '';
+        activeEffects.forEach((item, idx) => {
+            const def = EFFECTS_LIBRARY.find(e => e.id === item.id); if (!def) return;
+            const row = document.createElement('div');
+            row.className = `fx-stack-item ${item.enabled ? '' : 'disabled'}`;
+            row.innerHTML = `
+                <div class="fx-stack-head">
+                    <span>${def.name}</span>
+                    <div>
+                        <button type="button" class="fx-mini-btn ${item.enabled ? '' : 'off'}" data-act="toggle">${item.enabled ? '👁' : '✕'}</button>
+                        <button type="button" class="fx-mini-btn" data-act="up">↑</button>
+                        <button type="button" class="fx-mini-btn" data-act="down">↓</button>
+                        <button type="button" class="fx-mini-btn" data-act="del" style="color:var(--rose);">×</button>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <input type="range" min="0" max="100" value="${item.intensity}" data-role="intensity">
+                    <span style="font-family:var(--font-mono);font-size:10px;color:var(--cyan);width:30px;text-align:right;" data-role="intVal">${item.intensity}%</span>
+                </div>
+                ${def.lib === 'video' ? `<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:9px;color:var(--dim);">DUR</span><input type="range" min="0.3" max="5" step="0.1" value="${item.dur || 1.5}" data-role="dur"><span style="font-family:var(--font-mono);font-size:9.5px;color:var(--amber);width:28px;text-align:right;" data-role="durVal">${(item.dur || 1.5).toFixed(1)}s</span></div>` : ''}`;
+            row.querySelector('[data-act="toggle"]').onclick = () => { item.enabled = !item.enabled; renderActiveFxStack(); renderFrame(); };
+            row.querySelector('[data-act="up"]').onclick = () => { if (idx > 0) { [activeEffects[idx-1], activeEffects[idx]] = [activeEffects[idx], activeEffects[idx-1]]; renderActiveFxStack(); renderFrame(); } };
+            row.querySelector('[data-act="down"]').onclick = () => { if (idx < activeEffects.length - 1) { [activeEffects[idx+1], activeEffects[idx]] = [activeEffects[idx], activeEffects[idx+1]]; renderActiveFxStack(); renderFrame(); } };
+            row.querySelector('[data-act="del"]').onclick = () => { activeEffects.splice(idx, 1); renderActiveFxStack(); renderFxLibrary(); renderFrame(); };
+            row.querySelector('[data-role="intensity"]').oninput = (e) => { item.intensity = parseInt(e.target.value); row.querySelector('[data-role="intVal"]').textContent = `${item.intensity}%`; renderFrame(); };
+            const ds = row.querySelector('[data-role="dur"]');
+            if (ds) ds.oninput = (e) => { item.dur = parseFloat(e.target.value); row.querySelector('[data-role="durVal"]').textContent = `${item.dur.toFixed(1)}s`; renderFrame(); };
+            stack.appendChild(row);
+        });
+    }
+    function renderFxLibrary() {
+        const grid = document.getElementById('fxLibraryGrid'), q = fxSearchQuery.toLowerCase();
+        const filtered = EFFECTS_LIBRARY.filter(e => (fxActiveLib === 'all' || e.lib === fxActiveLib) && (fxActiveCat === 'All' || e.cat === fxActiveCat) && (e.name.toLowerCase().includes(q) || e.cat.toLowerCase().includes(q)));
+        document.getElementById('fxFilteredCount').textContent = filtered.length;
+        grid.innerHTML = '';
+        filtered.forEach(fx => {
+            const isApplied = activeEffects.some(a => a.id === fx.id);
+            const card = document.createElement('button'); card.type = 'button';
+            card.className = `fx-card ${isApplied ? 'applied' : ''}`;
+            card.innerHTML = `<div class="fx-card-name">${fx.name}</div><div class="fx-card-cat">${fx.cat}</div>`;
+            card.onclick = () => {
+                if (isApplied) { activeEffects = activeEffects.filter(a => a.id !== fx.id); showToast(`Removed ${fx.name}`); }
+                else { activeEffects.push({ id: fx.id, intensity: 75, dur: fx.dur || 1.5, enabled: true }); showToast(`Applied ${fx.name}`); }
+                renderActiveFxStack(); renderFxLibrary(); renderFrame();
+            };
+            grid.appendChild(card);
+        });
+    }
+    document.getElementById('fxSearchInput').oninput = (e) => { fxSearchQuery = e.target.value; renderFxLibrary(); };
+    document.getElementById('btnClearAllFx').onclick = () => { activeEffects = []; renderActiveFxStack(); renderFxLibrary(); renderFrame(); showToast('Cleared all effects'); };
+
+    // Transform Sliders
+    [['inpX','x'],['inpY','y'],['inpScale','scale'],['inpRot','rot'],['inpOpacity','opacity'],['inpTiltX','tiltX'],['inpTiltY','tiltY']].forEach(([id, prop]) => {
+        document.getElementById(id).oninput = (e) => { const c = getSelectedClip(); if (!c) return; c[prop] = parseFloat(e.target.value); syncInspector(); renderFrame(); };
+    });
+    document.getElementById('inpTextVal').oninput = (e) => {
+        const c = getSelectedClip(); if (c && c.type === 'text') { c.text = e.target.value; c.name = 'Title: ' + c.text; renderTimeline(); renderFrame(); }
+    };
+    document.getElementById('btnResetClip').onclick = () => {
+        const c = getSelectedClip(); if (!c) return;
+        c.x = 0; c.y = 0; c.scale = 100; c.rot = 0; c.opacity = 100; c.tiltX = 0; c.tiltY = 0;
+        syncInspector(); renderFrame(); showToast('Clip reset');
+    };
+
+    // Lumetri Color
+    const luts = {
+        none: { exp:100, con:100, sat:100, temp:0, high:0, shad:0 },
+        tealOrange: { exp:106, con:126, sat:138, temp:-18, high:10, shad:32 },
+        noir: { exp:100, con:158, sat:0, temp:0, high:8, shad:52 },
+        golden: { exp:112, con:114, sat:132, temp:28, high:14, shad:22 },
+        cyberpunk: { exp:108, con:132, sat:185, temp:-24, high:12, shad:38 }
+    };
+    document.querySelectorAll('[data-lut]').forEach(b => b.onclick = () => {
+        document.querySelectorAll('[data-lut]').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); colorState = { ...luts[b.dataset.lut] };
+        document.getElementById('inpExp').value = colorState.exp; document.getElementById('valExp').textContent = colorState.exp + '%';
+        document.getElementById('inpCon').value = colorState.con; document.getElementById('valCon').textContent = colorState.con + '%';
+        document.getElementById('inpSat').value = colorState.sat; document.getElementById('valSat').textContent = colorState.sat + '%';
+        document.getElementById('inpTemp').value = colorState.temp; document.getElementById('valTemp').textContent = colorState.temp + '°';
+        document.getElementById('inpHigh').value = colorState.high; document.getElementById('valHigh').textContent = colorState.high;
+        document.getElementById('inpShad').value = colorState.shad; document.getElementById('valShad').textContent = colorState.shad + '%';
+        renderFrame();
+    });
+    [['inpExp','exp','valExp','%'],['inpCon','con','valCon','%'],['inpSat','sat','valSat','%'],['inpTemp','temp','valTemp','°'],['inpHigh','high','valHigh',''],['inpShad','shad','valShad','%']].forEach(([id, k, vid, u]) => {
+        document.getElementById(id).oninput = (e) => { colorState[k] = parseInt(e.target.value); document.getElementById(vid).textContent = colorState[k] + u; renderFrame(); };
+    });
+
+    // Audio
+    document.getElementById('inpVol').oninput = (e) => { document.getElementById('valVol').textContent = `${parseFloat(e.target.value).toFixed(1)} dB`; };
+    document.querySelectorAll('[data-atag]').forEach(b => b.onclick = () => {
+        document.querySelectorAll('[data-atag]').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); showToast(`Audio: ${b.dataset.atag}`);
+    });
+
+    // Interactive SVG Bezier Graph (Mouse + Touch)
+    const h1 = document.getElementById('handle1'), h2 = document.getElementById('handle2');
+    const hl1 = document.getElementById('handleLine1'), hl2 = document.getElementById('handleLine2'), bp = document.getElementById('bezierPath');
+    function updateBezier(x1, y1, x2, y2) {
+        h1.setAttribute('cx', x1); h1.setAttribute('cy', y1); hl1.setAttribute('x2', x1); hl1.setAttribute('y2', y1);
+        h2.setAttribute('cx', x2); h2.setAttribute('cy', y2); hl2.setAttribute('x2', x2); hl2.setAttribute('y2', y2);
+        bp.setAttribute('d', `M 20 120 C ${x1} ${y1}, ${x2} ${y2}, 200 20`);
+    }
+    const easeMap = { linear:[20,120,200,20], easeIn:[120,120,180,55], easeOut:[40,65,100,20], easyEase:[85,120,135,20] };
+    document.querySelectorAll('.ease-btn').forEach(b => b.onclick = () => {
+        document.querySelectorAll('.ease-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); const [x1,y1,x2,y2] = easeMap[b.dataset.ease];
+        updateBezier(x1,y1,x2,y2); document.getElementById('easeLabel').textContent = b.textContent;
+    });
+    let dragHandle = null;
+    const moveBezier = (clientX, clientY) => {
+        if (!dragHandle) return;
+        const svg = document.getElementById('graphSvg').getBoundingClientRect();
+        const x = Math.max(20, Math.min(200, ((clientX - svg.left) / svg.width) * 220));
+        const y = Math.max(20, Math.min(120, ((clientY - svg.top) / svg.height) * 140));
+        if (dragHandle === 1) updateBezier(x, y, +h2.getAttribute('cx'), +h2.getAttribute('cy'));
+        else updateBezier(+h1.getAttribute('cx'), +h1.getAttribute('cy'), x, y);
+        document.getElementById('easeLabel').textContent = 'Custom';
+    };
+    h1.addEventListener('mousedown', () => dragHandle = 1);
+    h2.addEventListener('mousedown', () => dragHandle = 2);
+    h1.addEventListener('touchstart', (e) => { e.preventDefault(); dragHandle = 1; });
+    h2.addEventListener('touchstart', (e) => { e.preventDefault(); dragHandle = 2; });
+    window.addEventListener('mousemove', (e) => moveBezier(e.clientX, e.clientY));
+    window.addEventListener('touchmove', (e) => { if (dragHandle) moveBezier(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('mouseup', () => dragHandle = null);
+    window.addEventListener('touchend', () => dragHandle = null);
+
+    // Add / Dup / Delete / Media Upload
+    document.getElementById('btnAddText').onclick = () => {
+        saveHistory();
+        const nc = { id:'c'+Date.now(), track:'T1', type:'text', name:'Title: NEW TEXT', text:'NEW TEXT', start:currentTime, duration:4.5, color:'#0891b2', x:0, y:0, scale:100, rot:0, opacity:100, tiltX:0, tiltY:0 };
+        clips.push(nc); selectedClipId = nc.id; renderTimeline(); syncInspector(); renderFrame(); showToast('Added Text');
+    };
+    document.getElementById('btnAddShape').onclick = () => {
+        saveHistory();
+        const nc = { id:'c'+Date.now(), track:'V2', type:'shape', name:'Rounded Box', start:currentTime, duration:4.5, color:'#6366f1', x:0, y:0, scale:100, rot:0, opacity:90, tiltX:0, tiltY:0 };
+        clips.push(nc); selectedClipId = nc.id; renderTimeline(); syncInspector(); renderFrame(); showToast('Added Shape');
+    };
+    document.getElementById('btnDupClip').onclick = () => {
+        const c = getSelectedClip(); if (!c) return showToast('Select a clip');
+        saveHistory();
+        const copy = { ...JSON.parse(JSON.stringify(c)), id:'c'+Date.now(), name: c.name + ' (Copy)', start: Math.min(project.duration - 1, c.start + 0.5) };
+        clips.push(copy); selectedClipId = copy.id; renderTimeline(); syncInspector(); renderFrame(); showToast('Duplicated');
+    };
+    document.getElementById('btnSnapToggle').onclick = (e) => {
+        snapEnabled = !snapEnabled;
+        e.currentTarget.textContent = snapEnabled ? 'Snap ON' : 'Snap OFF';
+        e.currentTarget.style.color = snapEnabled ? 'var(--cyan)' : 'var(--muted)';
+    };
+    document.getElementById('btnDeleteClip').onclick = () => {
+        if (!selectedClipId) return;
+        saveHistory(); clips = clips.filter(c => c.id !== selectedClipId); selectedClipId = clips[0]?.id || null;
+        renderTimeline(); syncInspector(); renderFrame(); showToast('Clip deleted');
+    };
+    document.getElementById('mediaUpload').onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const url = URL.createObjectURL(f);
+        if (f.type.startsWith('image/')) {
+            const img = new Image();
+            img.onload = () => { clips.push({ id:'c'+Date.now(), track:'V1', type:'image', imgEl:img, name:f.name, start:currentTime, duration:6, color:'#f59e0b', x:0, y:0, scale:100, rot:0, opacity:100 }); renderTimeline(); renderFrame(); showToast(`Imported ${f.name}`); };
+            img.src = url;
+        } else if (f.type.startsWith('video/')) {
+            const vid = document.createElement('video'); vid.src = url; vid.muted = true;
+            vid.onloadedmetadata = () => { clips.push({ id:'c'+Date.now(), track:'V1', type:'video', videoEl:vid, name:f.name, start:currentTime, duration:Math.min(project.duration, vid.duration || 6), color:'#3b82f6', x:0, y:0, scale:100, rot:0, opacity:100 }); renderTimeline(); renderFrame(); showToast(`Imported ${f.name}`); };
+        }
+    };
+    document.getElementById('btnExportPng').onclick = () => {
+        const a = document.createElement('a'); a.download = `${project.name.replace(/\s+/g,'_')}_frame.png`; a.href = canvas.toDataURL('image/png'); a.click(); showToast('Exported PNG');
+    };
+
+    // Save / Load .cmproj
+    function saveProjectFile() {
+        const serialClips = clips.map(({ imgEl, videoEl, ...rest }) => rest);
+        const payload = { version: '3.0', savedAt: new Date().toISOString(), project, colorState, activeEffects, clips: serialClips };
+        try { localStorage.setItem('cutmotion_autosave', JSON.stringify(payload)); } catch (err) {}
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob); const a = document.createElement('a');
+        a.href = url; a.download = `${project.name.replace(/\s+/g, '_')}.cmproj`; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000); showToast(`Saved ${project.name}.cmproj`);
+    }
+    document.getElementById('btnSaveProj').onclick = saveProjectFile;
+    document.getElementById('loadProjInput').onchange = (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const data = JSON.parse(ev.target.result);
+                if (data.project) project = { ...project, ...data.project };
+                if (data.colorState) colorState = { ...colorState, ...data.colorState };
+                if (Array.isArray(data.activeEffects)) activeEffects = data.activeEffects;
+                if (Array.isArray(data.clips)) { clips = data.clips; selectedClipId = clips[0]?.id || null; }
+                applyProjectToEditor(); renderActiveFxStack(); renderFxLibrary(); showToast(`Loaded ${project.name}`);
+            } catch (err) { showToast('Invalid project file'); }
+        };
+        reader.readAsText(file); e.target.value = '';
+    };
+
+    // Render Modal (WebM MediaRecorder)
+    const renderModal = document.getElementById('renderModal');
+    function closeRenderModal() {
+        if (isRendering && mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+        isRendering = false; renderModal.classList.add('hidden');
+        document.getElementById('renderProgressWrap').classList.add('hidden');
+        document.getElementById('btnStartRender').disabled = false;
+    }
+    document.getElementById('btnOpenRender').onclick = () => { document.getElementById('renderFilename').value = project.name.replace(/\s+/g,'_') + '_Export'; renderModal.classList.remove('hidden'); };
+    document.getElementById('btnCloseRender').onclick = closeRenderModal;
+    document.getElementById('btnCancelRender').onclick = closeRenderModal;
+    document.getElementById('btnStartRender').onclick = () => {
+        const format = document.getElementById('renderFormat').value, filename = document.getElementById('renderFilename').value.trim() || 'CutMotion_Export';
+        if (format === 'png') {
+            const a = document.createElement('a'); a.download = `${filename}.png`; a.href = canvas.toDataURL('image/png'); a.click();
+            showToast('Exported PNG'); closeRenderModal(); return;
+        }
+        if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) return showToast('WebM not supported');
+        const bitrate = parseInt(document.getElementById('renderBitrate').value) || 8000000;
+        const stream = canvas.captureStream(project.fps);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+        const chunks = [];
+        try { mediaRecorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitrate }); } catch (err) { mediaRecorder = new MediaRecorder(stream); }
+        mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        mediaRecorder.onstop = () => {
+            if (!isRendering) return;
+            const blob = new Blob(chunks, { type: 'video/webm' }), url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `${filename}.webm`; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            isRendering = false; if (isPlaying) togglePlay(); closeRenderModal(); showToast(`Rendered ${filename}.webm!`);
+        };
+        isRendering = true; document.getElementById('btnStartRender').disabled = true;
+        document.getElementById('renderProgressWrap').classList.remove('hidden');
+        document.getElementById('renderProgressFill').style.width = '0%'; document.getElementById('renderPctText').textContent = '0%';
+        currentTime = 0; renderFrame(); mediaRecorder.start(); if (!isPlaying) togglePlay();
+        const checkInt = setInterval(() => {
+            if (!isRendering) { clearInterval(checkInt); return; }
+            const pct = Math.min(100, Math.round((currentTime / project.duration) * 100));
+            document.getElementById('renderProgressFill').style.width = `${pct}%`; document.getElementById('renderPctText').textContent = `${pct}%`;
+            if (currentTime >= project.duration - 0.08) { clearInterval(checkInt); setTimeout(() => { if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop(); }, 120); }
+        }, 120);
+    };
+
+    // Shortcuts Modal & Timeline Zoom/Locks
+    const shortcutsModal = document.getElementById('shortcutsModal');
+    document.getElementById('btnShortcuts').onclick = () => shortcutsModal.classList.remove('hidden');
+    document.getElementById('btnCloseShortcuts').onclick = () => shortcutsModal.classList.add('hidden');
+    document.getElementById('tlZoom').oninput = (e) => { pxPerSec = parseInt(e.target.value); renderRuler(); renderTimeline(); renderFrame(); };
+    document.querySelectorAll('.tr-lock').forEach(b => b.onclick = () => { const t = b.dataset.track; trackLocks[t] = !trackLocks[t]; b.classList.toggle('active', trackLocks[t]); });
+    document.querySelectorAll('.tr-solo, .tr-mute').forEach(b => b.onclick = () => b.classList.toggle('active'));
+    document.getElementById('btnUndo').onclick = () => { if (historyIdx > 0) { historyIdx--; clips = JSON.parse(history[historyIdx]); renderTimeline(); syncInspector(); renderFrame(); showToast('Undo'); } };
+    document.getElementById('btnRedo').onclick = () => { if (historyIdx < history.length - 1) { historyIdx++; clips = JSON.parse(history[historyIdx]); renderTimeline(); syncInspector(); renderFrame(); showToast('Redo'); } };
+
+    // Canvas Dragging (Mouse + Touch)
+    let dragging = false, dStart = { x:0, y:0, cx:0, cy:0 };
+    const startDrag = (cx, cy) => { const c = getSelectedClip(); if (!c || activeTool !== 'select') return; dragging = true; dStart = { x:cx, y:cy, cx:c.x||0, cy:c.y||0 }; };
+    const moveDrag = (cx, cy) => { if (!dragging) return; const c = getSelectedClip(); if (!c) return; c.x = dStart.cx + (cx - dStart.x); c.y = dStart.cy + (cy - dStart.y); syncInspector(); renderFrame(); };
+    canvas.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', () => dragging = false);
+    canvas.addEventListener('touchstart', (e) => { if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => { if (dragging && e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchend', () => dragging = false);
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+        if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+        if (document.getElementById('editorScreen').classList.contains('hidden-screen')) return;
+        const k = e.key.toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); saveProjectFile(); return; }
+        if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); document.getElementById('btnDupClip').click(); return; }
+        if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); document.getElementById('btnUndo').click(); return; }
+        if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); document.getElementById('btnRedo').click(); return; }
+        if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+        if (k === 'v') setTool('select'); if (k === 'c') setTool('razor'); if (k === 'b') setTool('ripple');
+        if (k === 'r') setTool('stretch'); if (k === 'a') setTool('trackselect'); if (k === 'p') setTool('pen');
+        if (k === 'q') setTool('shape'); if (k === 't') setTool('type'); if (k === 'y') setTool('anchor');
+        if (k === 'delete' || k === 'backspace') document.getElementById('btnDeleteClip').click();
+    });
+
+    // Init
+    renderPresets(); updateLauncherPreview(); renderFxCategories(); renderFxCombos(); renderActiveFxStack(); renderFxLibrary(); saveHistory(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
