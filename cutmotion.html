@@ -611,6 +611,27 @@
     .clip-handle { position: absolute; top: 0; bottom: 0; width: 7px; cursor: ew-resize; }
     .clip-handle.l { left: 0; }
     .clip-handle.r { right: 0; }
+    .clip-del-btn {
+      margin-left: 6px;
+      background: rgba(0, 0, 0, 0.35);
+      border: none;
+      color: #fff;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      line-height: 1;
+      opacity: 0;
+      transition: opacity 0.12s, background 0.12s;
+      flex-shrink: 0;
+    }
+    .clip:hover .clip-del-btn,
+    .clip.selected .clip-del-btn { opacity: 1; }
+    .clip-del-btn:hover { background: var(--red); }
 
     /* Red Dot Playhead */
     .playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--red); z-index: 25; pointer-events: none; box-shadow: 0 0 8px rgba(255, 46, 85, 0.55); }
@@ -973,6 +994,7 @@
             <button type="button" class="btn btn-sm" id="btnAddTextTrack">+ Text Track</button>
             <button type="button" class="btn btn-sm" id="btnAddAudioTrack">+ Audio Track</button>
             <button type="button" class="btn btn-sm" id="btnSplitClip">✂ Split</button>
+            <button type="button" class="btn btn-sm" id="btnTlDelete" title="Delete Selected Clip (Delete / Backspace)" style="color:var(--red);">🗑 Delete</button>
           </div>
           <div class="row">
             <span class="muted" style="font-size:10px;">Zoom</span>
@@ -1482,7 +1504,12 @@
           el.className = `clip ${c.type}` + (c.id === selectedClipId ? ' selected' : '');
           el.style.left = (c.start * pxPerSec) + 'px';
           el.style.width = Math.max(24, c.duration * pxPerSec) + 'px';
-          el.innerHTML = `<div class="clip-handle l"></div><span>${c.name}</span>${c.effects.length ? `<small>✨${c.effects.length}</small>` : ''}<div class="clip-handle r"></div>`;
+          el.innerHTML = `<div class="clip-handle l"></div><span style="overflow:hidden;text-overflow:ellipsis;">${c.name}</span><span class="row" style="gap:3px;flex-shrink:0;">${c.effects.length ? `<small>✨${c.effects.length}</small>` : ''}<button type="button" class="clip-del-btn" title="Delete clip (Del)">×</button></span><div class="clip-handle r"></div>`;
+
+          el.querySelector('.clip-del-btn').onmousedown = (ev) => {
+            ev.stopPropagation();
+            deleteClipById(c.id);
+          };
 
           el.onmousedown = (e) => {
             e.stopPropagation();
@@ -1741,6 +1768,20 @@
       $('btnAddAudioTrack').onclick = () => { const n = tracks.filter(t => t.type === 'audio').length + 1; tracks.push({ id: 'A' + n + '_' + uid().slice(-2), name: 'Audio ' + n, type: 'audio' }); renderTimeline(); };
       $('btnSplitClip').onclick = () => { const c = getSelectedClip(); if (c) splitClipAt(c, currentTime); };
       $('btnCutCtrl').onclick = () => { const c = getSelectedClip(); if (c) splitClipAt(c, currentTime); };
+      $('btnTlDelete').onclick = () => deleteClipById(selectedClipId);
+
+      // Keyboard shortcut: Delete / Backspace to delete selected clip (ignore inputs)
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
+        if ($('editorScreen').style.display !== 'flex') return;
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          if (selectedClipId) {
+            e.preventDefault();
+            deleteClipById(selectedClipId);
+          }
+        }
+      });
 
       ['Select','Razor','Text'].forEach(name => {
         $('tool' + name).onclick = () => {
@@ -1795,12 +1836,18 @@
         const copy = { ...c, id: uid(), start: c.start + c.duration, effects: [...c.effects] };
         clips.push(copy); selectedClipId = copy.id; renderTimeline(); dirty = true;
       };
-      $('btnDelCtrl').onclick = () => {
-        if (!selectedClipId) return;
-        clips = clips.filter(c => c.id !== selectedClipId);
-        selectedClipId = clips[0]?.id || null;
-        renderTimeline(); renderInspector(); dirty = true;
+      const deleteClipById = (id) => {
+        if (!id) return toast('Select a clip to delete');
+        const target = clips.find(c => c.id === id);
+        if (target && target.mediaEl && target.mediaKind === 'video') target.mediaEl.pause();
+        clips = clips.filter(c => c.id !== id);
+        if (selectedClipId === id) selectedClipId = clips[0]?.id || null;
+        renderTimeline();
+        renderInspector();
+        dirty = true;
+        toast('Clip deleted');
       };
+      $('btnDelCtrl').onclick = () => deleteClipById(selectedClipId);
       $('btnRippleDel').onclick = () => {
         const c = getSelectedClip(); if (!c) return;
         const end = c.start + c.duration, dur = c.duration, tr = c.trackId;
