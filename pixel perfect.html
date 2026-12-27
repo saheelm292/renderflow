@@ -276,6 +276,10 @@
               <span>Duplicate Layer</span>
               <span class="font-mono text-[10px] opacity-80">Ctrl+J</span>
             </button>
+            <button onclick="closeAllTopMenus(); toggleFreeTransform()" class="w-full px-3.5 py-1.5 text-left hover:bg-pp-blue hover:text-white flex items-center justify-between">
+              <span class="font-medium">Free Transform</span>
+              <span class="font-mono text-[10px] opacity-70">Ctrl+T</span>
+            </button>
             <button onclick="closeAllTopMenus(); flipSelectedLayer('h')" class="w-full px-3.5 py-1.5 text-left hover:bg-pp-blue hover:text-white flex items-center justify-between">
               <span class="font-medium">Flip Layer Horizontal</span>
             </button>
@@ -319,7 +323,7 @@
       </button>
     </div>
 
-    <!-- Right: Quick Export & Start Screen -->
+    <!-- Right: Quick Export & Save -->
     <div class="hidden lg:flex items-center space-x-2">
       <button onclick="saveProjectPSD(false)" class="px-2.5 py-1 rounded bg-pp-elevated hover:bg-pp-hover border border-pp-border text-pp-text font-medium transition-colors">Save .PSD</button>
       <button onclick="openExportModal('png')" class="px-3 py-1 rounded bg-pp-blue hover:bg-blue-500 text-white font-semibold shadow transition-colors">Export</button>
@@ -511,13 +515,26 @@
         </div>
 
         <div class="flex items-center space-x-2">
+          <button id="btnToggleRulers" onclick="toggleRulers()" title="Toggle Pixel Rulers (Ctrl+R)" class="px-2.5 py-0.5 rounded bg-pp-elevated hover:bg-pp-hover border border-pp-border text-pp-text text-[10.5px] transition-colors">Rulers (Ctrl+R)</button>
           <button id="btnCompareBeforeAfter" onmousedown="setCompareOriginal(true)" onmouseup="setCompareOriginal(false)" onmouseleave="setCompareOriginal(false)" ontouchstart="setCompareOriginal(true)" ontouchend="setCompareOriginal(false)" class="px-2.5 py-0.5 rounded bg-pp-elevated hover:bg-pp-hover border border-pp-cyan/50 text-pp-cyan text-[10.5px] font-medium transition-colors">Hold Before / After (\)</button>
           <button onclick="fitCanvasToScreen()" class="px-2.5 py-0.5 rounded bg-pp-elevated hover:bg-pp-hover border border-pp-border text-pp-text text-[10.5px] transition-colors">Fit View (Ctrl+0)</button>
         </div>
       </div>
 
-      <!-- Canvas Viewport Stage -->
+      <!-- Canvas Viewport Stage (with optional Top & Left Pixel Rulers) -->
       <div id="canvasViewport" class="flex-1 relative overflow-auto flex items-center justify-center p-8">
+        <!-- Optional Top Pixel Ruler -->
+        <canvas id="rulerTop" class="hidden absolute top-0 left-6 right-0 h-5 bg-[#14161A] border-b border-pp-border z-20 pointer-events-none"></canvas>
+        <!-- Optional Left Pixel Ruler -->
+        <canvas id="rulerLeft" class="hidden absolute top-5 left-0 bottom-0 w-6 bg-[#14161A] border-r border-pp-border z-20 pointer-events-none"></canvas>
+        <!-- Corner Ruler Origin Box -->
+        <div id="rulerCorner" class="hidden absolute top-0 left-0 w-6 h-5 bg-[#14161A] border-r border-b border-pp-border z-30 flex items-center justify-center text-[8px] font-mono text-pp-muted">px</div>
+
+        <!-- Drag & Drop Visual Cue -->
+        <div id="dropZoneOverlay" class="hidden absolute inset-3 rounded-2xl border-2 border-dashed border-pp-cyan bg-pp-cyan/10 backdrop-blur-[2px] z-40 flex items-center justify-center pointer-events-none">
+          <div class="px-5 py-3 rounded-xl bg-pp-panel/95 border border-pp-cyan text-white font-semibold shadow-2xl">Drop Image or .PSD to Place on Canvas</div>
+        </div>
+
         <div id="canvasStageWrapper" class="relative shadow-[0_25px_70px_rgba(0,0,0,0.85)] ring-1 ring-white/10 checkerboard-bg">
           <canvas id="mainCanvas" class="block"></canvas>
           <canvas id="overlayCanvas" class="absolute inset-0 pointer-events-none"></canvas>
@@ -664,6 +681,9 @@
             <div class="flex items-center space-x-1">
               <button onclick="addRasterLayer()" title="New Blank Layer" class="px-1.5 py-0.5 rounded bg-pp-elevated hover:bg-pp-hover border border-pp-border text-[10px]">+ Layer</button>
               <button onclick="addTextLayer()" title="New Text Layer" class="px-1.5 py-0.5 rounded bg-pp-elevated hover:bg-pp-hover border border-pp-border text-[10px]">+ Text</button>
+              <button onclick="moveLayerOrder(1)" title="Bring Forward (Ctrl+])" class="px-1.5 py-0.5 rounded bg-pp-elevated hover:bg-pp-hover border border-pp-border text-[10px]">↑</button>
+              <button onclick="moveLayerOrder(-1)" title="Send Backward (Ctrl+[)" class="px-1.5 py-0.5 rounded bg-pp-elevated hover:bg-pp-hover border border-pp-border text-[10px]">↓</button>
+              <button onclick="alignLayerCenter()" title="Align Layer Center" class="px-1.5 py-0.5 rounded bg-pp-elevated hover:bg-pp-hover border border-pp-border text-[10px]">⌖</button>
               <button onclick="duplicateSelectedLayer()" title="Duplicate Layer (Ctrl+J)" class="px-1.5 py-0.5 rounded bg-pp-elevated hover:bg-pp-hover border border-pp-border text-[10px] text-pp-cyan">Dup</button>
               <button onclick="deleteSelectedLayer()" title="Delete Layer" class="px-1.5 py-0.5 rounded bg-pp-elevated hover:bg-red-950 border border-pp-border text-[10px] text-red-400">🗑</button>
             </div>
@@ -686,14 +706,14 @@
       <div class="md:col-span-5 bg-gradient-to-b from-[#161922] to-[#111318] p-7 flex flex-col justify-between border-b md:border-b-0 md:border-r border-pp-border">
         <div class="space-y-4">
           <div class="flex items-center space-x-3">
-            <svg class="w-11 h-11 shrink-0" viewBox="0 0 40 40" fill="none">
+            <svg class="w-12 h-12 shrink-0" viewBox="0 0 40 40" fill="none">
               <rect x="20" y="7" width="12" height="12" fill="#38BDF8" />
               <path d="M18 3V7M34 3V7M18 23V19M34 23V19M14 7H18M38 7H34M14 19H18M38 19H34" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" />
               <path d="M22 15L6 23L13 26L9 32L13 35L17 29L20 35L22 15Z" fill="#2B7FFF" />
             </svg>
             <div>
-              <h1 class="text-xl font-extrabold tracking-tight text-white">PIXEL PERFECT</h1>
-              <p class="text-[10px] tracking-[0.2em] text-pp-muted uppercase">Graphic Design · Photo Studio</p>
+              <h1 class="text-xl font-extrabold tracking-tight text-white">PIXEL <span class="text-pp-blue">PERFECT</span></h1>
+              <p class="text-[10px] tracking-[0.2em] text-pp-muted uppercase">Graphic Design · Branding · Websites</p>
             </div>
           </div>
 
@@ -758,7 +778,7 @@
         <div class="mt-6 p-3.5 rounded-xl bg-[#121418] border border-pp-border flex items-center justify-between">
           <div>
             <div class="font-semibold text-white">Keyboard Shortcuts Ready</div>
-            <div class="text-[10.5px] text-pp-muted mt-0.5">V Move · M/L Select · P Pen · T Text · U Polygon · Ctrl+Z Undo · Ctrl+J Duplicate</div>
+            <div class="text-[10.5px] text-pp-muted mt-0.5">V Move · Ctrl+T Transform · P Pen · T Text · Ctrl+R Rulers · Ctrl+J Duplicate</div>
           </div>
           <button onclick="hideStartScreen()" class="px-3 py-1.5 rounded-lg bg-pp-elevated hover:bg-pp-hover text-white font-medium shrink-0">Resume Canvas</button>
         </div>
@@ -854,6 +874,32 @@
       <div class="px-5 py-3 bg-[#14161B] border-t border-pp-border flex justify-end space-x-2">
         <button onclick="closeModal('exportModal')" class="px-4 py-1.5 rounded-lg bg-pp-elevated text-pp-text">Cancel</button>
         <button onclick="executeExport()" class="px-4 py-1.5 rounded-lg bg-pp-blue hover:bg-blue-500 text-white font-semibold">Download</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 6B. SAVE PROJECT (.PSD) NAME MODAL                                    -->
+  <!-- ===================================================================== -->
+  <div id="saveProjectModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-pp-panel border border-pp-border rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-pp-border flex items-center justify-between">
+        <h3 class="font-bold text-sm text-white">Save Project (.PSD)</h3>
+        <button onclick="closeModal('saveProjectModal')" class="text-pp-muted hover:text-white text-base">×</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <label class="block text-[11px] text-pp-muted mb-1">Enter file name to save</label>
+          <div class="flex items-center bg-pp-bg border border-pp-border rounded-lg overflow-hidden focus-within:border-pp-cyan">
+            <input type="text" id="saveProjectNameInput" value="Untitled" placeholder="my-design" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmSaveProjectPSD();}" class="flex-1 bg-transparent px-3 py-2 text-white outline-none font-mono text-xs" />
+            <span class="px-3 py-2 bg-pp-elevated border-l border-pp-border text-pp-cyan font-mono text-[11px]">.psd</span>
+          </div>
+        </div>
+        <p class="text-[10.5px] text-pp-muted">Saves all editable layers, vector paths, text, FX, and color adjustments as a project file.</p>
+      </div>
+      <div class="px-5 py-3 bg-[#14161B] border-t border-pp-border flex justify-end space-x-2">
+        <button onclick="closeModal('saveProjectModal')" class="px-4 py-1.5 rounded-lg bg-pp-elevated hover:bg-pp-hover text-pp-text">Cancel</button>
+        <button onclick="confirmSaveProjectPSD()" class="px-4 py-1.5 rounded-lg bg-pp-blue hover:bg-blue-500 text-white font-semibold">Save / Download .PSD</button>
       </div>
     </div>
   </div>
@@ -964,18 +1010,22 @@
       <div class="p-5 overflow-y-auto space-y-4 text-xs leading-relaxed">
         <div class="p-3.5 rounded-xl bg-pp-elevated/60 border border-pp-border">
           <h4 class="font-bold text-pp-cyan mb-1">1. Documents, Presets &amp; .PSD Saving</h4>
-          <p class="text-pp-muted">Use <span class="text-white font-mono">File → New File (Ctrl+N)</span> to specify dimensions in <span class="text-white">px, cm, mm, or in</span> or choose A4/Mobile presets. Save editable multi-layer projects as <span class="text-white font-mono">.PSD (Ctrl+S)</span> or export flattened <span class="text-white">PNG / JPG</span> files.</p>
+          <p class="text-pp-muted">Use <span class="text-white font-mono">File → New File (Ctrl+N)</span> to specify dimensions in <span class="text-white">px, cm, mm, or in</span> or choose A4/Mobile presets. Drag-and-drop images directly onto the canvas or press <span class="text-white font-mono">Ctrl+V</span> to paste screenshots from your clipboard.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-pp-elevated/60 border border-pp-border">
-          <h4 class="font-bold text-pp-cyan mb-1">2. Selection Isolation, Move &amp; Delete</h4>
+          <h4 class="font-bold text-pp-cyan mb-1">2. 8-Point Free Transform (Ctrl+T) &amp; Pixel Rulers (Ctrl+R)</h4>
+          <p class="text-pp-muted">With <span class="text-white">Move (V)</span> or <span class="text-white font-mono">Ctrl+T</span>, drag any of the 8 corner/edge handles to resize (hold <span class="text-white">Shift</span> or check <span class="text-white">Lock Ratio</span> to preserve proportions), or drag the top circular stem to rotate (hold <span class="text-white">Shift</span> to snap in 15° steps).</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-pp-elevated/60 border border-pp-border">
+          <h4 class="font-bold text-pp-cyan mb-1">3. Selection Isolation, Move &amp; Delete</h4>
           <p class="text-pp-muted">Draw a selection with Rectangular (<span class="font-mono text-white">M</span>), Elliptical, Quick Select (<span class="font-mono text-white">W</span>), Subject Select, or Polygonal Lasso (<span class="font-mono text-white">L</span>). While active, only the inside of the selection is editable—switch to Move (<span class="font-mono text-white">V</span>) to lift and move the selected object, or press <span class="font-mono text-white">Delete</span> to erase it. Press <span class="font-mono text-white">Ctrl+D</span> to deselect.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-pp-elevated/60 border border-pp-border">
-          <h4 class="font-bold text-pp-cyan mb-1">3. Vector Pen Tool Suite (P)</h4>
-          <p class="text-pp-muted">Click or hover the Pen icon (<span class="font-mono text-white">P</span>) on the left toolbar to access <span class="text-white">Pen Tool</span>, <span class="text-white">Freeform Pen</span>, <span class="text-white">Curvature Pen</span>, <span class="text-white">Add Anchor Point</span>, <span class="text-white">Delete Anchor Point</span>, and <span class="text-white">Convert Point</span>. Convert any path into a Selection, Vector Shape Layer, Fill, or Stroke from the top options bar.</p>
+          <h4 class="font-bold text-pp-cyan mb-1">4. Vector Pen Tool Suite (P)</h4>
+          <p class="text-pp-muted">Click or hover the Pen icon (<span class="font-mono text-white">P</span>) on the left toolbar to access <span class="text-white">Pen Tool</span>, <span class="text-white">Freeform Pen</span>, <span class="text-white">Curvature Pen</span>, <span class="text-white">Add Anchor Point</span>, <span class="text-white">Delete Anchor Point</span>, and <span class="text-white">Convert Point</span>.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-pp-elevated/60 border border-pp-border">
-          <h4 class="font-bold text-pp-cyan mb-1">4. Lightroom Edits (16 FX), Color Graph &amp; Rap 3×3 Mesh Warp</h4>
+          <h4 class="font-bold text-pp-cyan mb-1">5. Lightroom Edits (16 FX), Color Graph &amp; Rap 3×3 Mesh Warp</h4>
           <p class="text-pp-muted">Open <span class="text-white">Edits (16 FX)</span> on the right dock to apply 16 one-click color grades, sculpt exposure/color sliders, or drag points on the live RGB Tone Curve. Switch to <span class="text-white">Rap (Warp)</span> to bend layers with a 9-node 3×3 mesh grid.</p>
         </div>
       </div>
@@ -1056,19 +1106,19 @@
       polygonSides: 6,
 
       // Vector Pen Tool Suite State
-      penMode: 'path', // 'path' | 'shape' | 'selection'
+      penMode: 'path',
       penStrokeColor: '#38BDF8',
       penStrokeWidth: 4,
       penFillEnabled: false,
       penFillColor: '#2B7FFF',
-      penNodes: [], // Array of { x, y, inX, inY, outX, outY, corner }
+      penNodes: [],
       penClosed: false,
       penActiveNodeIdx: -1,
       penFreeformRaw: [],
 
       // Selection & Floating Lift State
-      selection: null, // { type:'rect'|'ellipse'|'poly', x, y, w, h, points }
-      floatingSelection: null, // { canvas, x, y }
+      selection: null,
+      floatingSelection: null,
       polyDraft: [],
 
       // Layers & History
@@ -1112,7 +1162,12 @@
       dragStart: { x: 0, y: 0 },
       dragOrigBounds: null,
       activeHandle: null,
-      marchingAntsOffset: 0
+      marchingAntsOffset: 0,
+
+      // Transform & Studio Essentials
+      freeTransformActive: false,
+      lockAspectRatio: false,
+      showRulers: false
     };
 
     const mainCanvas = document.getElementById('mainCanvas');
@@ -1494,11 +1549,13 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const layer = createRasterLayerObject(file.name, state.width, state.height);
           const scale = Math.min((state.width * 0.8) / img.width, (state.height * 0.8) / img.height, 1);
-          const dw = img.width * scale;
-          const dh = img.height * scale;
-          layer.ctx.drawImage(img, (state.width - dw) / 2, (state.height - dh) / 2, dw, dh);
+          const dw = Math.round(img.width * scale);
+          const dh = Math.round(img.height * scale);
+          const layer = createRasterLayerObject(file.name, dw, dh);
+          layer.x = Math.round((state.width - dw) / 2);
+          layer.y = Math.round((state.height - dh) / 2);
+          layer.ctx.drawImage(img, 0, 0, dw, dh);
           state.layers.push(layer);
           state.selectedLayerId = layer.id;
           pushHistoryState('Place Embedded Image');
@@ -1512,11 +1569,26 @@
     }
 
     function saveProjectPSD(promptName) {
-      let filename = state.docName.endsWith('.psd') ? state.docName : state.docName + '.psd';
-      if (promptName) {
-        const custom = document.getElementById('docTabTitle').textContent.split(' @')[0];
-        filename = custom.endsWith('.psd') ? custom : custom + '.psd';
+      const inp = document.getElementById('saveProjectNameInput');
+      if (inp) {
+        const currentClean = (state.docName || 'project').replace(/\.psd$/i, '');
+        inp.value = promptName ? currentClean + '-copy' : currentClean;
       }
+      openModal('saveProjectModal');
+      setTimeout(() => {
+        if (inp) { inp.focus(); inp.select(); }
+      }, 40);
+    }
+
+    function confirmSaveProjectPSD() {
+      const inp = document.getElementById('saveProjectNameInput');
+      const rawName = (inp ? inp.value.trim() : '') || 'pixel-perfect-project';
+      const cleanBase = rawName.replace(/\.psd$/i, '').trim() || 'pixel-perfect-project';
+      const filename = cleanBase + '.psd';
+
+      state.docName = filename;
+      updateStatusBar();
+
       const serialized = serializeProjectState();
       const blob = new Blob([JSON.stringify(serialized)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1525,6 +1597,7 @@
       a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
+      closeModal('saveProjectModal');
       showToast(`Saved editable project ${filename}`);
     }
 
@@ -1551,7 +1624,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 5. LAYER MANAGEMENT & HISTORY (UNDO / REDO)
+    // 5. LAYER MANAGEMENT, ORDER, TRANSFORM & HISTORY (UNDO / REDO)
     // -------------------------------------------------------------------------
     function createRasterLayerObject(name, w, h) {
       const c = document.createElement('canvas');
@@ -1691,6 +1764,124 @@
       pushHistoryState('Delete Layer');
       renderCanvas();
       showToast(`Deleted "${removed.name}"`);
+    }
+
+    function moveLayerOrder(delta) {
+      const idx = state.layers.findIndex(l => l.id === state.selectedLayerId);
+      if (idx === -1) return;
+      const newIdx = Math.max(0, Math.min(state.layers.length - 1, idx + delta));
+      if (newIdx === idx) return;
+      const [item] = state.layers.splice(idx, 1);
+      state.layers.splice(newIdx, 0, item);
+      pushHistoryState(delta > 0 ? 'Bring Layer Forward' : 'Send Layer Backward');
+      renderCanvas();
+      showToast(delta > 0 ? `Brought "${item.name}" forward` : `Sent "${item.name}" backward`);
+    }
+
+    function alignLayerCenter() {
+      const l = getSelectedLayer();
+      if (!l) return;
+      if (l.type === 'raster') {
+        l.x = Math.round((state.width - l.width) / 2);
+        l.y = Math.round((state.height - l.height) / 2);
+      } else {
+        l.x = Math.round(state.width / 2);
+        l.y = Math.round(state.height / 2);
+      }
+      pushHistoryState('Align Layer Center');
+      renderCanvas();
+      showToast(`Centered "${l.name}" on canvas`);
+    }
+
+    function resetLayerTransform() {
+      const l = getSelectedLayer();
+      if (!l) return;
+      if (l.type === 'raster') {
+        l.x = 0;
+        l.y = 0;
+        l.width = l.canvas ? l.canvas.width : state.width;
+        l.height = l.canvas ? l.canvas.height : state.height;
+      }
+      l.rotation = 0;
+      pushHistoryState('Reset Transform');
+      renderCanvas();
+      showToast(`Reset transform for "${l.name}"`);
+    }
+
+    function toggleFreeTransform() {
+      state.freeTransformActive = !state.freeTransformActive;
+      if (state.freeTransformActive && state.activeTool !== 'move') {
+        selectTool('move');
+      } else {
+        renderToolOptionsBar();
+        renderOverlay();
+      }
+      showToast(state.freeTransformActive ? 'Free Transform (Ctrl+T) active — Drag handles or rotate stem' : 'Free Transform exited');
+    }
+
+    function toggleRulers() {
+      state.showRulers = !state.showRulers;
+      const top = document.getElementById('rulerTop');
+      const left = document.getElementById('rulerLeft');
+      const corner = document.getElementById('rulerCorner');
+      const btn = document.getElementById('btnToggleRulers');
+      if (top) top.classList.toggle('hidden', !state.showRulers);
+      if (left) left.classList.toggle('hidden', !state.showRulers);
+      if (corner) corner.classList.toggle('hidden', !state.showRulers);
+      if (btn) {
+        btn.classList.toggle('bg-pp-blue/25', state.showRulers);
+        btn.classList.toggle('border-pp-cyan', state.showRulers);
+        btn.classList.toggle('text-pp-cyan', state.showRulers);
+      }
+      if (state.showRulers) drawPixelRulers();
+    }
+
+    function drawPixelRulers() {
+      if (!state.showRulers) return;
+      const top = document.getElementById('rulerTop');
+      const left = document.getElementById('rulerLeft');
+      const vp = document.getElementById('canvasViewport');
+      if (!top || !left || !vp) return;
+
+      top.width = Math.max(200, vp.clientWidth - 24);
+      top.height = 20;
+      const tctx = top.getContext('2d');
+      tctx.clearRect(0, 0, top.width, top.height);
+      tctx.fillStyle = '#9CA3AF';
+      tctx.font = '9px "JetBrains Mono", monospace';
+      for (let x = 0; x <= top.width; x += 10) {
+        const isMajor = x % 50 === 0;
+        tctx.strokeStyle = isMajor ? '#6B7280' : '#323642';
+        tctx.beginPath();
+        tctx.moveTo(x + 0.5, isMajor ? 4 : 12);
+        tctx.lineTo(x + 0.5, 20);
+        tctx.stroke();
+        if (isMajor && x > 0) {
+          tctx.fillText(Math.round(x / state.zoom), x + 3, 10);
+        }
+      }
+
+      left.width = 24;
+      left.height = Math.max(200, vp.clientHeight - 20);
+      const lctx = left.getContext('2d');
+      lctx.clearRect(0, 0, left.width, left.height);
+      lctx.fillStyle = '#9CA3AF';
+      lctx.font = '8px "JetBrains Mono", monospace';
+      for (let y = 0; y <= left.height; y += 10) {
+        const isMajor = y % 50 === 0;
+        lctx.strokeStyle = isMajor ? '#6B7280' : '#323642';
+        lctx.beginPath();
+        lctx.moveTo(isMajor ? 4 : 14, y + 0.5);
+        lctx.lineTo(24, y + 0.5);
+        lctx.stroke();
+        if (isMajor && y > 0) {
+          lctx.save();
+          lctx.translate(10, y + 12);
+          lctx.rotate(-Math.PI / 2);
+          lctx.fillText(Math.round(y / state.zoom), 0, 0);
+          lctx.restore();
+        }
+      }
     }
 
     function mergeDownLayer() {
@@ -1839,13 +2030,13 @@
       let pending = 0;
       state.layers = (data.layers || []).map(item => {
         if (item.type === 'raster') {
-          const r = createRasterLayerObject(item.name, state.width, state.height);
+          const r = createRasterLayerObject(item.name, item.width || state.width, item.height || state.height);
           Object.assign(r, item);
           if (item.dataUrl) {
             pending++;
             const img = new Image();
             img.onload = () => {
-              r.ctx.drawImage(img, 0, 0);
+              r.ctx.drawImage(img, 0, 0, r.canvas.width, r.canvas.height);
               pending--;
               if (pending === 0) renderCanvas();
             };
@@ -1927,7 +2118,7 @@
       l.ctx.save();
       if (state.selection) applySelectionClipPath(l.ctx);
       l.ctx.fillStyle = hex;
-      l.ctx.fillRect(0, 0, state.width, state.height);
+      l.ctx.fillRect(0, 0, l.canvas.width, l.canvas.height);
       l.ctx.restore();
       pushHistoryState('Fill Color');
       renderCanvas();
@@ -2005,13 +2196,28 @@
           <button onclick="clearPenPath()" class="px-2 py-0.5 rounded bg-pp-panel hover:bg-red-950/50 border border-pp-border text-pp-muted hover:text-red-300">Clear (Esc)</button>
         `;
       } else if (t === 'move') {
+        const l = getSelectedLayer();
+        const lx = l ? Math.round(l.x || 0) : 0;
+        const ly = l ? Math.round(l.y || 0) : 0;
+        const lw = l ? Math.round(l.width || 0) : 0;
+        const lh = l ? Math.round(l.height || 0) : 0;
+        const lr = l ? Math.round(l.rotation || 0) : 0;
         bar.innerHTML = `
           <span class="font-semibold text-pp-cyan">Move &amp; Transform (V)</span>
           <span class="text-pp-border">|</span>
-          <button onclick="flipSelectedLayer('h')" class="px-2.5 py-0.5 rounded bg-pp-panel hover:bg-pp-hover border border-pp-border text-white">Flip Horizontal</button>
-          <button onclick="flipSelectedLayer('v')" class="px-2.5 py-0.5 rounded bg-pp-panel hover:bg-pp-hover border border-pp-border text-white">Flip Vertical</button>
-          <button onclick="duplicateSelectedLayer()" class="px-2.5 py-0.5 rounded bg-pp-panel hover:bg-pp-hover border border-pp-cyan/40 text-pp-cyan">Duplicate Layer (Ctrl+J)</button>
-          <span class="text-pp-muted">Drag layer (or active selection) to move · Drag blue corner handles to resize</span>
+          <button onclick="toggleFreeTransform()" class="px-2 py-0.5 rounded ${state.freeTransformActive ? 'bg-pp-blue text-white' : 'bg-pp-panel text-pp-cyan border border-pp-cyan/40'} font-medium">Free Transform (Ctrl+T)</button>
+          <label class="flex items-center space-x-1 text-[10.5px] cursor-pointer">
+            <input type="checkbox" ${state.lockAspectRatio ? 'checked' : ''} onchange="state.lockAspectRatio=this.checked" />
+            <span>Lock Ratio</span>
+          </label>
+          <span class="text-pp-border">|</span>
+          <span class="font-mono text-[10px] text-pp-muted">X:${lx} Y:${ly} W:${lw} H:${lh} ${lr}°</span>
+          <span class="text-pp-border">|</span>
+          <button onclick="alignLayerCenter()" class="px-2 py-0.5 rounded bg-pp-panel hover:bg-pp-hover border border-pp-border text-white">Center</button>
+          <button onclick="resetLayerTransform()" class="px-2 py-0.5 rounded bg-pp-panel hover:bg-pp-hover border border-pp-border text-white">Reset</button>
+          <button onclick="flipSelectedLayer('h')" class="px-2 py-0.5 rounded bg-pp-panel hover:bg-pp-hover border border-pp-border text-white">Flip H</button>
+          <button onclick="flipSelectedLayer('v')" class="px-2 py-0.5 rounded bg-pp-panel hover:bg-pp-hover border border-pp-border text-white">Flip V</button>
+          <button onclick="duplicateSelectedLayer()" class="px-2 py-0.5 rounded bg-pp-panel hover:bg-pp-hover border border-pp-cyan/40 text-pp-cyan">Duplicate (Ctrl+J)</button>
         `;
       } else if (t.startsWith('select-')) {
         bar.innerHTML = `
@@ -2266,6 +2472,11 @@
         return;
       }
       const id = 'layer_' + Date.now() + '_vec';
+      const xs = state.penNodes.map(n => n.x);
+      const ys = state.penNodes.map(n => n.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+
       state.layers.push({
         id,
         name: `Vector Path ${state.layers.length + 1}`,
@@ -2279,8 +2490,8 @@
         strokeWidth: state.penStrokeWidth || 4,
         x: 0,
         y: 0,
-        width: state.width,
-        height: state.height,
+        width: Math.max(20, maxX - minX),
+        height: Math.max(20, maxY - minY),
         rotation: 0,
         opacity: 100,
         blendMode: 'source-over',
@@ -2336,12 +2547,12 @@
       const fctx = floatCanvas.getContext('2d');
       fctx.save();
       applySelectionClipPath(fctx);
-      fctx.drawImage(l.canvas, l.x, l.y);
+      fctx.drawImage(l.canvas, l.x, l.y, l.width || l.canvas.width, l.height || l.canvas.height);
       fctx.restore();
 
       l.ctx.save();
       applySelectionClipPath(l.ctx);
-      l.ctx.clearRect(0, 0, state.width, state.height);
+      l.ctx.clearRect(0, 0, l.canvas.width, l.canvas.height);
       l.ctx.restore();
 
       state.floatingSelection = { canvas: floatCanvas, x: 0, y: 0 };
@@ -2374,7 +2585,7 @@
       if (l.type !== 'raster') { rasterizeSelectedLayer(); l = getSelectedLayer(); }
       l.ctx.save();
       applySelectionClipPath(l.ctx);
-      l.ctx.clearRect(0, 0, state.width, state.height);
+      l.ctx.clearRect(0, 0, l.canvas.width, l.canvas.height);
       l.ctx.restore();
       pushHistoryState('Delete Selected Region');
       renderCanvas();
@@ -2408,7 +2619,7 @@
       let l = getSelectedLayer();
       if (!l) return;
       if (l.type !== 'raster') { rasterizeSelectedLayer(); l = getSelectedLayer(); }
-      const img = l.ctx.getImageData(0, 0, state.width, state.height);
+      const img = l.ctx.getImageData(0, 0, l.canvas.width, l.canvas.height);
       const d = img.data;
       const r0 = d[0], g0 = d[1], b0 = d[2];
       for (let i = 0; i < d.length; i += 4) {
@@ -2667,10 +2878,11 @@
       if (!l) return;
       if (l.type !== 'raster') { rasterizeSelectedLayer(); l = getSelectedLayer(); }
       const intensity = (parseInt(document.getElementById('filterIntensity').value, 10) || 60) / 100;
+      const cw = l.canvas.width, ch = l.canvas.height;
 
       const tmp = document.createElement('canvas');
-      tmp.width = state.width;
-      tmp.height = state.height;
+      tmp.width = cw;
+      tmp.height = ch;
       const tctx = tmp.getContext('2d');
       tctx.drawImage(l.canvas, 0, 0);
 
@@ -2679,7 +2891,7 @@
         tctx.drawImage(l.canvas, 0, 0);
         tctx.filter = 'none';
       } else {
-        const img = tctx.getImageData(0, 0, state.width, state.height);
+        const img = tctx.getImageData(0, 0, cw, ch);
         const d = img.data;
         if (kind === 'invert') {
           for (let i = 0; i < d.length; i += 4) {
@@ -2698,10 +2910,10 @@
         } else if (kind === 'halftone') {
           const cell = Math.max(6, Math.round(14 - intensity * 6));
           tctx.fillStyle = '#111215';
-          tctx.fillRect(0, 0, state.width, state.height);
-          for (let y = 0; y < state.height; y += cell) {
-            for (let x = 0; x < state.width; x += cell) {
-              const idx = (y * state.width + x) * 4;
+          tctx.fillRect(0, 0, cw, ch);
+          for (let y = 0; y < ch; y += cell) {
+            for (let x = 0; x < cw; x += cell) {
+              const idx = (y * cw + x) * 4;
               const lum = (d[idx] + d[idx + 1] + d[idx + 2]) / (3 * 255);
               tctx.fillStyle = `rgb(${d[idx]},${d[idx + 1]},${d[idx + 2]})`;
               tctx.beginPath();
@@ -2716,13 +2928,12 @@
           }
         } else if (kind === 'sharpen' || kind === 'emboss') {
           const src = new Uint8ClampedArray(d);
-          const w = state.width, h = state.height;
-          for (let y = 1; y < h - 1; y++) {
-            for (let x = 1; x < w - 1; x++) {
-              const idx = (y * w + x) * 4;
+          for (let y = 1; y < ch - 1; y++) {
+            for (let x = 1; x < cw - 1; x++) {
+              const idx = (y * cw + x) * 4;
               for (let c = 0; c < 3; c++) {
                 const center = src[idx + c];
-                const lap = 4 * center - src[idx - 4 + c] - src[idx + 4 + c] - src[idx - w * 4 + c] - src[idx + w * 4 + c];
+                const lap = 4 * center - src[idx - 4 + c] - src[idx + 4 + c] - src[idx - cw * 4 + c] - src[idx + cw * 4 + c];
                 if (kind === 'sharpen') d[idx + c] = center + lap * intensity * 0.8;
                 else d[idx + c] = 128 + (src[idx - 4 + c] - src[idx + 4 + c]) * intensity * 2;
               }
@@ -2731,17 +2942,17 @@
         }
         if (kind !== 'halftone') tctx.putImageData(img, 0, 0);
         if (kind === 'vignette') {
-          const vg = tctx.createRadialGradient(state.width / 2, state.height / 2, state.width * 0.25, state.width / 2, state.height / 2, state.width * 0.72);
+          const vg = tctx.createRadialGradient(cw / 2, ch / 2, cw * 0.25, cw / 2, ch / 2, cw * 0.72);
           vg.addColorStop(0, 'rgba(0,0,0,0)');
           vg.addColorStop(1, `rgba(0,0,0,${0.85 * intensity})`);
           tctx.fillStyle = vg;
-          tctx.fillRect(0, 0, state.width, state.height);
+          tctx.fillRect(0, 0, cw, ch);
         }
       }
 
       l.ctx.save();
       if (state.selection) applySelectionClipPath(l.ctx);
-      l.ctx.clearRect(0, 0, state.width, state.height);
+      l.ctx.clearRect(0, 0, cw, ch);
       l.ctx.drawImage(tmp, 0, 0);
       l.ctx.restore();
 
@@ -2783,8 +2994,8 @@
       if (l.type !== 'raster') { rasterizeSelectedLayer(); l = getSelectedLayer(); }
 
       const src = document.createElement('canvas');
-      src.width = state.width;
-      src.height = state.height;
+      src.width = l.canvas.width;
+      src.height = l.canvas.height;
       src.getContext('2d').drawImage(l.canvas, 0, 0);
 
       state.rapSourceCanvas = src;
@@ -2871,9 +3082,8 @@
 
       l.ctx.save();
       if (state.selection) applySelectionClipPath(l.ctx);
-      l.ctx.clearRect(0, 0, state.width, state.height);
+      l.ctx.clearRect(0, 0, l.canvas.width, l.canvas.height);
 
-      // Subdivide each of the 4 quad cells into triangles for smooth affine texture mapping
       const sub = 6;
       for (let r = 0; r < 2; r++) {
         for (let c = 0; c < 2; c++) {
@@ -2961,7 +3171,13 @@
       }
 
       if (layer.type === 'raster' && layer.canvas) {
-        ctx.drawImage(layer.canvas, layer.x || 0, layer.y || 0);
+        const lw = layer.width || layer.canvas.width;
+        const lh = layer.height || layer.canvas.height;
+        const cx = (layer.x || 0) + lw / 2;
+        const cy = (layer.y || 0) + lh / 2;
+        ctx.translate(cx, cy);
+        ctx.rotate(((layer.rotation || 0) * Math.PI) / 180);
+        ctx.drawImage(layer.canvas, -lw / 2, -lh / 2, lw, lh);
       } else if (layer.type === 'shape') {
         ctx.translate(layer.x, layer.y);
         ctx.rotate(((layer.rotation || 0) * Math.PI) / 180);
@@ -2988,8 +3204,12 @@
           ctx.stroke();
         }
       } else if (layer.type === 'vector-path' && layer.nodes && layer.nodes.length > 1) {
-        ctx.translate(layer.x || 0, layer.y || 0);
+        const b = getLayerBounds(layer);
+        const cx = b.x + b.w / 2;
+        const cy = b.y + b.h / 2;
+        ctx.translate(cx, cy);
         ctx.rotate(((layer.rotation || 0) * Math.PI) / 180);
+        ctx.translate(-cx + (layer.x || 0), -cy + (layer.y || 0));
         traceBezierNodesPath(ctx, layer.nodes, layer.closed);
         if (layer.fillEnabled) {
           ctx.fillStyle = layer.colorOverlayEnabled ? layer.colorOverlay : (layer.fillColor || '#2B7FFF');
@@ -3061,21 +3281,17 @@
         let g = d[i + 1];
         let b = srcCopy ? srcCopy[Math.max(0, i - chromShift * 4) + 2] : d[i + 2];
 
-        // Exposure
         r *= expMult; g *= expMult; b *= expMult;
 
-        // Temperature & Tint
         r += tempShift;
         b -= tempShift;
         g -= tintShift * 0.6;
         r += tintShift * 0.3;
 
-        // Contrast & Matte Lift
         r = contrastFactor * (r - 128) + 128 + matteLift;
         g = contrastFactor * (g - 128) + 128 + matteLift;
         b = contrastFactor * (b - 128) + 128 + matteLift;
 
-        // Highlights & Shadows
         const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
         if (lum > 0.5 && a.highlights !== 0) {
           const hAmt = ((lum - 0.5) * 2) * (a.highlights * 0.65);
@@ -3085,7 +3301,6 @@
           r += sAmt; g += sAmt; b += sAmt;
         }
 
-        // Hue Rotation
         if (a.hue !== 0) {
           const nr = r * (0.299 + 0.701 * cosH + 0.168 * sinH) + g * (0.587 - 0.587 * cosH + 0.330 * sinH) + b * (0.114 - 0.114 * cosH - 0.497 * sinH);
           const ng = r * (0.299 - 0.299 * cosH - 0.328 * sinH) + g * (0.587 + 0.413 * cosH + 0.035 * sinH) + b * (0.114 - 0.114 * cosH + 0.292 * sinH);
@@ -3093,7 +3308,6 @@
           r = nr; g = ng; b = nb;
         }
 
-        // Vibrance & Saturation
         const avg = (r + g + b) / 3;
         const maxC = Math.max(r, g, b);
         const curSat = (maxC - avg) / 255;
@@ -3102,13 +3316,11 @@
         g = avg + (g - avg) * totalSat;
         b = avg + (b - avg) * totalSat;
 
-        // Film Grain
         if (a.grain > 0) {
           const gn = (Math.random() - 0.5) * (a.grain * 0.65);
           r += gn; g += gn; b += gn;
         }
 
-        // Tone Curve LUT
         const cr = Math.max(0, Math.min(255, Math.round(r)));
         const cg = Math.max(0, Math.min(255, Math.round(g)));
         const cb = Math.max(0, Math.min(255, Math.round(b)));
@@ -3119,7 +3331,6 @@
 
       ctx.putImageData(img, 0, 0);
 
-      // Optical Vignette
       const totalVig = a.vignette + lens.vignette;
       if (totalVig > 0) {
         const vg = ctx.createRadialGradient(w / 2, h / 2, w * 0.28, w / 2, h / 2, w * 0.75);
@@ -3134,7 +3345,6 @@
       const w = state.width, h = state.height;
       mainCtx.clearRect(0, 0, w, h);
 
-      // Apply Lens Tilt & Distortion transform if active
       mainCtx.save();
       if (!state.compareOriginal && (state.lens.distortion !== 0 || state.lens.tiltH !== 0 || state.lens.tiltV !== 0)) {
         const scale = 1 + state.lens.distortion * 0.004;
@@ -3153,9 +3363,8 @@
 
       applyPixelGradingPipeline(mainCtx, w, h);
 
-      // Update UI Panels (preserving focus while user types in textareas/inputs)
       const activeTag = document.activeElement ? document.activeElement.tagName : '';
-      const isEditingProp = activeTag === 'TEXTAREA' || (activeTag === 'INPUT' && document.activeElement.type === 'text');
+      const isEditingProp = activeTag === 'TEXTAREA' || (activeTag === 'INPUT' && (document.activeElement.type === 'text' || document.activeElement.type === 'number'));
       renderLayersListUI();
       if (!isEditingProp) renderPropertiesPanelUI();
       updateStatusBar();
@@ -3164,7 +3373,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 13. OVERLAY RENDERING (BOUNDING BOXES, PEN BEZIER, MARCHING ANTS & RAP)
+    // 13. OVERLAY RENDERING (8-POINT TRANSFORM, PEN BEZIER, MARCHING ANTS & RAP)
     // -------------------------------------------------------------------------
     function startMarchingAntsLoop() {
       setInterval(() => {
@@ -3189,7 +3398,7 @@
     }
 
     function getLayerBounds(l) {
-      if (l.type === 'raster') return { x: l.x, y: l.y, w: l.width, h: l.height };
+      if (l.type === 'raster') return { x: l.x, y: l.y, w: l.width || l.canvas.width, h: l.height || l.canvas.height };
       if (l.type === 'vector-path' && l.nodes && l.nodes.length > 0) {
         const xs = l.nodes.map(n => n.x + (l.x || 0));
         const ys = l.nodes.map(n => n.y + (l.y || 0));
@@ -3331,25 +3540,53 @@
         overlayCtx.restore();
       }
 
-      // 5. Transform Bounding Box Handles (Move Tool)
+      // 5. Transform Bounding Box (8 Points + Top Rotation Stem)
       const l = getSelectedLayer();
-      if (l && state.activeTool === 'move' && !state.selection && !state.rapActive) {
+      if (l && (state.activeTool === 'move' || state.freeTransformActive) && !state.selection && !state.rapActive) {
         const b = getLayerBounds(l);
+        const cx = b.x + b.w / 2;
+        const cy = b.y + b.h / 2;
+        const rotRad = ((l.rotation || 0) * Math.PI) / 180;
+        const scaleInv = Math.max(1, 1 / state.zoom);
+        const hs = 8 * scaleInv;
+        const stemLen = 34 * scaleInv;
+
         overlayCtx.save();
+        overlayCtx.translate(cx, cy);
+        overlayCtx.rotate(rotRad);
+
+        // Bounding rectangle
         overlayCtx.strokeStyle = '#2B7FFF';
-        overlayCtx.lineWidth = Math.max(1.5, 1.5 / state.zoom);
-        overlayCtx.strokeRect(b.x, b.y, b.w, b.h);
-        const hs = Math.max(7, 8 / state.zoom);
-        const corners = [
-          [b.x, b.y], [b.x + b.w / 2, b.y], [b.x + b.w, b.y],
-          [b.x, b.y + b.h / 2], [b.x + b.w, b.y + b.h / 2],
-          [b.x, b.y + b.h], [b.x + b.w / 2, b.y + b.h], [b.x + b.w, b.y + b.h]
+        overlayCtx.lineWidth = 1.6 * scaleInv;
+        overlayCtx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h);
+
+        // Rotation stem & circle handle
+        overlayCtx.beginPath();
+        overlayCtx.moveTo(0, -b.h / 2);
+        overlayCtx.lineTo(0, -b.h / 2 - stemLen);
+        overlayCtx.strokeStyle = '#38BDF8';
+        overlayCtx.stroke();
+
+        overlayCtx.fillStyle = '#111215';
+        overlayCtx.strokeStyle = '#38BDF8';
+        overlayCtx.lineWidth = 2 * scaleInv;
+        overlayCtx.beginPath();
+        overlayCtx.arc(0, -b.h / 2 - stemLen, 6 * scaleInv, 0, Math.PI * 2);
+        overlayCtx.fill();
+        overlayCtx.stroke();
+
+        // 8 Transform Points (4 Corners + 4 Edge Midpoints)
+        const handles = [
+          [-b.w / 2, -b.h / 2], [0, -b.h / 2], [b.w / 2, -b.h / 2],
+          [-b.w / 2, 0], [b.w / 2, 0],
+          [-b.w / 2, b.h / 2], [0, b.h / 2], [b.w / 2, b.h / 2]
         ];
-        corners.forEach(([cx, cy]) => {
+        handles.forEach(([hx, hy]) => {
           overlayCtx.fillStyle = '#FFFFFF';
           overlayCtx.strokeStyle = '#2B7FFF';
-          overlayCtx.fillRect(cx - hs / 2, cy - hs / 2, hs, hs);
-          overlayCtx.strokeRect(cx - hs / 2, cy - hs / 2, hs, hs);
+          overlayCtx.lineWidth = 1.6 * scaleInv;
+          overlayCtx.fillRect(hx - hs / 2, hy - hs / 2, hs, hs);
+          overlayCtx.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs);
         });
         overlayCtx.restore();
       }
@@ -3441,6 +3678,33 @@
 
       box.innerHTML = `
         ${typeHtml}
+        <div class="space-y-2 pb-3 border-b border-pp-border">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-pp-cyan">Transform (X, Y, W, H, °)</div>
+          <div class="grid grid-cols-3 gap-1.5 font-mono text-[10.5px]">
+            <div>
+              <label class="block text-[9px] text-pp-muted">X (px)</label>
+              <input type="number" value="${Math.round(l.x || 0)}" onchange="updateSelectedLayerProp('x', parseFloat(this.value)||0)" class="w-full bg-pp-bg border border-pp-border rounded px-1.5 py-1 text-white" />
+            </div>
+            <div>
+              <label class="block text-[9px] text-pp-muted">Y (px)</label>
+              <input type="number" value="${Math.round(l.y || 0)}" onchange="updateSelectedLayerProp('y', parseFloat(this.value)||0)" class="w-full bg-pp-bg border border-pp-border rounded px-1.5 py-1 text-white" />
+            </div>
+            <div>
+              <label class="block text-[9px] text-pp-muted">Angle (°)</label>
+              <input type="number" value="${Math.round(l.rotation || 0)}" onchange="updateSelectedLayerProp('rotation', parseFloat(this.value)||0)" class="w-full bg-pp-bg border border-pp-border rounded px-1.5 py-1 text-pp-cyan" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 font-mono text-[10.5px]">
+            <div>
+              <label class="block text-[9px] text-pp-muted">Width (px)</label>
+              <input type="number" min="10" value="${Math.round(l.width || 100)}" onchange="updateSelectedLayerProp('width', Math.max(10, parseFloat(this.value)||100))" class="w-full bg-pp-bg border border-pp-border rounded px-1.5 py-1 text-white" />
+            </div>
+            <div>
+              <label class="block text-[9px] text-pp-muted">Height (px)</label>
+              <input type="number" min="10" value="${Math.round(l.height || 100)}" onchange="updateSelectedLayerProp('height', Math.max(10, parseFloat(this.value)||100))" class="w-full bg-pp-bg border border-pp-border rounded px-1.5 py-1 text-white" />
+            </div>
+          </div>
+        </div>
         <div class="space-y-2">
           <div class="text-[10px] font-bold uppercase tracking-wider text-white">Layer Blending &amp; Opacity</div>
           <div class="grid grid-cols-2 gap-2">
@@ -3552,6 +3816,7 @@
       overlayCanvas.style.height = dispH + 'px';
       updateStatusBar();
       renderOverlay();
+      if (state.showRulers) drawPixelRulers();
     }
 
     function fitCanvasToScreen() {
@@ -3751,9 +4016,9 @@
           }
         }
 
-        // 3. Move & Transform Tool (Lifts active selection or moves/resizes layer)
-        if (t === 'move') {
-          if (state.selection) {
+        // 3. Move & Free Transform Tool (8 Handles + Top Rotation Stem)
+        if (t === 'move' || state.freeTransformActive) {
+          if (state.selection && !state.freeTransformActive) {
             if (!state.floatingSelection && isPointInsideSelection(pt)) liftSelectionToFloating();
             if (state.floatingSelection) {
               state.dragMode = 'move-selection';
@@ -3764,16 +4029,39 @@
           const l = getSelectedLayer();
           if (!l) return;
           const b = getLayerBounds(l);
-          const hs = Math.max(12, 14 / state.zoom);
-          const corners = [
-            { id: 'tl', x: b.x, y: b.y }, { id: 'tr', x: b.x + b.w, y: b.y },
-            { id: 'bl', x: b.x, y: b.y + b.h }, { id: 'br', x: b.x + b.w, y: b.y + b.h }
+          const cx = b.x + b.w / 2;
+          const cy = b.y + b.h / 2;
+          const rotRad = ((l.rotation || 0) * Math.PI) / 180;
+          const cos = Math.cos(-rotRad), sin = Math.sin(-rotRad);
+          const lx = (pt.x - cx) * cos - (pt.y - cy) * sin;
+          const ly = (pt.x - cx) * sin + (pt.y - cy) * cos;
+          const scaleInv = Math.max(1, 1 / state.zoom);
+          const hs = 14 * scaleInv;
+          const stemLen = 34 * scaleInv;
+
+          // Check Rotation Stem Handle
+          if (Math.hypot(lx - 0, ly - (-b.h / 2 - stemLen)) <= hs) {
+            state.dragMode = 'rotate-layer';
+            state.dragOrigBounds = { cx, cy, startAngle: Math.atan2(pt.y - cy, pt.x - cx), origRotation: l.rotation || 0 };
+            return;
+          }
+
+          // Check 8 Resize Handles
+          const handleDefs = [
+            { id: 'tl', x: -b.w / 2, y: -b.h / 2 },
+            { id: 'tm', x: 0, y: -b.h / 2 },
+            { id: 'tr', x: b.w / 2, y: -b.h / 2 },
+            { id: 'ml', x: -b.w / 2, y: 0 },
+            { id: 'mr', x: b.w / 2, y: 0 },
+            { id: 'bl', x: -b.w / 2, y: b.h / 2 },
+            { id: 'bm', x: 0, y: b.h / 2 },
+            { id: 'br', x: b.w / 2, y: b.h / 2 }
           ];
-          const hit = corners.find(c => Math.hypot(pt.x - c.x, pt.y - c.y) <= hs);
+          const hit = handleDefs.find(h => Math.hypot(lx - h.x, ly - h.y) <= hs);
           if (hit) {
             state.dragMode = 'resize-layer';
             state.activeHandle = hit.id;
-            state.dragOrigBounds = { x: l.x, y: l.y, width: l.width, height: l.height, fontSize: l.fontSize };
+            state.dragOrigBounds = { x: l.x, y: l.y, width: l.width || b.w, height: l.height || b.h, cx, cy, fontSize: l.fontSize };
           } else {
             state.dragMode = 'move-layer';
             state.dragOrigBounds = { x: l.x, y: l.y };
@@ -3929,22 +4217,62 @@
           if (!l) return;
           l.x = state.dragOrigBounds.x + (pt.x - state.dragStart.x);
           l.y = state.dragOrigBounds.y + (pt.y - state.dragStart.y);
+          renderToolOptionsBar();
           renderCanvas();
           return;
         }
 
-        // Resize Layer
+        // Rotate Layer Around Center
+        if (state.dragMode === 'rotate-layer') {
+          const l = getSelectedLayer();
+          if (!l) return;
+          const { cx, cy, startAngle, origRotation } = state.dragOrigBounds;
+          const curAngle = Math.atan2(pt.y - cy, pt.x - cx);
+          let deg = origRotation + ((curAngle - startAngle) * 180) / Math.PI;
+          if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+          l.rotation = Math.round(deg);
+          renderToolOptionsBar();
+          renderCanvas();
+          return;
+        }
+
+        // Resize Layer (8 Transform Points)
         if (state.dragMode === 'resize-layer') {
           const l = getSelectedLayer();
           if (!l) return;
+          const orig = state.dragOrigBounds;
           const dx = pt.x - state.dragStart.x;
           const dy = pt.y - state.dragStart.y;
+          const h = state.activeHandle;
+
           if (l.type === 'text') {
-            l.fontSize = Math.max(12, Math.round((state.dragOrigBounds.fontSize || 48) + dx * 0.25));
-          } else if (l.type === 'shape') {
-            l.width = Math.max(20, Math.abs(state.dragOrigBounds.width + dx * 2));
-            l.height = Math.max(20, Math.abs(state.dragOrigBounds.height + dy * 2));
+            const delta = (h.includes('r') || h === 'br' || h === 'tr') ? dx : -dx;
+            l.fontSize = Math.max(12, Math.round((orig.fontSize || 48) + delta * 0.25));
+          } else {
+            let newW = orig.width;
+            let newH = orig.height;
+            let newX = orig.x;
+            let newY = orig.y;
+
+            if (h.includes('r')) newW = Math.max(20, orig.width + dx);
+            if (h.includes('l')) { newW = Math.max(20, orig.width - dx); if (l.type === 'raster') newX = orig.x + (orig.width - newW); }
+            if (h.includes('b')) newH = Math.max(20, orig.height + dy);
+            if (h.includes('t')) { newH = Math.max(20, orig.height - dy); if (l.type === 'raster') newY = orig.y + (orig.height - newH); }
+
+            if (state.lockAspectRatio || e.shiftKey) {
+              const ratio = orig.width / Math.max(1, orig.height);
+              if (h === 'tm' || h === 'bm') newW = newH * ratio;
+              else newH = newW / ratio;
+            }
+
+            l.width = newW;
+            l.height = newH;
+            if (l.type === 'raster') {
+              l.x = newX;
+              l.y = newY;
+            }
           }
+          renderToolOptionsBar();
           renderCanvas();
           return;
         }
@@ -4019,12 +4347,12 @@
           g.addColorStop(0, state.fgColor);
           g.addColorStop(1, state.bgColor);
           l.ctx.fillStyle = g;
-          l.ctx.fillRect(0, 0, state.width, state.height);
+          l.ctx.fillRect(0, 0, l.canvas.width, l.canvas.height);
           l.ctx.restore();
           renderCanvas();
         }
 
-        if (['move-layer', 'move-selection', 'resize-layer', 'shape-create', 'brush', 'erase', 'gradient'].includes(state.dragMode)) {
+        if (['move-layer', 'move-selection', 'resize-layer', 'rotate-layer', 'shape-create', 'brush', 'erase', 'gradient'].includes(state.dragMode)) {
           pushHistoryState(state.dragMode);
         }
 
@@ -4044,8 +4372,8 @@
         const r = Math.ceil(state.brushSize / 2);
         const x0 = Math.max(0, Math.floor(p2.x - r));
         const y0 = Math.max(0, Math.floor(p2.y - r));
-        const bw = Math.min(state.width - x0, r * 2);
-        const bh = Math.min(state.height - y0, r * 2);
+        const bw = Math.min(layer.canvas.width - x0, r * 2);
+        const bh = Math.min(layer.canvas.height - y0, r * 2);
         if (bw > 0 && bh > 0) {
           const img = ctx.getImageData(x0, y0, bw, bh);
           const d = img.data;
@@ -4074,8 +4402,8 @@
           ctx.strokeStyle = 'rgba(0,0,0,1)';
         }
         ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
+        ctx.moveTo(p1.x - (layer.x || 0), p1.y - (layer.y || 0));
+        ctx.lineTo(p2.x - (layer.x || 0), p2.y - (layer.y || 0));
         ctx.stroke();
       }
       ctx.restore();
@@ -4117,6 +4445,14 @@
           e.preventDefault(); pasteClipboardLayer();
         } else if (ctrl && e.key.toLowerCase() === 'j' && !isTyping) {
           e.preventDefault(); duplicateSelectedLayer();
+        } else if (ctrl && e.key.toLowerCase() === 't' && !isTyping) {
+          e.preventDefault(); toggleFreeTransform();
+        } else if (ctrl && e.key.toLowerCase() === 'r' && !isTyping) {
+          e.preventDefault(); toggleRulers();
+        } else if (ctrl && e.key === ']' && !isTyping) {
+          e.preventDefault(); moveLayerOrder(1);
+        } else if (ctrl && e.key === '[' && !isTyping) {
+          e.preventDefault(); moveLayerOrder(-1);
         } else if (ctrl && e.key.toLowerCase() === 'e' && !e.shiftKey && !e.altKey && !isTyping) {
           e.preventDefault(); mergeDownLayer();
         } else if (ctrl && e.key.toLowerCase() === 'd' && !isTyping) {
@@ -4163,7 +4499,100 @@
     }
 
     // -------------------------------------------------------------------------
-    // 18. INITIALIZATION
+    // 18. STUDIO ESSENTIALS: EXTERNAL CLIPBOARD PASTE & DRAG-AND-DROP
+    // -------------------------------------------------------------------------
+    function setupClipboardAndDragDrop() {
+      window.addEventListener('paste', (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        const items = (e.clipboardData || (e.originalEvent && e.originalEvent.clipboardData)) ? (e.clipboardData || e.originalEvent.clipboardData).items : null;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type && item.type.startsWith('image/')) {
+            e.preventDefault();
+            const file = item.getAsFile();
+            if (!file) continue;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              const img = new Image();
+              img.onload = () => {
+                const scale = Math.min((state.width * 0.85) / img.width, (state.height * 0.85) / img.height, 1);
+                const w = Math.round(img.width * scale);
+                const h = Math.round(img.height * scale);
+                const layer = createRasterLayerObject('Pasted Image', w, h);
+                layer.x = Math.round((state.width - w) / 2);
+                layer.y = Math.round((state.height - h) / 2);
+                layer.ctx.drawImage(img, 0, 0, w, h);
+                state.layers.push(layer);
+                state.selectedLayerId = layer.id;
+                pushHistoryState('Paste External Image');
+                renderCanvas();
+                showToast('Pasted image from clipboard as new layer!');
+              };
+              img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+            return;
+          }
+        }
+      });
+
+      const vp = document.getElementById('canvasViewport');
+      const dz = document.getElementById('dropZoneOverlay');
+      if (!vp) return;
+
+      vp.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (dz) dz.classList.remove('hidden');
+      });
+      vp.addEventListener('dragleave', (e) => {
+        if (e.target === vp && dz) dz.classList.add('hidden');
+      });
+      vp.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (dz) dz.classList.add('hidden');
+        const files = e.dataTransfer ? e.dataTransfer.files : null;
+        if (!files || files.length === 0) return;
+        const file = files[0];
+        if (file.name.toLowerCase().endsWith('.psd') || file.name.toLowerCase().endsWith('.json')) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              loadProjectFromJSON(JSON.parse(ev.target.result));
+              hideStartScreen();
+              showToast(`Loaded dropped project ${file.name}`);
+            } catch (err) {
+              showToast('Could not parse dropped .PSD file');
+            }
+          };
+          reader.readAsText(file);
+        } else if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const scale = Math.min((state.width * 0.85) / img.width, (state.height * 0.85) / img.height, 1);
+              const w = Math.round(img.width * scale);
+              const h = Math.round(img.height * scale);
+              const layer = createRasterLayerObject(file.name, w, h);
+              layer.x = Math.round((state.width - w) / 2);
+              layer.y = Math.round((state.height - h) / 2);
+              layer.ctx.drawImage(img, 0, 0, w, h);
+              state.layers.push(layer);
+              state.selectedLayerId = layer.id;
+              pushHistoryState('Drop Image');
+              renderCanvas();
+              showToast(`Added "${file.name}" as new layer`);
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 19. INITIALIZATION
     // -------------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
       renderFXPresetsGrid();
@@ -4172,9 +4601,9 @@
       setupColorGraphEvents();
       setupCanvasEvents();
       setupKeyboardShortcuts();
+      setupClipboardAndDragDrop();
       startMarchingAntsLoop();
 
-      // Pre-populate background canvas with Editorial Demo while Start Screen is displayed
       launchDemoProject();
       showStartScreen();
     });
@@ -4182,6 +4611,7 @@
     window.addEventListener('resize', () => {
       if (document.getElementById('startScreen').classList.contains('hidden')) {
         fitCanvasToScreen();
+        if (state.showRulers) drawPixelRulers();
       }
     });
   </script>
