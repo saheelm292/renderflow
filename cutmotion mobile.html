@@ -430,6 +430,11 @@
       width: 30px; background: var(--bg-2); border-right: 1px solid var(--border);
       display: flex; flex-direction: column; align-items: center; padding: 5px 0; gap: 4px; flex-shrink: 0;
     }
+    #toolDelete.active {
+      border-color: var(--red);
+      color: var(--red);
+      background: rgba(255, 46, 85, 0.14);
+    }
     .tl-headers { width: 68px; background: var(--bg-1); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
     .tl-corner { height: 22px; border-bottom: 1px solid var(--border); background: var(--bg-2); display: flex; align-items: center; padding: 0 5px; font-size: 8.5px; color: var(--dim); flex-shrink: 0; }
     .track-header { height: 34px; border-bottom: 1px solid var(--border); padding: 0 5px; display: flex; align-items: center; justify-content: space-between; font-size: 9.5px; font-weight: 600; flex-shrink: 0; }
@@ -741,6 +746,7 @@
               <button type="button" class="btn btn-sm btn-icon active" id="toolSelect" title="Select (V)">V</button>
               <button type="button" class="btn btn-sm btn-icon" id="toolRazor" title="Razor (C)">C</button>
               <button type="button" class="btn btn-sm btn-icon" id="toolText" title="Text (T)">T</button>
+              <button type="button" class="btn btn-sm btn-icon" id="toolDelete" title="Delete (D)">🗑</button>
             </div>
             <div class="tl-headers">
               <div class="tl-corner mono">TRACKS</div>
@@ -1246,6 +1252,15 @@
 
           const startDrag = (clientX, clientY, target, e) => {
             e.stopPropagation();
+            if (activeTool === 'delete') {
+              clips = clips.filter(x => x.id !== c.id);
+              selectedClipId = clips[0]?.id || null;
+              renderTimeline();
+              renderInspector();
+              dirty = true;
+              toast('Clip deleted');
+              return;
+            }
             if (activeTool === 'razor') {
               const rect = $('tlInner').getBoundingClientRect();
               splitClipAt(c, (clientX - rect.left) / pxPerSec);
@@ -1430,7 +1445,7 @@
       $('btnSplitClip').onclick = () => { const c = getSelectedClip(); if (c) splitClipAt(c, currentTime); };
       $('btnCutCtrl').onclick = () => { const c = getSelectedClip(); if (c) splitClipAt(c, currentTime); };
 
-      ['Select','Razor','Text'].forEach(name => {
+      ['Select','Razor','Text','Delete'].forEach(name => {
         $('tool' + name).onclick = () => {
           activeTool = name.toLowerCase();
           document.querySelectorAll('.tl-tools-vert .btn').forEach(b => b.classList.remove('active'));
