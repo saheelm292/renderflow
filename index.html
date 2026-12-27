@@ -142,6 +142,59 @@
             height: 1px;
             background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.09) 50%, transparent 100%);
         }
+
+        /* Floating / Levitating Mini-Panels */
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes floatYCenter {
+            0%, 100% { transform: translateY(-50%); }
+            50% { transform: translateY(calc(-50% - 8px)); }
+        }
+        .animate-float-1 { animation: floatY 5.5s ease-in-out infinite; }
+        .animate-float-2 { animation: floatY 6.5s ease-in-out 0.8s infinite; }
+        .animate-float-3 { animation: floatY 7s ease-in-out 1.6s infinite; }
+        .animate-float-center { animation: floatYCenter 6s ease-in-out 1.2s infinite; }
+
+        /* Ambient Breathing Glows */
+        @keyframes ambientPulse {
+            0%, 100% { opacity: 0.65; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.08); }
+        }
+        .animate-ambient { animation: ambientPulse 8s ease-in-out infinite; }
+        .animate-ambient-slow { animation: ambientPulse 10s ease-in-out 2s infinite; }
+
+        /* CutMotion Gliding Timeline Playhead */
+        @keyframes glidePlayhead {
+            0% { left: 14%; }
+            50% { left: 78%; }
+            100% { left: 14%; }
+        }
+        .animate-playhead { animation: glidePlayhead 14s ease-in-out infinite; }
+
+        /* Audio Mixer Bar Pulses */
+        @keyframes meterPulse {
+            0%, 100% { height: var(--min-h, 35%); }
+            50% { height: var(--max-h, 88%); }
+        }
+        .animate-meter { animation: meterPulse var(--dur, 1.8s) ease-in-out infinite; }
+
+        /* Subtle RGB Tone Curve Glow */
+        @keyframes curveGlow {
+            0%, 100% { filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.35)); }
+            50% { filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.85)); }
+        }
+        .animate-curve-glow { animation: curveGlow 4s ease-in-out infinite; }
+
+        /* Card Lift Transition */
+        .bento-card {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+        .bento-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 28px 56px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-teal-500/30 selection:text-white">
@@ -150,7 +203,7 @@
     <div class="fixed inset-0 pointer-events-none z-0">
         <div class="absolute inset-0 bg-architectural-grid"></div>
         <!-- Soft top obsidian-teal wash -->
-        <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[520px] rounded-full bg-[#2D8A8E]/10 blur-[140px]"></div>
+        <div class="animate-ambient absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[520px] rounded-full bg-[#2D8A8E]/10 blur-[140px]"></div>
     </div>
 
     <!-- 1. Sticky Glass Header -->
@@ -180,7 +233,7 @@
             </nav>
 
             <!-- Primary Subtle Glass CTA -->
-            <a href="#pixel-perfect" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-[13px] font-medium text-white bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.12] hover:border-white/[0.2] transition-all duration-200">
+            <a href="#pixel-perfect" class="btn-sheen inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-[13px] font-medium text-white bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.12] hover:border-white/[0.2] transition-all duration-200">
                 <span>Launch Hub</span>
                 <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </a>
@@ -246,7 +299,7 @@
         <!-- 3. Product Showcase 1 — Pixel Perfect (Two-Column Editorial Layout) -->
         <section id="pixel-perfect" class="relative py-24 lg:py-32 px-5 sm:px-8 overflow-hidden">
             <!-- Subtle Ambient Cyan/Blue Glow -->
-            <div class="absolute top-1/2 right-0 -translate-y-1/2 w-[560px] h-[480px] rounded-full bg-sky-500/[0.06] blur-[140px] pointer-events-none"></div>
+            <div class="animate-ambient-slow absolute top-1/2 right-0 -translate-y-1/2 w-[560px] h-[480px] rounded-full bg-sky-500/[0.07] blur-[140px] pointer-events-none"></div>
 
             <div class="max-w-7xl mx-auto">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12 items-center">
@@ -323,29 +376,17 @@
                             <!-- Dark Chrome Title Bar -->
                             <div class="h-10 px-4 flex items-center justify-between border-b border-white/[0.07] bg-[#121620] rounded-t-2xl">
                                 <div class="flex items-center gap-1.5">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-white/[0.14]"></span>
-                                    <span class="w-2.5 h-2.5 rounded-full bg-white/[0.14]"></span>
-                                    <span class="w-2.5 h-2.5 rounded-full bg-white/[0.14]"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#FF5F56]/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#27C93F]/80"></span>
                                 </div>
-                                <span class="font-mono text-[10px] sm:text-[11px] text-slate-400 truncate max-w-[65%]">saheelm292.github.io/renderflow/pixel perfect.html</span>
-                                <div class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-400/20 font-mono text-[9px] text-sky-400">LIVE</div>
+                                <span class="font-mono text-[11px] font-medium tracking-wide text-slate-300">Pixel Perfect Studio</span>
+                                <div class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-400/20 font-mono text-[9px] text-sky-400">STUDIO</div>
                             </div>
 
                             <!-- Workspace Body -->
                             <div class="flex min-h-[340px] sm:min-h-[390px] bg-[#090B10] rounded-b-2xl overflow-hidden relative">
-                                <!-- Live-Preview Scaled Iframe (Overlaying Fallback UI) -->
-                                <div class="absolute inset-0 z-10 overflow-hidden pointer-events-none select-none bg-transparent">
-                                    <iframe
-                                        src="pixel perfect.html"
-                                        title="Pixel Perfect Live Preview"
-                                        loading="lazy"
-                                        tabindex="-1"
-                                        aria-hidden="true"
-                                        class="w-[200%] h-[200%] origin-top-left scale-50 border-0 opacity-95 pointer-events-none"
-                                    ></iframe>
-                                </div>
-
-                                <!-- Left Toolbar (Fallback Artwork) -->
+                                <!-- Left Toolbar -->
                                 <div class="w-11 border-r border-white/[0.06] bg-[#0E1118] py-3 flex flex-col items-center gap-3 shrink-0">
                                     <div class="w-7 h-7 rounded-md bg-blue-600/20 border border-blue-500/40 text-sky-400 flex items-center justify-center">
                                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-6.5 1.5L9 20z"/></svg>
@@ -408,7 +449,7 @@
                             </div>
 
                             <!-- Floating Panel: Layers (Bottom Left) -->
-                            <div class="hidden sm:block floating-panel rounded-xl p-3 w-48 absolute -left-6 bottom-6 z-20">
+                            <div class="hidden sm:block floating-panel animate-float-1 rounded-xl p-3 w-48 absolute -left-6 bottom-6 z-20">
                                 <div class="flex items-center justify-between text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-2">
                                     <span>Layers</span>
                                     <span class="text-sky-400">4</span>
@@ -427,13 +468,13 @@
                             </div>
 
                             <!-- Floating Panel: Tone Curves (Top Right) -->
-                            <div class="hidden sm:block floating-panel rounded-xl p-3 w-44 absolute -right-5 top-14 z-20">
+                            <div class="hidden sm:block floating-panel animate-float-2 rounded-xl p-3 w-44 absolute -right-5 top-14 z-20">
                                 <div class="flex items-center justify-between text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-2">
                                     <span>Tone Curves</span>
                                     <span class="text-sky-400">RGB</span>
                                 </div>
                                 <div class="bg-[#080A0F] rounded-lg p-1.5 border border-white/[0.06]">
-                                    <svg viewBox="0 0 120 68" class="w-full h-14 overflow-visible">
+                                    <svg viewBox="0 0 120 68" class="w-full h-14 overflow-visible animate-curve-glow">
                                         <line x1="0" y1="22" x2="120" y2="22" stroke="rgba(255,255,255,0.06)"/>
                                         <line x1="0" y1="45" x2="120" y2="45" stroke="rgba(255,255,255,0.06)"/>
                                         <line x1="40" y1="0" x2="40" y2="68" stroke="rgba(255,255,255,0.06)"/>
@@ -447,8 +488,8 @@
                             </div>
 
                             <!-- Floating Panel: Color Grading (Bottom Right) -->
-                            <div class="hidden sm:block floating-panel rounded-xl p-3 w-44 absolute -right-5 bottom-6 z-20">
-                                <div class="text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-2.5">Color Grading</div>
+                            <div class="hidden sm:block floating-panel animate-float-3 rounded-xl p-3 w-44 absolute -right-5 bottom-6 z-20">
+                                <div class="text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-2.5">Lightroom Edits</div>
                                 <div class="space-y-2 text-[9px] text-slate-300 font-mono">
                                     <div>
                                         <div class="flex justify-between mb-1"><span>Exposure</span><span class="text-sky-400">+0.40</span></div>
@@ -476,7 +517,7 @@
         <!-- 4. Product Showcase 2 — CutMotion (Reversed Two-Column Editorial Layout) -->
         <section id="cutmotion" class="relative py-24 lg:py-32 px-5 sm:px-8 overflow-hidden">
             <!-- Subtle Ambient Purple/Rose Glow -->
-            <div class="absolute top-1/2 left-0 -translate-y-1/2 w-[560px] h-[480px] rounded-full bg-purple-600/[0.06] blur-[140px] pointer-events-none"></div>
+            <div class="animate-ambient absolute top-1/2 left-0 -translate-y-1/2 w-[560px] h-[480px] rounded-full bg-purple-600/[0.07] blur-[140px] pointer-events-none"></div>
 
             <div class="max-w-7xl mx-auto">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12 items-center">
@@ -487,29 +528,17 @@
                             <!-- Dark Chrome Title Bar -->
                             <div class="h-10 px-4 flex items-center justify-between border-b border-white/[0.07] bg-[#121620] rounded-t-2xl">
                                 <div class="flex items-center gap-1.5">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-white/[0.14]"></span>
-                                    <span class="w-2.5 h-2.5 rounded-full bg-white/[0.14]"></span>
-                                    <span class="w-2.5 h-2.5 rounded-full bg-white/[0.14]"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#FF5F56]/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#27C93F]/80"></span>
                                 </div>
-                                <span class="font-mono text-[10px] sm:text-[11px] text-slate-400 truncate max-w-[65%]">saheelm292.github.io/renderflow/cutmotion.html</span>
-                                <div class="px-2 py-0.5 rounded bg-purple-500/10 border border-purple-400/20 font-mono text-[9px] text-purple-300">LIVE</div>
+                                <span class="font-mono text-[11px] font-medium tracking-wide text-slate-300">CutMotion Studio</span>
+                                <div class="px-2 py-0.5 rounded bg-purple-500/10 border border-purple-400/20 font-mono text-[9px] text-purple-300">STUDIO</div>
                             </div>
 
                             <!-- Workspace Body -->
                             <div class="bg-[#090B10] rounded-b-2xl overflow-hidden flex flex-col relative min-h-[340px] sm:min-h-[390px]">
-                                <!-- Live-Preview Scaled Iframe (Overlaying Fallback UI) -->
-                                <div class="absolute inset-0 z-10 overflow-hidden pointer-events-none select-none bg-transparent">
-                                    <iframe
-                                        src="cutmotion.html"
-                                        title="CutMotion Live Preview"
-                                        loading="lazy"
-                                        tabindex="-1"
-                                        aria-hidden="true"
-                                        class="w-[200%] h-[200%] origin-top-left scale-50 border-0 opacity-95 pointer-events-none"
-                                    ></iframe>
-                                </div>
-
-                                <!-- Top Preview Monitor (Fallback Artwork) -->
+                                <!-- Top Preview Monitor -->
                                 <div class="p-5 sm:p-6 border-b border-white/[0.07] flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.08),transparent_65%)]">
                                     <div class="w-full max-w-md aspect-video rounded-lg border border-white/[0.1] bg-gradient-to-tr from-[#0B0F1A] via-[#1E1336] to-[#301222] relative overflow-hidden flex items-center justify-center shadow-2xl">
                                         <!-- Subtle framing guides -->
@@ -531,7 +560,7 @@
                                     </div>
 
                                     <!-- Playhead -->
-                                    <div class="absolute top-3 bottom-3 left-[46%] w-[1px] bg-cyan-400 z-20 shadow-[0_0_8px_rgba(56,189,248,0.8)]">
+                                    <div class="animate-playhead absolute top-3 bottom-3 left-[46%] w-[1px] bg-cyan-400 z-20 shadow-[0_0_8px_rgba(56,189,248,0.8)]">
                                         <div class="w-2 h-2 bg-cyan-400 -ml-[3.5px] rotate-45"></div>
                                     </div>
 
@@ -559,7 +588,7 @@
                             </div>
 
                             <!-- Floating Panel: Keyframes (Top Left) -->
-                            <div class="hidden sm:block floating-panel rounded-xl p-3 w-40 absolute -left-6 top-14 z-20">
+                            <div class="hidden sm:block floating-panel animate-float-1 rounded-xl p-3 w-40 absolute -left-6 top-14 z-20">
                                 <div class="flex items-center justify-between text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-2">
                                     <span>Keyframes</span>
                                     <span class="text-purple-400">Ease</span>
@@ -581,13 +610,13 @@
                             </div>
 
                             <!-- Floating Panel: Audio Mixer (Right Side) -->
-                            <div class="hidden sm:block floating-panel rounded-xl p-3 w-36 absolute -right-5 top-1/2 -translate-y-1/2 z-20">
+                            <div class="hidden sm:block floating-panel animate-float-center rounded-xl p-3 w-36 absolute -right-5 top-1/2 -translate-y-1/2 z-20">
                                 <div class="text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-2.5">Audio Mixer</div>
                                 <div class="flex items-end justify-between h-14 gap-2 px-1">
-                                    <div class="w-2.5 bg-white/[0.08] rounded-full h-full flex items-end overflow-hidden"><div class="w-full h-[68%] bg-cyan-400 rounded-full"></div></div>
-                                    <div class="w-2.5 bg-white/[0.08] rounded-full h-full flex items-end overflow-hidden"><div class="w-full h-[88%] bg-purple-400 rounded-full"></div></div>
-                                    <div class="w-2.5 bg-white/[0.08] rounded-full h-full flex items-end overflow-hidden"><div class="w-full h-[52%] bg-emerald-400 rounded-full"></div></div>
-                                    <div class="w-2.5 bg-white/[0.08] rounded-full h-full flex items-end overflow-hidden"><div class="w-full h-[78%] bg-rose-400 rounded-full"></div></div>
+                                    <div class="w-2.5 bg-white/[0.08] rounded-full h-full flex items-end overflow-hidden"><div class="animate-meter w-full bg-cyan-400 rounded-full" style="--min-h: 35%; --max-h: 78%; --dur: 1.5s;"></div></div>
+                                    <div class="w-2.5 bg-white/[0.08] rounded-full h-full flex items-end overflow-hidden"><div class="animate-meter w-full bg-purple-400 rounded-full" style="--min-h: 50%; --max-h: 94%; --dur: 1.9s;"></div></div>
+                                    <div class="w-2.5 bg-white/[0.08] rounded-full h-full flex items-end overflow-hidden"><div class="animate-meter w-full bg-emerald-400 rounded-full" style="--min-h: 25%; --max-h: 66%; --dur: 1.3s;"></div></div>
+                                    <div class="w-2.5 bg-white/[0.08] rounded-full h-full flex items-end overflow-hidden"><div class="animate-meter w-full bg-rose-400 rounded-full" style="--min-h: 40%; --max-h: 86%; --dur: 1.7s;"></div></div>
                                 </div>
                                 <div class="flex justify-between font-mono text-[7px] text-slate-500 mt-1.5">
                                     <span>MSTR</span><span>BGM</span><span>SFX</span><span>VOX</span>
@@ -681,7 +710,7 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                     <!-- Card 1 -->
-                    <div class="reveal glass-card rounded-2xl p-7 hover:border-white/[0.16] transition-colors duration-300">
+                    <div class="reveal bento-card glass-card rounded-2xl p-7 hover:border-white/[0.16]">
                         <div class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-[#2D8A8E] mb-5">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="14" height="10" rx="2"/><rect x="14" y="9" width="8" height="12" rx="1.5"/></svg>
                         </div>
@@ -692,7 +721,7 @@
                     </div>
 
                     <!-- Card 2 -->
-                    <div class="reveal reveal-delay-1 glass-card rounded-2xl p-7 hover:border-white/[0.16] transition-colors duration-300">
+                    <div class="reveal reveal-delay-1 bento-card glass-card rounded-2xl p-7 hover:border-white/[0.16]">
                         <div class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-sky-400 mb-5">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                         </div>
@@ -703,7 +732,7 @@
                     </div>
 
                     <!-- Card 3 -->
-                    <div class="reveal reveal-delay-2 glass-card rounded-2xl p-7 hover:border-white/[0.16] transition-colors duration-300">
+                    <div class="reveal reveal-delay-2 bento-card glass-card rounded-2xl p-7 hover:border-white/[0.16]">
                         <div class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-purple-400 mb-5">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
                         </div>
