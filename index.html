@@ -3,36 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RenderFlow — Creative Software Suite</title>
+    <title>RenderFlow — Precision Creative Suite for Modern Creators</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        darkroom: '#0B0E14',
-                        cardbg: '#12161F',
-                        rfTeal: '#2A8C8E',
-                    },
-                    animation: {
-                        'float': 'float 6s ease-in-out infinite',
-                        'pulse-slow': 'pulse 8s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-8px)' },
-                        }
+                        obsidian: '#090A0F',
+                        surface: '#0E1116',
+                        surfaceElevated: '#131720',
+                        rfTeal: '#2D8A8E',
+                        rfTealDark: '#236B6E',
+                        ppCyan: '#38BDF8',
+                        ppBlue: '#2563EB',
+                        cmPurple: '#8B5CF6',
+                        cmPink: '#F43F5E',
                     }
                 }
             }
@@ -40,319 +36,738 @@
     </script>
 
     <style>
-        body {
-            background-color: #0B0E14;
-            color: #F3F4F6;
+        :root {
+            --bg-primary: #090A0F;
+            --bg-surface: #0E1116;
+            --border-hairline: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --accent-teal: #2D8A8E;
+        }
+
+        html, body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
-        /* Subtle Dot Grid Background */
-        .bg-grid {
-            background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-            background-size: 32px 32px;
+        /* Subtle Architectural Grid + Fine Mask */
+        .bg-architectural-grid {
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 64px 64px;
+            mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 100%);
         }
 
-        /* Glassmorphic Card Base */
+        /* Sticky Header Glass */
+        .header-glass {
+            background: rgba(9, 10, 15, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        /* Ultra-fine Glass Surface */
         .glass-card {
-            background: rgba(18, 22, 31, 0.72);
+            background: linear-gradient(180deg, rgba(19, 23, 32, 0.7) 0%, rgba(14, 17, 22, 0.9) 100%);
+            border: 1px solid var(--border-hairline);
+            box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.8), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+        }
+
+        /* Refined Primary Button Sheen */
+        .btn-sheen {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-sheen::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-sheen:hover::after {
+            left: 150%;
+        }
+
+        /* Architectural Mockup Frame */
+        .mockup-frame {
+            background: #0D1017;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow:
+                0 0 0 1px rgba(0, 0, 0, 0.6),
+                0 32px 72px -20px rgba(0, 0, 0, 0.85),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease;
+        }
+        .mockup-frame:hover {
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+
+        /* Floating Mini-Panels */
+        .floating-panel {
+            background: rgba(16, 20, 29, 0.88);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.85), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
         }
 
-        /* Pixel Perfect Card Hover Glow */
-        .card-pixelperfect:hover {
-            border-color: rgba(56, 189, 248, 0.35);
-            box-shadow: 0 20px 50px -15px rgba(56, 189, 248, 0.18), 
-                        0 10px 30px -10px rgba(59, 130, 246, 0.15);
-            transform: translateY(-4px);
+        /* Subtle Scroll-Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
         }
-
-        /* CutMotion Card Hover Glow */
-        .card-cutmotion:hover {
-            border-color: rgba(139, 92, 246, 0.35);
-            box-shadow: 0 20px 50px -15px rgba(0, 210, 255, 0.15), 
-                        0 10px 30px -10px rgba(244, 63, 94, 0.15);
-            transform: translateY(-4px);
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
         }
+        .reveal-delay-1 { transition-delay: 80ms; }
+        .reveal-delay-2 { transition-delay: 160ms; }
+        .reveal-delay-3 { transition-delay: 240ms; }
 
-        /* Header Glass */
-        .header-glass {
-            background: rgba(11, 14, 20, 0.75);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        /* Hairline Gradient Divider */
+        .divider-hairline {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.09) 50%, transparent 100%);
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col relative selection:bg-rfTeal/30 selection:text-white">
+<body class="min-h-screen flex flex-col relative selection:bg-teal-500/30 selection:text-white">
 
-    <!-- Background Ambient Grid & Radial Glows -->
-    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <!-- Grid Overlay -->
-        <div class="absolute inset-0 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_85%)]"></div>
-        
-        <!-- Top RenderFlow Teal Glow -->
-        <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] md:w-[900px] h-[400px] md:h-[500px] rounded-full bg-rfTeal/15 blur-[120px] animate-pulse-slow"></div>
-        
-        <!-- Pixel Perfect Left Ambient Glow (Cobalt / Cyan) -->
-        <div class="absolute top-[45%] -left-32 w-[450px] h-[450px] rounded-full bg-[#38BDF8]/10 blur-[130px]"></div>
-        <div class="absolute top-[55%] left-[10%] w-[300px] h-[300px] rounded-full bg-[#2563EB]/10 blur-[110px]"></div>
-        
-        <!-- CutMotion Right Ambient Glow (Cyan / Magenta) -->
-        <div class="absolute top-[45%] -right-32 w-[450px] h-[450px] rounded-full bg-[#F43F5E]/10 blur-[130px]"></div>
-        <div class="absolute top-[55%] right-[10%] w-[300px] h-[300px] rounded-full bg-[#8B5CF6]/10 blur-[110px]"></div>
+    <!-- Global Subtle Ambient & Grid Backdrop -->
+    <div class="fixed inset-0 pointer-events-none z-0">
+        <div class="absolute inset-0 bg-architectural-grid"></div>
+        <!-- Soft top obsidian-teal wash -->
+        <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[520px] rounded-full bg-[#2D8A8E]/10 blur-[140px]"></div>
     </div>
 
-    <!-- 1. Top Header / Navigation Bar -->
+    <!-- 1. Sticky Glass Header -->
     <header class="sticky top-0 z-50 w-full header-glass">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between">
-            <!-- Left: RenderFlow Logo + Wordmark -->
-            <a href="#" class="flex items-center gap-3 group focus:outline-none">
-                <div class="w-8 h-8 md:w-9 md:h-9 transition-transform duration-300 group-hover:scale-105">
-                    <!-- Inline SVG Isometric Cube -->
-                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-[0_0_8px_rgba(42,140,142,0.4)]">
-                        <!-- Top White Face -->
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+            <!-- Left: RenderFlow Isometric 3-Tile Cube SVG Logo -->
+            <a href="#overview" class="flex items-center gap-3 group focus:outline-none">
+                <div class="w-7 h-7 transition-transform duration-300 group-hover:scale-105">
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                        <!-- Top face: crisp off-white #F8FAFC -->
                         <polygon points="50,12 84,31.5 50,51 16,31.5" fill="#F8FAFC"/>
-                        <!-- Left Teal Face -->
-                        <polygon points="14,36.5 47.5,55.5 47.5,91 14,72" fill="#2A8C8E"/>
-                        <!-- Right Teal Face -->
-                        <polygon points="86,36.5 52.5,55.5 52.5,91 86,72" fill="#237577"/>
+                        <!-- Left face: muted teal #2D8A8E -->
+                        <polygon points="14,36.5 47.5,55.5 47.5,91 14,72" fill="#2D8A8E"/>
+                        <!-- Right face: darker muted teal #236B6E -->
+                        <polygon points="86,36.5 52.5,55.5 52.5,91 86,72" fill="#236B6E"/>
                     </svg>
                 </div>
-                <span class="font-display font-bold text-lg md:text-xl tracking-tight text-white">RenderFlow</span>
+                <span class="font-semibold text-[15px] tracking-[-0.02em] text-white">RenderFlow</span>
             </a>
 
-            <!-- Right: Subtle Nav Links -->
-            <nav class="flex items-center gap-5 sm:gap-8 text-sm font-medium text-gray-400">
-                <a href="#suite" class="hover:text-white transition-colors duration-200">Suite</a>
-                <a href="#pixelperfect" class="hover:text-[#38BDF8] transition-colors duration-200">Pixel Perfect</a>
-                <a href="#cutmotion" class="hover:text-[#F43F5E] transition-colors duration-200">CutMotion</a>
+            <!-- Center/Right: Clean Navigation Links -->
+            <nav class="hidden md:flex items-center gap-8 text-[13px] font-medium text-slate-400">
+                <a href="#overview" class="hover:text-white transition-colors duration-200">Overview</a>
+                <a href="#pixel-perfect" class="hover:text-white transition-colors duration-200">Pixel Perfect</a>
+                <a href="#cutmotion" class="hover:text-white transition-colors duration-200">CutMotion</a>
+                <a href="#ecosystem" class="hover:text-white transition-colors duration-200">Ecosystem</a>
             </nav>
+
+            <!-- Primary Subtle Glass CTA -->
+            <a href="#pixel-perfect" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-[13px] font-medium text-white bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.12] hover:border-white/[0.2] transition-all duration-200">
+                <span>Launch Hub</span>
+                <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
         </div>
     </header>
 
-    <!-- Main Content -->
     <main class="flex-grow relative z-10">
-        
-        <!-- 2. Hero Section -->
-        <section class="pt-16 pb-16 md:pt-24 md:pb-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-center">
-            <!-- Prominent RenderFlow Logo -->
-            <div class="inline-flex items-center justify-center w-24 h-24 md:w-28 md:h-28 mb-8 animate-float relative">
-                <div class="absolute inset-0 bg-rfTeal/20 blur-2xl rounded-full"></div>
-                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full relative z-10 drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)]">
-                    <!-- Top White Face -->
-                    <polygon points="50,10 86,30.5 50,51 14,30.5" fill="#F8FAFC"/>
-                    <!-- Left Teal Face -->
-                    <polygon points="12,35.5 47.5,55.5 47.5,93 12,73" fill="#2A8C8E"/>
-                    <!-- Right Teal Face -->
-                    <polygon points="88,35.5 52.5,55.5 52.5,93 88,73" fill="#227375"/>
-                </svg>
-            </div>
 
-            <!-- Main Heading -->
-            <h1 class="font-display font-extrabold text-5xl sm:text-6xl md:text-7xl tracking-tight text-white mb-6">
-                RenderFlow
-            </h1>
+        <!-- 2. Centered Executive Hero Section -->
+        <section id="overview" class="pt-24 pb-20 sm:pt-32 sm:pb-24 px-5 sm:px-8">
+            <div class="max-w-4xl mx-auto text-center">
+                <!-- Refined Version Badge -->
+                <div class="reveal inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.09] mb-8">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#2D8A8E] shadow-[0_0_8px_#2D8A8E]"></span>
+                    <span class="font-mono text-[11px] font-medium tracking-[0.08em] uppercase text-slate-300">RenderFlow Creative Suite v2.0</span>
+                </div>
 
-            <!-- Tagline -->
-            <p class="text-lg sm:text-xl md:text-2xl text-gray-400 font-light max-w-2xl mx-auto leading-relaxed mb-10">
-                Your unified creative studio for graphic design, photo editing, and video production.
-            </p>
+                <!-- High-Contrast Executive Headline -->
+                <h1 class="reveal reveal-delay-1 text-4xl sm:text-6xl lg:text-[68px] font-bold tracking-[-0.04em] leading-[1.06] text-white mb-6">
+                    Precision Tools for<br class="hidden sm:inline"> Modern Creators.
+                </h1>
 
-            <!-- Quick Jump Buttons -->
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <a href="#pixelperfect" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 hover:border-[#38BDF8]/50 text-white font-medium transition-all duration-300 shadow-lg hover:shadow-[#38BDF8]/20">
-                    <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#2563EB] to-[#38BDF8]"></span>
-                    Explore Pixel Perfect
-                </a>
-                <a href="#cutmotion" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 hover:border-[#F43F5E]/50 text-white font-medium transition-all duration-300 shadow-lg hover:shadow-[#F43F5E]/20">
-                    <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#00D2FF] via-[#8B5CF6] to-[#F43F5E]"></span>
-                    Explore CutMotion
-                </a>
+                <!-- Concise Editorial Subtitle -->
+                <p class="reveal reveal-delay-2 text-base sm:text-lg text-[#94A3B8] max-w-2xl mx-auto leading-relaxed font-normal mb-10">
+                    A unified, browser-native creative ecosystem for graphic design, photo grading, and timeline video production. Engineered for zero friction across desktop and mobile.
+                </p>
+
+                <!-- Quick-Jump Action Buttons -->
+                <div class="reveal reveal-delay-3 flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-14">
+                    <a href="#pixel-perfect" class="btn-sheen w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#F8FAFC] hover:bg-white text-[#090A0F] font-semibold text-sm tracking-[-0.01em] transition-all duration-200 shadow-[0_0_30px_rgba(248,250,252,0.12)]">
+                        Explore Pixel Perfect
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                    <a href="#cutmotion" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.1] hover:border-white/[0.18] text-slate-200 font-medium text-sm tracking-[-0.01em] transition-all duration-200">
+                        Explore CutMotion
+                    </a>
+                </div>
+
+                <!-- Subtle Trust Bar / Feature Pills -->
+                <div class="reveal reveal-delay-3 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 pt-8 border-t border-white/[0.07] max-w-2xl mx-auto text-[12px] font-mono text-slate-400">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-3.5 h-3.5 text-[#2D8A8E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Zero Installation</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <svg class="w-3.5 h-3.5 text-[#2D8A8E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Browser-Native</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <svg class="w-3.5 h-3.5 text-[#2D8A8E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>PC &amp; Mobile Ready</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <svg class="w-3.5 h-3.5 text-[#2D8A8E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Local Processing</span>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- 3. Software Suite Section -->
-        <section id="suite" class="pb-24 md:pb-32 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-10">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8"><div class="divider-hairline"></div></div>
 
-                <!-- Card 1 — Pixel Perfect -->
-                <article id="pixelperfect" class="glass-card card-pixelperfect rounded-3xl p-8 md:p-10 flex flex-col justify-between relative overflow-hidden group">
-                    <!-- Subtle Inner Top Highlight -->
-                    <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#38BDF8]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    
-                    <div>
-                        <!-- Header: Logo + Badge -->
-                        <div class="flex items-start justify-between mb-8">
-                            <!-- Pixel Perfect Cursor + Cyan Pixel Square SVG -->
-                            <div class="w-20 h-20 md:w-24 md:h-24 p-3 rounded-2xl bg-[#0B0E14]/80 border border-white/5 shadow-inner flex items-center justify-center">
+        <!-- 3. Product Showcase 1 — Pixel Perfect (Two-Column Editorial Layout) -->
+        <section id="pixel-perfect" class="relative py-24 lg:py-32 px-5 sm:px-8 overflow-hidden">
+            <!-- Subtle Ambient Cyan/Blue Glow -->
+            <div class="absolute top-1/2 right-0 -translate-y-1/2 w-[560px] h-[480px] rounded-full bg-sky-500/[0.06] blur-[140px] pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12 items-center">
+
+                    <!-- Left Column: Brand, Copy, Features & Launch Links -->
+                    <div class="lg:col-span-5 reveal">
+                        <!-- Pixel Perfect Inline SVG Logo -->
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 p-2 rounded-xl bg-[#0E1116] border border-white/[0.1] shadow-inner">
                                 <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
                                     <defs>
-                                        <linearGradient id="pp-cursor" x1="0%" y1="100%" x2="100%" y2="0%">
+                                        <linearGradient id="pp-cur-grad" x1="0%" y1="100%" x2="100%" y2="0%">
                                             <stop offset="0%" stop-color="#2563EB"/>
                                             <stop offset="100%" stop-color="#38BDF8"/>
                                         </linearGradient>
-                                        <linearGradient id="pp-pixel" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stop-color="#38BDF8"/>
-                                            <stop offset="100%" stop-color="#0284C7"/>
-                                        </linearGradient>
                                     </defs>
-                                    <!-- Corner Alignment Marks around the Pixel Square -->
-                                    <path d="M54 20 H44 V30 M86 20 H96 V30 M86 62 H96 V52 M54 62 H44 V52" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-                                    <!-- Cyan Pixel Square -->
-                                    <rect x="54" y="28" width="32" height="26" rx="4" fill="url(#pp-pixel)" />
-                                    <!-- Sharp Electric Cobalt/Cyan Cursor Arrow -->
-                                    <path d="M22 96 L48 44 L62 72 L92 84 L54 88 L42 106 Z" fill="url(#pp-cursor)" stroke="#0B0E14" stroke-width="3" stroke-linejoin="round"/>
+                                    <path d="M54 20 H44 V30 M86 20 H96 V30 M86 62 H96 V52 M54 62 H44 V52" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+                                    <rect x="54" y="28" width="32" height="26" rx="4" fill="#38BDF8"/>
+                                    <path d="M22 96 L48 44 L62 72 L92 84 L54 88 L42 106 Z" fill="url(#pp-cur-grad)"/>
                                 </svg>
                             </div>
-
-                            <!-- Category Badge -->
-                            <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-[#38BDF8]/10 text-[#38BDF8] border border-[#38BDF8]/20">
-                                Graphic Design &amp; Photo Editing
-                            </span>
+                            <div>
+                                <div class="font-semibold text-[15px] tracking-[-0.02em] text-white leading-tight">Pixel Perfect</div>
+                                <div class="font-mono text-[10px] tracking-[0.12em] uppercase text-sky-400">Graphic Design &amp; Photo Studio</div>
+                            </div>
                         </div>
 
-                        <!-- Title & Description -->
-                        <h2 class="font-display font-bold text-3xl text-white mb-4 tracking-tight">
-                            Pixel Perfect
+                        <h2 class="text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.12] text-white mb-5">
+                            Pro Layers &amp; Color Grading in Your Browser.
                         </h2>
-                        <p class="text-gray-400 text-base md:text-lg leading-relaxed mb-10">
-                            A powerful workspace for photo manipulation, layers, typography, color grading, and graphic design.
+
+                        <p class="text-[15px] text-[#94A3B8] leading-relaxed mb-8">
+                            A full-featured graphic design and photography workspace with non-destructive layers, precision tone curves, and seamless PSD compatibility.
                         </p>
+
+                        <!-- Concise Feature Bullet Points -->
+                        <ul class="space-y-3.5 mb-9 text-[14px] text-slate-300">
+                            <li class="flex items-center gap-3">
+                                <span class="w-5 h-5 rounded-md bg-sky-500/10 border border-sky-400/20 flex items-center justify-center shrink-0">
+                                    <svg class="w-3 h-3 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                <span>16+ Lightroom FX Presets</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="w-5 h-5 rounded-md bg-sky-500/10 border border-sky-400/20 flex items-center justify-center shrink-0">
+                                    <svg class="w-3 h-3 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                <span>Live RGB Tone Curves</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="w-5 h-5 rounded-md bg-sky-500/10 border border-sky-400/20 flex items-center justify-center shrink-0">
+                                    <svg class="w-3 h-3 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                <span>3&times;3 Mesh Warp &amp; .PSD Support</span>
+                            </li>
+                        </ul>
+
+                        <!-- Exact Links: PC & Mobile Launch Buttons -->
+                        <div class="flex flex-wrap items-center gap-3">
+                            <a href="pixel perfect.html" class="btn-sheen inline-flex items-center gap-2.5 px-5 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold tracking-[-0.01em] transition-all duration-200 shadow-[0_0_24px_rgba(37,99,235,0.28)]">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                                <span>PC Version</span>
+                            </a>
+                            <a href="pixel perfect mobile.html" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.1] hover:border-white/[0.2] text-slate-200 text-[13px] font-medium tracking-[-0.01em] transition-all duration-200">
+                                <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                <span>Mobile Version</span>
+                            </a>
+                        </div>
                     </div>
 
-                    <!-- Launch Links (Exact Filenames) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-6 border-t border-white/10">
-                        <!-- PC Version -->
-                        <a href="pixel perfect.html" class="flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#38BDF8] hover:from-[#3B82F6] hover:to-[#7DD3FC] text-white font-semibold text-sm transition-all duration-200 shadow-lg shadow-[#2563EB]/25 hover:shadow-[#38BDF8]/35 active:scale-[0.98]">
-                            <!-- Desktop Monitor Icon -->
-                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                                <line x1="8" y1="21" x2="16" y2="21"></line>
-                                <line x1="12" y1="17" x2="12" y2="21"></line>
-                            </svg>
-                            PC Version
-                        </a>
+                    <!-- Right Column: Architectural Desktop Mockup (Pixel Perfect) -->
+                    <div class="lg:col-span-7 reveal reveal-delay-2 relative">
+                        <div class="mockup-frame rounded-2xl overflow-visible relative">
+                            <!-- Dark Chrome Title Bar -->
+                            <div class="h-10 px-4 flex items-center justify-between border-b border-white/[0.07] bg-[#121620] rounded-t-2xl">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-white/[0.14]"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-white/[0.14]"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-white/[0.14]"></span>
+                                </div>
+                                <span class="font-mono text-[10px] sm:text-[11px] text-slate-400 truncate max-w-[65%]">saheelm292.github.io/renderflow/pixel perfect.html</span>
+                                <div class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-400/20 font-mono text-[9px] text-sky-400">LIVE</div>
+                            </div>
 
-                        <!-- Mobile Version -->
-                        <a href="pixel perfect mobile.html" class="flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 hover:border-[#38BDF8]/50 text-white font-semibold text-sm transition-all duration-200 active:scale-[0.98]">
-                            <!-- Smartphone Icon -->
-                            <svg class="w-4 h-4 shrink-0 text-[#38BDF8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                                <line x1="12" y1="18" x2="12.01" y2="18"></line>
-                            </svg>
-                            Mobile Version
-                        </a>
+                            <!-- Workspace Body -->
+                            <div class="flex min-h-[340px] sm:min-h-[390px] bg-[#090B10] rounded-b-2xl overflow-hidden relative">
+                                <!-- Live-Preview Scaled Iframe (Overlaying Fallback UI) -->
+                                <div class="absolute inset-0 z-10 overflow-hidden pointer-events-none select-none bg-transparent">
+                                    <iframe
+                                        src="pixel perfect.html"
+                                        title="Pixel Perfect Live Preview"
+                                        loading="lazy"
+                                        tabindex="-1"
+                                        aria-hidden="true"
+                                        class="w-[200%] h-[200%] origin-top-left scale-50 border-0 opacity-95 pointer-events-none"
+                                    ></iframe>
+                                </div>
+
+                                <!-- Left Toolbar (Fallback Artwork) -->
+                                <div class="w-11 border-r border-white/[0.06] bg-[#0E1118] py-3 flex flex-col items-center gap-3 shrink-0">
+                                    <div class="w-7 h-7 rounded-md bg-blue-600/20 border border-blue-500/40 text-sky-400 flex items-center justify-center">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-6.5 1.5L9 20z"/></svg>
+                                    </div>
+                                    <div class="w-4 h-4 border border-dashed border-slate-500/60 rounded-[2px]"></div>
+                                    <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+                                    <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                                    <span class="font-mono text-xs font-semibold text-slate-500">T</span>
+                                    <div class="mt-auto flex flex-col items-center">
+                                        <div class="w-3.5 h-3.5 rounded-[3px] bg-sky-400 border border-white/30"></div>
+                                        <div class="w-3.5 h-3.5 rounded-[3px] bg-slate-800 border border-white/20 -mt-1.5 ml-2"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Central Canvas Area -->
+                                <div class="flex-1 flex items-center justify-center p-6 sm:p-10 relative bg-[radial-gradient(circle_at_35%_35%,rgba(56,189,248,0.08),transparent_60%),radial-gradient(circle_at_70%_70%,rgba(37,99,235,0.08),transparent_55%)]">
+                                    <!-- Geometric Portrait Canvas with Transform Bounding Box -->
+                                    <div class="relative w-52 sm:w-60 h-60 sm:h-68 border border-sky-400/60 bg-gradient-to-br from-[#0F243A] via-[#131826] to-[#2B1F16] overflow-hidden shadow-2xl">
+                                        <!-- Bounding Box Corner Handles -->
+                                        <span class="absolute -top-1 -left-1 w-2 h-2 bg-white border border-sky-500 z-20"></span>
+                                        <span class="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-white border border-sky-500 z-20"></span>
+                                        <span class="absolute -top-1 -right-1 w-2 h-2 bg-white border border-sky-500 z-20"></span>
+                                        <span class="absolute top-1/2 -left-1 -translate-y-1/2 w-2 h-2 bg-white border border-sky-500 z-20"></span>
+                                        <span class="absolute top-1/2 -right-1 -translate-y-1/2 w-2 h-2 bg-white border border-sky-500 z-20"></span>
+                                        <span class="absolute -bottom-1 -left-1 w-2 h-2 bg-white border border-sky-500 z-20"></span>
+                                        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-white border border-sky-500 z-20"></span>
+                                        <span class="absolute -bottom-1 -right-1 w-2 h-2 bg-white border border-sky-500 z-20"></span>
+
+                                        <!-- Abstract Split-Toned Portrait SVG -->
+                                        <svg viewBox="0 0 220 260" class="w-full h-full">
+                                            <defs>
+                                                <linearGradient id="arch-left" x1="0" y1="0" x2="1" y2="0">
+                                                    <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.55"/>
+                                                    <stop offset="100%" stop-color="#0F172A" stop-opacity="0.9"/>
+                                                </linearGradient>
+                                                <linearGradient id="arch-right" x1="0" y1="0" x2="1" y2="0">
+                                                    <stop offset="0%" stop-color="#0F172A" stop-opacity="0.9"/>
+                                                    <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.5"/>
+                                                </linearGradient>
+                                            </defs>
+                                            <path d="M20 260 C25 205, 70 190, 110 190 L110 260 Z" fill="#0B0F19"/>
+                                            <path d="M200 260 C195 205, 150 190, 110 190 L110 260 Z" fill="#181512"/>
+                                            <path d="M110 42 C72 42, 60 84, 65 134 C70 172, 88 190, 110 190 Z" fill="url(#arch-left)"/>
+                                            <path d="M110 42 C148 42, 160 84, 155 134 C150 172, 132 190, 110 190 Z" fill="url(#arch-right)"/>
+                                            <!-- 3x3 Subtle Mesh Grid -->
+                                            <g stroke="rgba(255,255,255,0.28)" stroke-width="0.75" fill="none">
+                                                <line x1="0" y1="86" x2="220" y2="86"/>
+                                                <line x1="0" y1="173" x2="220" y2="173"/>
+                                                <line x1="73" y1="0" x2="73" y2="260"/>
+                                                <line x1="146" y1="0" x2="146" y2="260"/>
+                                            </g>
+                                        </svg>
+
+                                        <!-- Precision Split Divider -->
+                                        <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1px] bg-white/80 flex items-center justify-center">
+                                            <div class="w-5 h-5 rounded-full bg-[#0D1017] border border-white/60 text-white text-[9px] font-mono flex items-center justify-center">&harr;</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Floating Panel: Layers (Bottom Left) -->
+                            <div class="hidden sm:block floating-panel rounded-xl p-3 w-48 absolute -left-6 bottom-6 z-20">
+                                <div class="flex items-center justify-between text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-2">
+                                    <span>Layers</span>
+                                    <span class="text-sky-400">4</span>
+                                </div>
+                                <div class="space-y-1 text-[10px] font-medium">
+                                    <div class="flex items-center gap-2 px-2 py-1 rounded bg-white/[0.03] text-slate-300">
+                                        <span class="font-mono text-slate-500">T</span> Typography
+                                    </div>
+                                    <div class="flex items-center gap-2 px-2 py-1 rounded bg-sky-500/15 border border-sky-400/30 text-white">
+                                        <span class="text-sky-400">&#9638;</span> Mesh Warp (3&times;3)
+                                    </div>
+                                    <div class="flex items-center gap-2 px-2 py-1 rounded bg-white/[0.03] text-slate-400">
+                                        <span class="text-amber-400">&#9679;</span> Color Grade FX
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Floating Panel: Tone Curves (Top Right) -->
+                            <div class="hidden sm:block floating-panel rounded-xl p-3 w-44 absolute -right-5 top-14 z-20">
+                                <div class="flex items-center justify-between text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-2">
+                                    <span>Tone Curves</span>
+                                    <span class="text-sky-400">RGB</span>
+                                </div>
+                                <div class="bg-[#080A0F] rounded-lg p-1.5 border border-white/[0.06]">
+                                    <svg viewBox="0 0 120 68" class="w-full h-14 overflow-visible">
+                                        <line x1="0" y1="22" x2="120" y2="22" stroke="rgba(255,255,255,0.06)"/>
+                                        <line x1="0" y1="45" x2="120" y2="45" stroke="rgba(255,255,255,0.06)"/>
+                                        <line x1="40" y1="0" x2="40" y2="68" stroke="rgba(255,255,255,0.06)"/>
+                                        <line x1="80" y1="0" x2="80" y2="68" stroke="rgba(255,255,255,0.06)"/>
+                                        <path d="M0 68 Q28 18 50 45 T90 28 T120 68 Z" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.5)" stroke-width="1"/>
+                                        <path d="M0 68 C35 60, 65 18, 120 4" fill="none" stroke="#F8FAFC" stroke-width="1.6"/>
+                                        <circle cx="38" cy="48" r="2.5" fill="#38BDF8" stroke="#080A0F" stroke-width="1"/>
+                                        <circle cx="76" cy="22" r="2.5" fill="#F8FAFC" stroke="#080A0F" stroke-width="1"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Floating Panel: Color Grading (Bottom Right) -->
+                            <div class="hidden sm:block floating-panel rounded-xl p-3 w-44 absolute -right-5 bottom-6 z-20">
+                                <div class="text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-2.5">Color Grading</div>
+                                <div class="space-y-2 text-[9px] text-slate-300 font-mono">
+                                    <div>
+                                        <div class="flex justify-between mb-1"><span>Exposure</span><span class="text-sky-400">+0.40</span></div>
+                                        <div class="h-1 bg-white/10 rounded-full relative"><div class="w-[62%] h-full bg-sky-400 rounded-full"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-1"><span>Contrast</span><span class="text-sky-400">+18</span></div>
+                                        <div class="h-1 bg-white/10 rounded-full relative"><div class="w-[45%] h-full bg-sky-400 rounded-full"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between mb-1"><span>Shadows</span><span class="text-slate-400">+24</span></div>
+                                        <div class="h-1 bg-white/10 rounded-full relative"><div class="w-[74%] h-full bg-blue-500 rounded-full"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </article>
 
-                <!-- Card 2 — CutMotion -->
-                <article id="cutmotion" class="glass-card card-cutmotion rounded-3xl p-8 md:p-10 flex flex-col justify-between relative overflow-hidden group">
-                    <!-- Subtle Inner Top Highlight -->
-                    <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#F43F5E]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                </div>
+            </div>
+        </section>
 
-                    <div>
-                        <!-- Header: Logo + Badge -->
-                        <div class="flex items-start justify-between mb-8">
-                            <!-- CutMotion Dynamic Ribbon C + Play Triangle SVG -->
-                            <div class="w-20 h-20 md:w-24 md:h-24 p-2 rounded-2xl bg-[#0B0E14]/80 border border-white/5 shadow-inner flex items-center justify-center">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8"><div class="divider-hairline"></div></div>
+
+        <!-- 4. Product Showcase 2 — CutMotion (Reversed Two-Column Editorial Layout) -->
+        <section id="cutmotion" class="relative py-24 lg:py-32 px-5 sm:px-8 overflow-hidden">
+            <!-- Subtle Ambient Purple/Rose Glow -->
+            <div class="absolute top-1/2 left-0 -translate-y-1/2 w-[560px] h-[480px] rounded-full bg-purple-600/[0.06] blur-[140px] pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12 items-center">
+
+                    <!-- Left Column: Architectural Desktop Mockup (CutMotion) -->
+                    <div class="lg:col-span-7 order-2 lg:order-1 reveal reveal-delay-2 relative">
+                        <div class="mockup-frame rounded-2xl overflow-visible relative">
+                            <!-- Dark Chrome Title Bar -->
+                            <div class="h-10 px-4 flex items-center justify-between border-b border-white/[0.07] bg-[#121620] rounded-t-2xl">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-white/[0.14]"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-white/[0.14]"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-white/[0.14]"></span>
+                                </div>
+                                <span class="font-mono text-[10px] sm:text-[11px] text-slate-400 truncate max-w-[65%]">saheelm292.github.io/renderflow/cutmotion.html</span>
+                                <div class="px-2 py-0.5 rounded bg-purple-500/10 border border-purple-400/20 font-mono text-[9px] text-purple-300">LIVE</div>
+                            </div>
+
+                            <!-- Workspace Body -->
+                            <div class="bg-[#090B10] rounded-b-2xl overflow-hidden flex flex-col relative min-h-[340px] sm:min-h-[390px]">
+                                <!-- Live-Preview Scaled Iframe (Overlaying Fallback UI) -->
+                                <div class="absolute inset-0 z-10 overflow-hidden pointer-events-none select-none bg-transparent">
+                                    <iframe
+                                        src="cutmotion.html"
+                                        title="CutMotion Live Preview"
+                                        loading="lazy"
+                                        tabindex="-1"
+                                        aria-hidden="true"
+                                        class="w-[200%] h-[200%] origin-top-left scale-50 border-0 opacity-95 pointer-events-none"
+                                    ></iframe>
+                                </div>
+
+                                <!-- Top Preview Monitor (Fallback Artwork) -->
+                                <div class="p-5 sm:p-6 border-b border-white/[0.07] flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.08),transparent_65%)]">
+                                    <div class="w-full max-w-md aspect-video rounded-lg border border-white/[0.1] bg-gradient-to-tr from-[#0B0F1A] via-[#1E1336] to-[#301222] relative overflow-hidden flex items-center justify-center shadow-2xl">
+                                        <!-- Subtle framing guides -->
+                                        <div class="absolute inset-4 border border-white/[0.08] pointer-events-none"></div>
+                                        <!-- Play button -->
+                                        <div class="w-11 h-11 rounded-full bg-white/10 backdrop-blur-md border border-white/25 flex items-center justify-center text-white">
+                                            <svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                                        </div>
+                                        <!-- Timecode -->
+                                        <div class="absolute bottom-2.5 left-3 font-mono text-[10px] text-cyan-300 bg-black/50 px-1.5 py-0.5 rounded">00:01:14:22</div>
+                                        <div class="absolute top-2.5 right-3 font-mono text-[9px] text-rose-300 bg-rose-500/15 border border-rose-400/25 px-1.5 py-0.5 rounded">60 FPS</div>
+                                    </div>
+                                </div>
+
+                                <!-- Bottom Multi-Track Timeline -->
+                                <div class="p-4 bg-[#0C0F16] relative">
+                                    <div class="flex justify-between font-mono text-[8px] text-slate-500 pb-2 border-b border-white/[0.06] mb-2.5">
+                                        <span>00:00</span><span>00:15</span><span>00:30</span><span>00:45</span><span>01:00</span><span>01:15</span>
+                                    </div>
+
+                                    <!-- Playhead -->
+                                    <div class="absolute top-3 bottom-3 left-[46%] w-[1px] bg-cyan-400 z-20 shadow-[0_0_8px_rgba(56,189,248,0.8)]">
+                                        <div class="w-2 h-2 bg-cyan-400 -ml-[3.5px] rotate-45"></div>
+                                    </div>
+
+                                    <!-- Video Track -->
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="w-7 font-mono text-[8px] text-slate-500 shrink-0">V1</span>
+                                        <div class="flex-1 h-7 flex gap-1">
+                                            <div class="w-[38%] h-full rounded bg-cyan-500/15 border border-cyan-400/35 px-2 flex items-center font-mono text-[8px] text-cyan-100 truncate">Main_Edit_4K.mp4</div>
+                                            <div class="w-[6%] h-full rounded bg-purple-500/25 border border-purple-400/40 flex items-center justify-center font-mono text-[7px] text-purple-200">FX</div>
+                                            <div class="w-[34%] h-full rounded bg-rose-500/15 border border-rose-400/35 px-2 flex items-center font-mono text-[8px] text-rose-100 truncate">B_Roll_Seq.mov</div>
+                                            <div class="flex-1 h-full rounded bg-white/[0.03] border border-white/[0.06]"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Audio Waveform Track -->
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-7 font-mono text-[8px] text-slate-500 shrink-0">A1</span>
+                                        <div class="flex-1 h-7 rounded bg-emerald-500/[0.06] border border-emerald-400/20 px-2 flex items-center overflow-hidden">
+                                            <svg viewBox="0 0 300 24" class="w-full h-5" preserveAspectRatio="none">
+                                                <path d="M0 12 L8 6 L16 18 L24 8 L32 16 L40 3 L48 21 L56 8 L64 15 L72 5 L80 19 L88 10 L96 14 L104 4 L112 20 L120 9 L128 15 L136 6 L144 18 L152 10 L160 14 L168 7 L176 17 L184 11 L192 13 L200 8 L208 16 L216 10 L224 14 L232 11 L240 12 L248 7 L256 17 L264 9 L272 15 L280 10 L288 14 L300 12" fill="none" stroke="#34D399" stroke-width="1.35" stroke-opacity="0.8"/>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Floating Panel: Keyframes (Top Left) -->
+                            <div class="hidden sm:block floating-panel rounded-xl p-3 w-40 absolute -left-6 top-14 z-20">
+                                <div class="flex items-center justify-between text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-2">
+                                    <span>Keyframes</span>
+                                    <span class="text-purple-400">Ease</span>
+                                </div>
+                                <div class="bg-[#080A0F] rounded-lg p-1.5 border border-white/[0.06]">
+                                    <svg viewBox="0 0 110 56" class="w-full h-12 overflow-visible">
+                                        <defs>
+                                            <linearGradient id="cm-ease-grad" x1="0" y1="0" x2="1" y2="0">
+                                                <stop offset="0%" stop-color="#38BDF8"/>
+                                                <stop offset="100%" stop-color="#F43F5E"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <line x1="0" y1="28" x2="110" y2="28" stroke="rgba(255,255,255,0.06)"/>
+                                        <path d="M4 50 C36 50, 46 8, 106 8" fill="none" stroke="url(#cm-ease-grad)" stroke-width="1.8"/>
+                                        <circle cx="4" cy="50" r="2.5" fill="#38BDF8"/>
+                                        <circle cx="106" cy="8" r="2.5" fill="#F43F5E"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Floating Panel: Audio Mixer (Right Side) -->
+                            <div class="hidden sm:block floating-panel rounded-xl p-3 w-36 absolute -right-5 top-1/2 -translate-y-1/2 z-20">
+                                <div class="text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-2.5">Audio Mixer</div>
+                                <div class="flex items-end justify-between h-14 gap-2 px-1">
+                                    <div class="w-2.5 bg-white/[0.08] rounded-full h-full flex items-end overflow-hidden"><div class="w-full h-[68%] bg-cyan-400 rounded-full"></div></div>
+                                    <div class="w-2.5 bg-white/[0.08] rounded-full h-full flex items-end overflow-hidden"><div class="w-full h-[88%] bg-purple-400 rounded-full"></div></div>
+                                    <div class="w-2.5 bg-white/[0.08] rounded-full h-full flex items-end overflow-hidden"><div class="w-full h-[52%] bg-emerald-400 rounded-full"></div></div>
+                                    <div class="w-2.5 bg-white/[0.08] rounded-full h-full flex items-end overflow-hidden"><div class="w-full h-[78%] bg-rose-400 rounded-full"></div></div>
+                                </div>
+                                <div class="flex justify-between font-mono text-[7px] text-slate-500 mt-1.5">
+                                    <span>MSTR</span><span>BGM</span><span>SFX</span><span>VOX</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Brand, Copy, Features & Launch Links -->
+                    <div class="lg:col-span-5 order-1 lg:order-2 reveal">
+                        <!-- CutMotion Inline SVG Logo -->
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 p-2 rounded-xl bg-[#0E1116] border border-white/[0.1] shadow-inner">
                                 <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
                                     <defs>
-                                        <linearGradient id="cm-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <linearGradient id="cm-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
                                             <stop offset="0%" stop-color="#00D2FF"/>
                                             <stop offset="50%" stop-color="#8B5CF6"/>
                                             <stop offset="100%" stop-color="#F43F5E"/>
                                         </linearGradient>
-                                        <linearGradient id="cm-grad-2" x1="0%" y1="100%" x2="100%" y2="0%">
-                                            <stop offset="0%" stop-color="#8B5CF6"/>
-                                            <stop offset="100%" stop-color="#00D2FF"/>
-                                        </linearGradient>
-                                        <linearGradient id="cm-grad-3" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stop-color="#F43F5E"/>
-                                            <stop offset="100%" stop-color="#8B5CF6"/>
-                                        </linearGradient>
                                     </defs>
-                                    <!-- Upper Play Triangle Arm (Cyan to Purple) -->
-                                    <path d="M44 26 L92 54 L80 62 L44 41 Z" fill="url(#cm-grad-2)"/>
-                                    <path d="M44 26 C38 23 34 27 34 34 L34 46 L44 41 Z" fill="#00D2FF"/>
-                                    <!-- Lower Play Triangle Arm (Purple to Magenta/Pink) -->
-                                    <path d="M44 94 L98 63 C103 60 103 53 98 50 L87 57 L44 82 Z" fill="url(#cm-grad-3)"/>
-                                    <path d="M44 94 C38 97 34 93 34 86 L34 74 L44 82 Z" fill="#8B5CF6"/>
-                                    <!-- Folded 'C' Ribbon Looping Inside with Diagonal Slash -->
-                                    <path d="M48 48 C30 40 16 50 18 66 C20 82 36 86 52 72 L96 34 L46 66 C38 72 28 70 28 62 C28 54 36 52 44 55 Z" fill="url(#cm-grad-1)"/>
+                                    <path d="M44 26 L92 54 L80 62 L44 41 Z" fill="#00D2FF"/>
+                                    <path d="M44 94 L98 63 L87 57 L44 82 Z" fill="#F43F5E"/>
+                                    <path d="M48 48 C30 40 16 50 18 66 C20 82 36 86 52 72 L96 34 L46 66 Z" fill="url(#cm-logo-grad)"/>
                                 </svg>
                             </div>
-
-                            <!-- Category Badge -->
-                            <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-[#8B5CF6]/10 text-[#C4B5FD] border border-[#8B5CF6]/25">
-                                Video Editing Software
-                            </span>
+                            <div>
+                                <div class="font-semibold text-[15px] tracking-[-0.02em] text-white leading-tight">CutMotion</div>
+                                <div class="font-mono text-[10px] tracking-[0.12em] uppercase text-purple-400">Video Editing &amp; Motion Studio</div>
+                            </div>
                         </div>
 
-                        <!-- Title & Description -->
-                        <h2 class="font-display font-bold text-3xl text-white mb-4 tracking-tight">
-                            CutMotion
+                        <h2 class="text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.12] text-white mb-5">
+                            Timeline Precision Without the Heavy Downloads.
                         </h2>
-                        <p class="text-gray-400 text-base md:text-lg leading-relaxed mb-10">
-                            Multi-track timeline editing, visual effects, transitions, audio mixing, and motion graphics right in your browser.
+
+                        <p class="text-[15px] text-[#94A3B8] leading-relaxed mb-8">
+                            Edit, grade, and animate directly inside your browser. Built for fast cuts, smooth keyframe motion, and instant exports without bloated software.
+                        </p>
+
+                        <!-- Concise Feature Bullet Points -->
+                        <ul class="space-y-3.5 mb-9 text-[14px] text-slate-300">
+                            <li class="flex items-center gap-3">
+                                <span class="w-5 h-5 rounded-md bg-purple-500/10 border border-purple-400/20 flex items-center justify-center shrink-0">
+                                    <svg class="w-3 h-3 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                <span>Multi-Track Timeline</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="w-5 h-5 rounded-md bg-purple-500/10 border border-purple-400/20 flex items-center justify-center shrink-0">
+                                    <svg class="w-3 h-3 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                <span>312+ Effects &amp; Transitions</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="w-5 h-5 rounded-md bg-purple-500/10 border border-purple-400/20 flex items-center justify-center shrink-0">
+                                    <svg class="w-3 h-3 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                </span>
+                                <span>Audio Waveforms &amp; Speed Control</span>
+                            </li>
+                        </ul>
+
+                        <!-- Exact Links: PC & Mobile Launch Buttons -->
+                        <div class="flex flex-wrap items-center gap-3">
+                            <a href="cutmotion.html" class="btn-sheen inline-flex items-center gap-2.5 px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:from-[#7C3AED] hover:to-[#DB2777] text-white text-[13px] font-semibold tracking-[-0.01em] transition-all duration-200 shadow-[0_0_24px_rgba(139,92,246,0.28)]">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                                <span>PC Version</span>
+                            </a>
+                            <a href="cutmotion mobile.html" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.1] hover:border-white/[0.2] text-slate-200 text-[13px] font-medium tracking-[-0.01em] transition-all duration-200">
+                                <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                <span>Mobile Version</span>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <div class="max-w-7xl mx-auto px-5 sm:px-8"><div class="divider-hairline"></div></div>
+
+        <!-- 5. Ecosystem Overview Grid (Bento-Style 3-Column Strip) -->
+        <section id="ecosystem" class="py-24 px-5 sm:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="reveal text-center max-w-2xl mx-auto mb-14">
+                    <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-[#2D8A8E] font-medium">Ecosystem</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-white mt-2">
+                        Built for Frictionless Creative Flow.
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Card 1 -->
+                    <div class="reveal glass-card rounded-2xl p-7 hover:border-white/[0.16] transition-colors duration-300">
+                        <div class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-[#2D8A8E] mb-5">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="14" height="10" rx="2"/><rect x="14" y="9" width="8" height="12" rx="1.5"/></svg>
+                        </div>
+                        <h3 class="text-[16px] font-semibold tracking-[-0.015em] text-white mb-2">Cross-Device Ready</h3>
+                        <p class="text-[14px] text-[#94A3B8] leading-relaxed">
+                            Dedicated desktop and mobile HTML apps designed to adapt effortlessly to both widescreen monitors and touchscreens.
                         </p>
                     </div>
 
-                    <!-- Launch Links (Exact Filenames) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-6 border-t border-white/10">
-                        <!-- PC Version -->
-                        <a href="cutmotion.html" class="flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#F43F5E] hover:from-[#9D70FF] hover:to-[#FB5875] text-white font-semibold text-sm transition-all duration-200 shadow-lg shadow-[#F43F5E]/20 hover:shadow-[#F43F5E]/35 active:scale-[0.98]">
-                            <!-- Desktop Monitor Icon -->
-                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                                <line x1="8" y1="21" x2="16" y2="21"></line>
-                                <line x1="12" y1="17" x2="12" y2="21"></line>
-                            </svg>
-                            PC Version
-                        </a>
-
-                        <!-- Mobile Version -->
-                        <a href="cutmotion mobile.html" class="flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 hover:border-[#00D2FF]/50 text-white font-semibold text-sm transition-all duration-200 active:scale-[0.98]">
-                            <!-- Smartphone Icon -->
-                            <svg class="w-4 h-4 shrink-0 text-[#00D2FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                                <line x1="12" y1="18" x2="12.01" y2="18"></line>
-                            </svg>
-                            Mobile Version
-                        </a>
+                    <!-- Card 2 -->
+                    <div class="reveal reveal-delay-1 glass-card rounded-2xl p-7 hover:border-white/[0.16] transition-colors duration-300">
+                        <div class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-sky-400 mb-5">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        </div>
+                        <h3 class="text-[16px] font-semibold tracking-[-0.015em] text-white mb-2">Instant Browser Engine</h3>
+                        <p class="text-[14px] text-[#94A3B8] leading-relaxed">
+                            No installers, no account walls, and no waiting on updates. Open any studio link and start creating immediately.
+                        </p>
                     </div>
-                </article>
 
+                    <!-- Card 3 -->
+                    <div class="reveal reveal-delay-2 glass-card rounded-2xl p-7 hover:border-white/[0.16] transition-colors duration-300">
+                        <div class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-purple-400 mb-5">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                        </div>
+                        <h3 class="text-[16px] font-semibold tracking-[-0.015em] text-white mb-2">Built for Speed</h3>
+                        <p class="text-[14px] text-[#94A3B8] leading-relaxed">
+                            Lightweight local processing keeps your creative workflow responsive, private, and snappy on any modern device.
+                        </p>
+                    </div>
+                </div>
             </div>
         </section>
+
     </main>
 
-    <!-- 4. Minimal Dark Footer -->
-    <footer class="relative z-10 border-t border-white/5 bg-[#090B10]/80 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-                <!-- Brand -->
-                <div class="flex items-center gap-2.5">
-                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 opacity-80">
+    <!-- 6. Minimalist Executive Footer -->
+    <footer class="relative z-10 border-t border-white/[0.07] bg-[#07080C]">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 py-12">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+                <!-- Left: RenderFlow Logo & Copyright -->
+                <div class="flex items-center gap-3">
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
                         <polygon points="50,12 84,31.5 50,51 16,31.5" fill="#F8FAFC"/>
-                        <polygon points="14,36.5 47.5,55.5 47.5,91 14,72" fill="#2A8C8E"/>
-                        <polygon points="86,36.5 52.5,55.5 52.5,91 86,72" fill="#237577"/>
+                        <polygon points="14,36.5 47.5,55.5 47.5,91 14,72" fill="#2D8A8E"/>
+                        <polygon points="86,36.5 52.5,55.5 52.5,91 86,72" fill="#236B6E"/>
                     </svg>
-                    <span class="font-display font-semibold text-sm text-gray-300">RenderFlow Creative Suite</span>
+                    <span class="font-semibold text-sm text-white tracking-[-0.01em]">RenderFlow</span>
+                    <span class="text-slate-600">|</span>
+                    <span class="text-xs text-slate-500">&copy; 2026 RenderFlow Creative Suite</span>
                 </div>
 
-                <!-- Quick Links to All 4 Files -->
-                <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-gray-400">
-                    <a href="pixel perfect.html" class="hover:text-[#38BDF8] transition-colors">Pixel Perfect PC</a>
-                    <a href="pixel perfect mobile.html" class="hover:text-[#60A5FA] transition-colors">Pixel Perfect Mobile</a>
-                    <a href="cutmotion.html" class="hover:text-[#C4B5FD] transition-colors">CutMotion PC</a>
-                    <a href="cutmotion mobile.html" class="hover:text-[#00D2FF] transition-colors">CutMotion Mobile</a>
+                <!-- Right: Direct Verbatim Links to All 4 Apps -->
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] font-medium text-slate-400">
+                    <a href="pixel perfect.html" class="hover:text-sky-400 transition-colors">Pixel Perfect PC</a>
+                    <a href="pixel perfect mobile.html" class="hover:text-sky-400 transition-colors">Pixel Perfect Mobile</a>
+                    <a href="cutmotion.html" class="hover:text-purple-400 transition-colors">CutMotion PC</a>
+                    <a href="cutmotion mobile.html" class="hover:text-purple-400 transition-colors">CutMotion Mobile</a>
                 </div>
             </div>
         </div>
     </footer>
 
+    <!-- Lightweight JS for Scroll-Reveal Transitions -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const revealElements = document.querySelectorAll('.reveal');
+
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries, obs) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, {
+                    threshold: 0.12,
+                    rootMargin: '0px 0px -40px 0px'
+                });
+
+                revealElements.forEach(el => observer.observe(el));
+            } else {
+                revealElements.forEach(el => el.classList.add('is-visible'));
+            }
+        });
+    </script>
 </body>
 </html>
