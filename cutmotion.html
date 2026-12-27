@@ -455,6 +455,77 @@
     .btn-create-launch:hover { filter: brightness(1.08); }
     .btn-create-launch:active { transform: translateY(1px); }
 
+    .ln-actions-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-open-launch {
+      height: 100%;
+      border: 1px solid #303752;
+      border-radius: 9px;
+      padding: 12px 14px;
+      background: #141826;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn-open-launch:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 210, 255, 0.1);
+    }
+    .recent-wrap {
+      border-top: 1px solid #1e2334;
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 132px;
+      overflow-y: auto;
+    }
+    .recent-item {
+      background: #0a0c14;
+      border: 1px solid #1f2436;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .recent-item:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 210, 255, 0.06);
+    }
+    .recent-meta { min-width: 0; }
+    .recent-meta strong {
+      display: block;
+      font-size: 11.5px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .recent-meta small {
+      color: var(--dim);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+    }
+
     /* =====================================================================
        EDITOR SCREEN (#editorScreen)
        ===================================================================== */
@@ -653,6 +724,62 @@
       padding: 8px 16px; border-radius: 99px; font-weight: 600; display: none; z-index: 200;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
     }
+
+    /* Save Project As Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 11, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 150;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #10121b;
+      border: 1px solid var(--border-bright);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .modal-preview {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      background: #08090f;
+      border: 1px solid #1f2436;
+      border-radius: 7px;
+      padding: 8px 10px;
+      word-break: break-all;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
     .row { display: flex; align-items: center; gap: 6px; }
     .between { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .muted { color: var(--muted); }
@@ -771,7 +898,18 @@
             </div>
           </div>
 
-          <button type="button" class="btn-create-launch" id="btnCreateProject">Create Project →</button>
+          <div class="ln-actions-row">
+            <button type="button" class="btn-open-launch" id="btnOpenFromLauncher" title="Open an existing .cmd project">📂 Open Project (.cmd)</button>
+            <button type="button" class="btn-create-launch" id="btnCreateProject">Create Project →</button>
+          </div>
+
+          <div class="recent-wrap hidden" id="recentWrap">
+            <div class="ln-sec-head" style="margin-bottom:0;">
+              <span class="ln-sec-title" style="font-size:10px;">Recent Projects (.cmd)</span>
+              <span class="ln-sec-badge" id="recentCount">0</span>
+            </div>
+            <div class="recent-list" id="recentList"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -807,13 +945,13 @@
         <button type="button" class="btn btn-sm btn-icon" id="btnToggleLeft" title="Toggle Left Panel">◧</button>
         <button type="button" class="btn btn-sm btn-icon" id="btnSwapPanels" title="Swap Side Panels">⇄</button>
         <button type="button" class="btn btn-sm btn-icon" id="btnToggleRight" title="Toggle Right Panel">◨</button>
-        <button type="button" class="btn btn-sm" id="btnSaveProj">Save</button>
-        <button type="button" class="btn btn-sm" id="btnLoadProj">Load</button>
+        <button type="button" class="btn btn-sm" id="btnSaveProj" title="Save project as .cmd">💾 Save (.cmd)</button>
+        <button type="button" class="btn btn-sm" id="btnLoadProj" title="Open any .cmd project">📂 Open Project (.cmd)</button>
       </div>
     </header>
 
     <input type="file" id="fileMediaInput" accept="video/*,image/*,audio/*" multiple hidden />
-    <input type="file" id="fileProjInput" accept=".cmproj,.json" hidden />
+    <input type="file" id="fileProjInput" accept=".cmd,.cmproj,.json" hidden />
 
     <!-- IMPORT VIEW -->
     <section class="mode-view" id="view-import">
@@ -1072,6 +1210,28 @@
     <button type="button" class="btn btn-sm" id="popAddNeon">⚡ Electric Aura</button>
   </div>
 
+  <!-- Save Project As Modal -->
+  <div class="modal-backdrop" id="saveModalBackdrop">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+      <div class="modal-header">
+        <span class="modal-title" id="saveModalTitle">Save Project As</span>
+        <button type="button" class="btn btn-sm btn-icon" id="btnSaveModalClose" title="Close (Esc)">×</button>
+      </div>
+      <div class="field">
+        <label class="field-label" for="inpSaveFileName">File Name (without .cmd)</label>
+        <input type="text" id="inpSaveFileName" placeholder="Untitled_Sequence_01" autocomplete="off" />
+      </div>
+      <div class="field">
+        <span class="field-label">Will download as:</span>
+        <div class="modal-preview" id="saveFilePreview">Untitled_Sequence_01.cmd</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="btnSaveCancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnSaveConfirm">💾 Save (.cmd)</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
@@ -1304,9 +1464,126 @@
         $('btnPlayPause').textContent = '▶ Play';
         $('editorScreen').style.display = 'none';
         $('launcherScreen').style.display = 'flex';
+        renderRecentProjects();
       };
 
+      $('btnOpenFromLauncher').onclick = () => $('fileProjInput').click();
+
+      renderRecentProjects();
       updateLiveSummary();
+    }
+
+    const RECENT_KEY = 'cutmotion_recent_cmd_projects_v1';
+
+    function getAudioState() {
+      return {
+        voicePreset: $('voicePreset').value,
+        noise: Number($('inpNoise').value),
+        deess: Number($('inpDeess').value),
+        eqL: Number($('inpEqL').value),
+        eqM: Number($('inpEqM').value),
+        eqH: Number($('inpEqH').value)
+      };
+    }
+
+    function applyAudioState(a) {
+      if (!a) return;
+      if (a.voicePreset) $('voicePreset').value = a.voicePreset;
+      const setS = (id, lbl, val, suf) => {
+        if (val === undefined || val === null) return;
+        $(id).value = val;
+        $(lbl).textContent = val + suf;
+      };
+      setS('inpNoise', 'valNoise', a.noise, '%');
+      setS('inpDeess', 'valDeess', a.deess, '%');
+      setS('inpEqL', 'valEqL', a.eqL, ' dB');
+      setS('inpEqM', 'valEqM', a.eqM, ' dB');
+      setS('inpEqH', 'valEqH', a.eqH, ' dB');
+    }
+
+    function buildProjectPayload() {
+      return {
+        format: 'cutmotion-project',
+        version: '3.9',
+        savedAt: new Date().toISOString(),
+        project: { ...project },
+        tracks: tracks.map(t => ({ ...t })),
+        colorState: { ...colorState },
+        audioState: getAudioState(),
+        bezier: { ...bezier },
+        clips: clips.map(c => ({ ...c, mediaEl: null }))
+      };
+    }
+
+    function saveToRecent(payload) {
+      try {
+        const list = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+        const name = (payload.project?.name || 'Untitled').trim();
+        const filtered = list.filter(x => x.name !== name);
+        filtered.unshift({
+          name,
+          fileName: name.replace(/\s+/g, '_') + '.cmd',
+          savedAt: payload.savedAt || new Date().toISOString(),
+          res: `${payload.project?.w || 1920}×${payload.project?.h || 1080}`,
+          fps: payload.project?.fps || 30,
+          data: payload
+        });
+        localStorage.setItem(RECENT_KEY, JSON.stringify(filtered.slice(0, 6)));
+      } catch {}
+    }
+
+    function loadProjectPayload(p, label) {
+      if (!p || typeof p !== 'object') return toast('Invalid .cmd project file');
+      project = { ...project, ...(p.project || {}) };
+      tracks = Array.isArray(p.tracks) && p.tracks.length ? p.tracks : tracks;
+      colorState = { ...colorState, ...(p.colorState || {}) };
+      bezier = { ...bezier, ...(p.bezier || {}) };
+      clips = Array.isArray(p.clips) ? p.clips : clips;
+      selectedClipId = clips[0]?.id || null;
+      currentTime = 0;
+
+      // Sync UI readouts
+      $('previewCanvas').width = project.w || 1920;
+      $('previewCanvas').height = project.h || 1080;
+      $('lblProjName').textContent = project.name || 'Untitled Sequence';
+      $('lblResBadge').textContent = `${project.w}×${project.h} • ${project.fps} fps`;
+      $('inpBri').value = colorState.bri; $('valBri').textContent = colorState.bri + '%';
+      $('inpCon').value = colorState.con; $('valCon').textContent = colorState.con + '%';
+      $('inpSat').value = colorState.sat; $('valSat').textContent = colorState.sat + '%';
+      $('inpHue').value = colorState.hue; $('valHue').textContent = colorState.hue + '°';
+      applyAudioState(p.audioState);
+
+      $('launcherScreen').style.display = 'none';
+      $('editorScreen').style.display = 'flex';
+      renderTimeline();
+      renderInspector();
+      renderGraph();
+      dirty = true;
+      toast(`Opened "${label || project.name}"`);
+    }
+
+    function renderRecentProjects() {
+      const wrap = $('recentWrap');
+      const listEl = $('recentList');
+      if (!wrap || !listEl) return;
+      let items = [];
+      try { items = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch {}
+      $('recentCount').textContent = String(items.length);
+      wrap.classList.toggle('hidden', items.length === 0);
+      listEl.innerHTML = '';
+      items.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'recent-item';
+        row.innerHTML = `
+          <div class="recent-meta">
+            <strong>${item.fileName}</strong>
+            <small>${item.res} • ${item.fps} fps</small>
+          </div>
+          <span class="lpill">OPEN</span>
+        `;
+        row.onclick = () => loadProjectPayload(item.data, item.fileName);
+        listEl.appendChild(row);
+      });
     }
 
     function setLauncherFps(fps) {
@@ -1895,12 +2172,76 @@
       });
 
       $('btnSaveProj').onclick = () => {
-        const data = JSON.stringify({ project, tracks, colorState, bezier, clips: clips.map(c => ({ ...c, mediaEl: null })) });
+        const cleanBase = (project.name || 'Untitled Sequence 01').replace(/\.cmd$/i, '').trim();
+        $('inpSaveFileName').value = cleanBase;
+        updateSavePreview();
+        $('saveModalBackdrop').classList.add('open');
+        setTimeout(() => {
+          $('inpSaveFileName').focus();
+          $('inpSaveFileName').select();
+        }, 10);
+      };
+
+      const sanitizeFileName = (raw) => {
+        const base = (raw || '')
+          .replace(/\.cmd$/i, '')
+          .trim()
+          .replace(/[<>:"/\\|?*\x00-\x1F]+/g, '')
+          .replace(/\s+/g, '_');
+        return base || 'Untitled_Sequence_01';
+      };
+
+      const updateSavePreview = () => {
+        $('saveFilePreview').textContent = sanitizeFileName($('inpSaveFileName').value) + '.cmd';
+      };
+
+      const closeSaveModal = () => {
+        $('saveModalBackdrop').classList.remove('open');
+      };
+
+      const confirmSaveProject = () => {
+        const rawInput = $('inpSaveFileName').value.replace(/\.cmd$/i, '').trim();
+        const safeName = sanitizeFileName(rawInput);
+        const displayName = rawInput || safeName.replace(/_/g, ' ');
+        project.name = displayName;
+        $('lblProjName').textContent = project.name;
+        if ($('projName')) $('projName').value = project.name;
+
+        const payload = buildProjectPayload();
+        const fileName = safeName + '.cmd';
+        const data = JSON.stringify(payload, null, 2);
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-        a.download = project.name.replace(/\s+/g, '_') + '.cmproj';
-        a.click(); toast('Project saved (.cmproj)');
+        a.download = fileName;
+        a.click();
+        saveToRecent(payload);
+        renderRecentProjects();
+        closeSaveModal();
+        toast(`Saved ${fileName}`);
       };
+
+      $('inpSaveFileName').oninput = updateSavePreview;
+      $('inpSaveFileName').onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmSaveProject();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeSaveModal();
+        }
+      };
+      $('btnSaveConfirm').onclick = confirmSaveProject;
+      $('btnSaveCancel').onclick = closeSaveModal;
+      $('btnSaveModalClose').onclick = closeSaveModal;
+      $('saveModalBackdrop').onclick = (e) => {
+        if (e.target === $('saveModalBackdrop')) closeSaveModal();
+      };
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && $('saveModalBackdrop').classList.contains('open')) {
+          closeSaveModal();
+        }
+      });
+
       $('btnLoadProj').onclick = () => $('fileProjInput').click();
       $('fileProjInput').onchange = (e) => {
         const f = e.target.files[0]; if (!f) return;
@@ -1908,13 +2249,12 @@
         r.onload = () => {
           try {
             const p = JSON.parse(r.result);
-            project = p.project || project; tracks = p.tracks || tracks;
-            colorState = p.colorState || colorState; bezier = p.bezier || bezier; clips = p.clips || clips;
-            $('launcherScreen').style.display = 'none'; $('editorScreen').style.display = 'flex';
-            renderTimeline(); renderInspector(); dirty = true; toast('Project loaded!');
-          } catch { toast('Invalid project file'); }
+            saveToRecent(p);
+            loadProjectPayload(p, f.name);
+          } catch { toast('Invalid .cmd project file'); }
         };
         r.readAsText(f);
+        e.target.value = '';
       };
 
       $('btnSnapshot').onclick = () => {
